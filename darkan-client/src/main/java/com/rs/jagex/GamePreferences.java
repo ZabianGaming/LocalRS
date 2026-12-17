@@ -2,6 +2,9 @@ package com.rs.jagex;
 
 public class GamePreferences extends Node {
 
+	private static final int LOGIN_BACKGROUND_OFFSET = 36;
+	// The login script uses 0 for animation, 1 for still art, and -1 for no saved choice.
+	int loginBackground = -1;
 	public GraphicsToolkitPreference currentToolkit;
 	public Preference_Sub4 antiAliasingDefault;
 	public Preference_Sub4 aPreference_Sub4_8223;
@@ -121,6 +124,11 @@ public class GamePreferences extends Node {
 				musicVolume = new SoundLevelPreference(rsbytebuffer_1.readUnsignedByte(), this);
 				aPreference_Sub13_8229 = new SoundLevelPreference(rsbytebuffer_1.readUnsignedByte(), this);
 				monoStereo = new MonoStereoPreference(rsbytebuffer_1.readUnsignedByte(), this);
+				if (i_3 == 27 && rsbytebuffer_1.buffer.length > LOGIN_BACKGROUND_OFFSET) {
+					int savedBackground = rsbytebuffer_1.buffer[LOGIN_BACKGROUND_OFFSET] & 0xff;
+					if (savedBackground <= 1)
+						loginBackground = savedBackground;
+				}
 				method13497(false);
 			}
 		} else
@@ -203,6 +211,8 @@ public class GamePreferences extends Node {
 		rsbytebuffer_2.writeByte(aPreference_Sub13_8229.method12714());
 		/*35*/
 		rsbytebuffer_2.writeByte(monoStereo.method12691());
+		// Optional trailer keeps the original version-27 fields and their offsets intact.
+		rsbytebuffer_2.writeByte(loginBackground);
 		return rsbytebuffer_2;
 	}
 

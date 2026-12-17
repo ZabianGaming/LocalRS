@@ -22,7 +22,9 @@ public class CS2Executor {
 		executeHookInner(hook, 200000);
 	}
 	static void executeHookInner(HookRequest hook, int stackLimit) {
-		Object[] params = hook.params;
+		Object[] params = LocalLogin.loginHookParams(hook);
+		if (params == null)
+			return;
 		int scriptId = ((Integer) params[0]).intValue();
 		CS2Script script = AsyncInputStream.getCS2Script(scriptId);
 		if (script != null) {

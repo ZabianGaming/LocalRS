@@ -4318,7 +4318,7 @@ public class CS2Interpreter {
 	}
 
 	static void loadVarcString(CS2Executor executor) {
-		String string_2 = Class462.VARC_STRING[executor.intOpValues[executor.instrPtr]];
+		String string_2 = LocalLogin.stringVarc(executor.current.id, executor.intOpValues[executor.instrPtr]);
 		if (string_2 == null)
 			string_2 = "";
 		executor.stringStack[++executor.stringStackPtr - 1] = string_2;
@@ -11166,7 +11166,7 @@ public class CS2Interpreter {
 	}
 
 	static void setCompText(IComponentDefinitions icomponentdefinitions_0, Interface interface_1, CS2Executor cs2executor_2) {
-		String string_4 = (String) cs2executor_2.stringStack[--cs2executor_2.stringStackPtr];
+		String string_4 = LocalLogin.componentText(icomponentdefinitions_0, (String) cs2executor_2.stringStack[--cs2executor_2.stringStackPtr]);
 		if (!string_4.equals(icomponentdefinitions_0.text)) {
 			icomponentdefinitions_0.text = string_4;
 			IComponentDefinitions.redrawComponent(icomponentdefinitions_0);
@@ -11372,7 +11372,7 @@ public class CS2Interpreter {
 
 	static void storeVarc(CS2Executor executor) {
 		int i_2 = executor.intOpValues[executor.instrPtr];
-		Class320.VARC_INT[i_2] = executor.intStack[--executor.intStackPtr];
+		Class320.VARC_INT[i_2] = LocalLogin.intVarcWrite(executor.current.id, i_2, executor.intStack[--executor.intStackPtr]);
 		PulseEvent.method15264(i_2);
 		client.NEEDS_VARC_SAVE |= Node_Sub17_Sub2.IS_VARC_SAVE_TO_FILE[i_2];
 	}
