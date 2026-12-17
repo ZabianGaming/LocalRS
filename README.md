@@ -360,21 +360,29 @@ if none has been set.
 ## Building from source
 
 Source checkouts do not include the proprietary game cache or local saves. Put a
-compatible cache in `darkan-cache/`, install JDK 24, then build:
+compatible cache in `darkan-cache/` to play. For a fresh checkout, install JDK 24,
+set `JAVA_HOME`, and use Gradle 8.14.3 on PATH, as the CI workflow does.
+Run these commands from the repository root:
 
 ```sh
-./build-offline.sh
-./run.sh
+gradle -p darkan-world-server shadowJar
+gradle -p darkan-client shadowJar
 ```
 
-On Windows, use `build-offline.bat` followed by `run.bat`. A clean build may
-download Gradle dependencies once; a prepared release runs offline from the
-start.
+Run `run.bat` on Windows or `./run.sh` on Unix. The `build-offline` helpers
+require local Gradle wrapper JARs, which are absent from a fresh checkout.
+A clean build may download dependencies. A prepared release bundles its runtime
+and game cache.
 
-Cross-platform launch validation is defined in
-`.github/workflows/platform-smoke.yml`. It builds and checks the world, client,
-cache path, Java version, and bot configuration on Linux, Windows, and Intel
-macOS.
+The [platform smoke workflow](.github/workflows/platform-smoke.yml) builds both
+JARs and checks the classpath, cache marker, Java version, and bot configuration
+on Linux, Windows, and Intel macOS. A gameplay check requires a complete cache.
+
+## Maintainer docs
+
+- [Codebase audit and maintenance backlog](docs/codebase-audit.md)
+- [Source map and client symbol glossary](docs/source-map.md)
+- [Future development ideas](docs/development-ideas.md)
 
 ## Repository layout
 
@@ -386,7 +394,7 @@ macOS.
 | `darkan-cache/` | Local game cache |
 | `data/` | Shared world configuration |
 | `saves/` | Local characters and persistent world data |
-| `docs/` | Project website |
+| `docs/` | Maintainer docs, release notes, and project website |
 
 ## License and attribution
 
