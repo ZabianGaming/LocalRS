@@ -51,11 +51,22 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.InetAddress;
 import java.util.Date;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 
 public final class Launcher {
 
     public static void main(String[] args) throws Exception {
+		try {
+			startWorld(status -> {});
+		} catch (Exception error) {
+			error.printStackTrace();
+			System.exit(1);
+		}
+	}
+
+	static void startWorld(Consumer<String> progress) throws Exception {
+		progress.accept("Loading configuration");
 		Logger.setupFormat();
 		Logger.setLevel(Level.FINE); //FINER for traces
 		JsonFileManager.setGSON(new GsonBuilder()
@@ -74,6 +85,7 @@ public final class Launcher {
 
 		long currentTime = System.currentTimeMillis();
 
+		progress.accept("Opening the game cache");
 		Cache.init(Settings.getConfig().getCachePath());
 
 		MapXTEAs.loadKeys();
@@ -88,17 +100,13 @@ public final class Launcher {
 		GameDecoder.loadPacketDecoders();
 
 		AsyncTaskExecutor.initExecutors();
+		progress.accept("Loading game plugins");
 		PluginManager.loadPlugins();
+		progress.accept("Preparing the world");
 		PluginManager.executeStartupHooks();
 
-		try {
-			ServerChannelHandler.init(Settings.getConfig().getWorldInfo().port(), BaseWorldDecoder.class);
-		} catch (Throwable e) {
-			Logger.handle(Launcher.class, "main", e);
-			Logger.error(Launcher.class, "main", "Failed to initialize server channel handler. Shutting down...");
-			System.exit(1);
-			return;
-		}
+		progress.accept("Starting the local server");
+		ServerChannelHandler.init(Settings.getConfig().getWorldInfo().port(), BaseWorldDecoder.class);
 		WorldThread.init();
 		Logger.info(Launcher.class, "main", "Server launched in " + (System.currentTimeMillis() - currentTime) + " ms...");
 		Logger.info(Launcher.class, "main", "Server is listening at " + InetAddress.getLocalHost().getHostAddress() + ":" + Settings.getConfig().getWorldInfo().port() + "...");

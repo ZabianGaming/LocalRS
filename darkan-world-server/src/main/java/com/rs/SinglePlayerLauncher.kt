@@ -4,6 +4,7 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.io.File
 import com.rs.game.content.world.npcs.simulatedPlayerAccount
+import kotlin.system.exitProcess
 
 /** Starts the local world and matching client in one JVM. */
 object SinglePlayerLauncher {
@@ -14,19 +15,39 @@ object SinglePlayerLauncher {
             return
         }
         System.setProperty("darkan.singlePlayer", "true")
-        Launcher.main(emptyArray())
-        waitForWorld(Settings.getConfig().worldInfo.port())
-        Runtime.getRuntime().addShutdownHook(Thread({
-            try {
-                Launcher.saveFilesSync()
-            } catch (_: Throwable) {
-                // The 30-second autosave remains the fallback if shutdown is abrupt.
-            }
-        }, "single-player-final-save"))
+        val startup = Class.forName("com.rs.StartupWindow")
+        val show = startup.getMethod("show", String::class.java)
+        val started = System.nanoTime()
+        var stage = "Starting the game"
+        fun elapsedMs() = (System.nanoTime() - started) / 1_000_000
+        fun report(status: String) {
+            stage = status
+            println("Startup [${elapsedMs()} ms] $status")
+            show.invoke(null, status)
+        }
 
-        val client = Class.forName("com.rs.Loader")
-        val clientMain = client.getMethod("main", Array<String>::class.java)
-        clientMain.invoke(null, arrayOf("127.0.0.1"))
+        try {
+            Launcher.startWorld(::report)
+            waitForWorld(Settings.getConfig().worldInfo.port())
+            Runtime.getRuntime().addShutdownHook(Thread({
+                try {
+                    Launcher.saveFilesSync()
+                } catch (_: Throwable) {
+                    // The 30-second autosave remains the fallback if shutdown is abrupt.
+                }
+            }, "single-player-final-save"))
+
+            report("Loading the game client")
+            val client = Class.forName("com.rs.Loader")
+            val clientMain = client.getMethod("main", Array<String>::class.java)
+            clientMain.invoke(null, arrayOf("127.0.0.1"))
+            println("Startup [${elapsedMs()} ms] Game window opened")
+        } catch (error: Throwable) {
+            System.err.println("Startup failed during: $stage")
+            error.printStackTrace()
+            runCatching { startup.getMethod("showFailure", String::class.java).invoke(null, stage) }
+            exitProcess(1)
+        }
     }
 
     private fun smokeTest() {

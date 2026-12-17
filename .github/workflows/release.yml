@@ -2,7 +2,7 @@ name: Release
 
 # Run from the Actions tab: Release > Run workflow.
 #
-# Builds the client from main, then makes the new release's archives from the
+# Builds both game JARs, then makes the new release's archives from the
 # previous release's archives (which carry the game cache and Java runtime that
 # are not stored in this repository) using tools/repack-release.py. Publishes
 # them with docs/releases/<version>.md as the release notes.
@@ -51,8 +51,10 @@ jobs:
         with:
           gradle-version: "8.14.3"
 
-      - name: Build client
-        run: gradle -p darkan-client shadowJar
+      - name: Build client and world
+        run: |
+          gradle -p darkan-client shadowJar
+          gradle -p darkan-world-server shadowJar
 
       - name: Download ${{ inputs.base }} archives
         run: |
@@ -63,12 +65,13 @@ jobs:
 
       - name: Build ${{ inputs.version }} archives
         run: |
-          jar=darkan-client/build/libs/darkan-client-shaded-1.0.1-all.jar
+          client_jar=darkan-client/build/libs/darkan-client-shaded-1.0.1-all.jar
+          world_jar=darkan-world-server/build/libs/world-server-2.0.12-all.jar
           for platform in linux-x64.tar.gz windows-x64.zip macos-x64.zip; do
             python3 tools/repack-release.py \
               "base/Single-RS-2012-$BASE-$platform" \
               "out/Single-RS-2012-$VERSION-$platform" \
-              "$jar"
+              "$client_jar" "$world_jar"
           done
           rm -rf base
           (cd out && sha256sum Single-RS-2012-* > "Single-RS-2012-$VERSION-SHA256SUMS.txt")

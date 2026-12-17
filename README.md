@@ -43,6 +43,10 @@ At the login screen, enter any new username to create a local character.
 Passwords are not used; if the client requires text in the password field, the
 text is ignored. The username `root` has access to owner commands.
 
+The startup window shows which part of the game is loading before the client
+opens. If startup stops, the launcher output includes the failing stage and its
+error details.
+
 ## What is included
 
 - A local 2012-era world and matching client launched in one process

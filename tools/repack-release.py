@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Build a new release archive from a previous one with an updated client.
+"""Build a new release archive from a previous one with updated game JARs.
 
 Release archives contain the game cache and a bundled Java runtime, which are
 not stored in this repository. This takes a previous release archive, renames
-its top folder to the new version, and replaces only:
+its top folder to the new version, and updates these files:
 
   client.jar               the newly built client
+  world/world-server.jar   the newly built world server
   README.md                the repository README
   README-<PLATFORM>.txt    gets docs/releases/platform-note.txt appended once
   cache/preferences.dat    (if present) graphics raised to the HD defaults
 
-Every other file keeps its exact bytes, permissions, and symlinks.
+The two scripts now built into the server are removed from the base archive.
+Other files keep their bytes, permissions, and symlinks.
 
-Usage: repack-release.py OLD_ARCHIVE NEW_ARCHIVE CLIENT_JAR
+Usage: repack-release.py OLD_ARCHIVE NEW_ARCHIVE CLIENT_JAR WORLD_JAR
 """
 import io
 import os
@@ -23,6 +25,11 @@ import time
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+MIGRATED_PLUGINS = {
+    "world/plugins/generic-dialogues/man-dialogue.plugin.kts",
+    "world/plugins/xp-rate/xp-rate-command.plugin.kts",
+}
 
 # Byte offsets in a version-27 preferences.dat (see GamePreferences.encode()).
 PREFS_HD = {1: 2,    # anti-aliasing: 4x multisample
@@ -42,15 +49,18 @@ def raise_prefs(data):
     return bytes(out)
 
 
-def make_replacer(client_jar):
+def make_replacer(client_jar, world_jar):
     readme = open(os.path.join(ROOT, "README.md"), "rb").read()
     note = open(os.path.join(ROOT, "docs", "releases", "platform-note.txt"), "rb").read()
-    client = open(client_jar, "rb").read()
+    jars = {
+        "client.jar": open(client_jar, "rb").read(),
+        "world/world-server.jar": open(world_jar, "rb").read(),
+    }
 
     def replace(rel, data):
-        if rel == "client.jar":
-            replace.found_client = True
-            return client
+        if rel in jars:
+            replace.missing_jars.discard(rel)
+            return jars[rel]
         if rel == "README.md":
             return readme
         if rel == "cache/preferences.dat":
@@ -61,7 +71,7 @@ def make_replacer(client_jar):
             return data.rstrip(b"\n") + b"\n\n" + note
         return None
 
-    replace.found_client = False
+    replace.missing_jars = set(jars)
     return replace
 
 
@@ -79,6 +89,8 @@ def repack_tar(old, new, replace):
             if old_top is None:
                 old_top = top
                 new_top = os.path.basename(new).split(".tar")[0]
+            if rel in MIGRATED_PLUGINS:
+                continue
             data = src.extractfile(member).read() if member.isfile() else None
             member.name = new_top + member.name[len(old_top):]
             if member.islnk():
@@ -102,6 +114,8 @@ def repack_zip(old, new, replace):
     with zipfile.ZipFile(old) as src, zipfile.ZipFile(new, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as dst:
         for info in src.infolist():
             top, rel = split(info.filename)
+            if rel in MIGRATED_PLUGINS:
+                continue
             data = src.read(info)
             date_time = info.date_time
             if not info.is_dir():
@@ -119,18 +133,18 @@ def repack_zip(old, new, replace):
 
 
 def main():
-    if len(sys.argv) != 4:
+    if len(sys.argv) != 5:
         sys.exit(__doc__)
-    old, new, client_jar = sys.argv[1:]
-    replace = make_replacer(client_jar)
+    old, new, client_jar, world_jar = sys.argv[1:]
+    replace = make_replacer(client_jar, world_jar)
     if old.endswith(".tar.gz"):
         replaced = repack_tar(old, new, replace)
     elif old.endswith(".zip"):
         replaced = repack_zip(old, new, replace)
     else:
         sys.exit(f"Unsupported archive: {old}")
-    if not replace.found_client:
-        sys.exit(f"{old} has no client.jar to replace")
+    if replace.missing_jars:
+        sys.exit(f"{old} is missing required entries: {', '.join(sorted(replace.missing_jars))}")
     print(f"{os.path.basename(new)}: replaced {', '.join(sorted(replaced))}")
 
 

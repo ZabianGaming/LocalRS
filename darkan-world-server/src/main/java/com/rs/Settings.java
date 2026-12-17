@@ -143,8 +143,7 @@ public final class Settings {
 			if (rootConfigFile.exists())
 				rootConfigFile.delete();
 		} catch (JsonIOException | IOException | IllegalArgumentException | IllegalAccessException e1) {
-			e1.printStackTrace();
-			System.exit(5);
+			throw new IllegalStateException("Could not load world configuration", e1);
 		}
 		try {
 			String line;

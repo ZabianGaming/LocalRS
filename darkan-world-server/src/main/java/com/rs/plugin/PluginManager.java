@@ -27,6 +27,8 @@ import com.rs.plugin.handlers.PluginHandler;
 
 import java.io.IOException;
 import java.lang.reflect.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 
 public class PluginManager {
@@ -76,22 +78,39 @@ public class PluginManager {
 				}
 			}
 			int kotlinScripts = 0;
-			if (!Boolean.getBoolean("darkan.android")) {
-				// The Kotlin scripting host embeds the JVM compiler and is not
-				// available on Android; the annotation-based plugins carry the
-				// content, so scripting is skipped there.
-				try {
-					Class<?> host = Class.forName("com.rs.plugin.kts.PluginScriptHost");
-					Object companion = host.getField("Companion").get(null);
-					kotlinScripts = (Integer) companion.getClass().getMethod("loadAndExecuteScripts").invoke(companion);
-				} catch (Throwable ignored) {
-				}
-			}
+			if (!Boolean.getBoolean("darkan.android"))
+				kotlinScripts = loadScriptPlugins();
 			handlers += kotlinScripts;
 			Logger.info(PluginManager.class, "loadPlugins", "Loaded " + kotlinScripts + " kotlin script plugins in " + (System.currentTimeMillis()-start) + "ms.");
 			Logger.info(PluginManager.class, "loadPlugins", "Loaded " + handlers + " plugin event handlers in " + (System.currentTimeMillis()-start) + "ms.");
 		} catch (ClassNotFoundException | IOException | IllegalArgumentException | IllegalAccessException e) {
 			e.printStackTrace();
+		}
+	}
+
+	private static int loadScriptPlugins() {
+		Path directory = Path.of("plugins");
+		if (!Files.isDirectory(directory))
+			return 0;
+		List<Path> scripts;
+		try (var paths = Files.walk(directory)) {
+			scripts = paths.filter(path -> path.toString().endsWith(".plugin.kts") && Files.isRegularFile(path))
+					.toList();
+		} catch (IOException ex) {
+			throw new IllegalStateException("Could not read the plugins directory", ex);
+		}
+		if (scripts.isEmpty())
+			return 0;
+
+		// The desktop scripting host embeds the compiler and is absent on Android.
+		try {
+			Class<?> host = Class.forName("com.rs.plugin.kts.PluginScriptHost");
+			Object companion = host.getField("Companion").get(null);
+			return (Integer) companion.getClass().getMethod("loadAndExecuteScripts", List.class).invoke(companion, scripts);
+		} catch (InvocationTargetException ex) {
+			throw new IllegalStateException("Could not load a Kotlin plugin script", ex.getCause());
+		} catch (ReflectiveOperationException ex) {
+			throw new IllegalStateException("Could not initialize the Kotlin scripting host", ex);
 		}
 	}
 

@@ -1,8 +1,7 @@
 package com.rs.plugin.kts
 
 import java.io.File
-import java.nio.file.Files
-import java.nio.file.Paths
+import java.nio.file.Path
 import kotlin.script.experimental.api.*
 import kotlin.script.experimental.host.toScriptSource
 import kotlin.script.experimental.jvm.dependenciesFromCurrentContext
@@ -10,23 +9,18 @@ import kotlin.script.experimental.jvm.jvm
 import kotlin.script.experimental.jvmhost.BasicJvmScriptingHost
 import kotlin.script.experimental.jvmhost.createJvmCompilationConfigurationFromTemplate
 import kotlin.script.experimental.jvmhost.createJvmEvaluationConfigurationFromTemplate
-import kotlin.system.exitProcess
 
 class PluginScriptHost {
     companion object {
-        fun loadAndExecuteScripts(): Int {
-            var scriptCount = 0
-            Files.walk(Paths.get("./plugins/"))
-                .filter { Files.isRegularFile(it) && it.toString().endsWith(".plugin.kts") }
-                .forEach { path ->
-                    val result = evalFile(path.toFile())
-                    if (result is ResultWithDiagnostics.Failure) {
-                        logScriptError(result)
-                        exitProcess(1)
-                    } else
-                        scriptCount++
+        fun loadAndExecuteScripts(scripts: List<Path>): Int {
+            for (script in scripts) {
+                val result = evalFile(script.toFile())
+                if (result is ResultWithDiagnostics.Failure) {
+                    logScriptError(result)
+                    error("Script evaluation failed for $script")
                 }
-            return scriptCount
+            }
+            return scripts.size
         }
 
         private fun evalFile(scriptFile: File): ResultWithDiagnostics<EvaluationResult> {

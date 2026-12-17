@@ -99,10 +99,7 @@ public class Loader extends Panel implements ImageObserver, MenuContainer, Seria
 	}
 
 	public static void main(String[] args) {
-		System.setProperty("sun.java2d.uiScale", "1.0");
-		System.setProperty("sun.java2d.win.uiScaleX", "1.0");
-		System.setProperty("sun.java2d.win.uiScaleY", "1.0");
-		System.setProperty("sun.java2d.uiScale.enabled", "false");
+		configureDisplayScaling();
 		if (args.length > 0 && args[0] != null)
 			IP_ADDRESS = args[0];
 		else
@@ -112,12 +109,20 @@ public class Loader extends Panel implements ImageObserver, MenuContainer, Seria
 		new Loader().doFrame();
 	}
 
+	static void configureDisplayScaling() {
+		System.setProperty("sun.java2d.uiScale", "1.0");
+		System.setProperty("sun.java2d.win.uiScaleX", "1.0");
+		System.setProperty("sun.java2d.win.uiScaleY", "1.0");
+		System.setProperty("sun.java2d.uiScale.enabled", "false");
+	}
+
 	public JFrame clientFrame;
 
 	public void doFrame() {
 		INSTANCE = this;
 		openFrame();
 		startClient();
+		StartupWindow.close();
 		clientFrame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 	}
 
@@ -161,10 +166,7 @@ public class Loader extends Panel implements ImageObserver, MenuContainer, Seria
 	}
 
 	public void startClient() {
-		System.setProperty("sun.java2d.uiScale", "1.0");
-		System.setProperty("sun.java2d.win.uiScaleX", "1.0");
-		System.setProperty("sun.java2d.win.uiScaleY", "1.0");
-		System.setProperty("sun.java2d.uiScale.enabled", "false");
+		configureDisplayScaling();
 		loadParams();
 		client clnt = new client();
 		clnt.supplyApplet(this);
