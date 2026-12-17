@@ -74,7 +74,7 @@ public final class Settings {
 		debug = false;
 		enableJFR = false;
 		allowHighMemUseOptimizations = false;
-		lobbyIp = "dev.darkan.org";
+		lobbyIp = "127.0.0.1";
 		mongoUrl = "localhost";
 		mongoPort = 27017;
 		mongoUser = "";
@@ -171,7 +171,8 @@ public final class Settings {
 			Logger.handle(Settings.class, "loadConfig", e);
 		}
 		Globals.DEBUG = getConfig().debug;
-		Logger.info(Settings.class, "loadConfig", "Loaded lobby IP: " + getConfig().lobbyIp);
+		if (!getConfig().isSinglePlayer())
+			Logger.info(Settings.class, "loadConfig", "Configured lobby address: " + getConfig().lobbyIp);
 	}
 
 	public static void saveConfig() throws IOException {

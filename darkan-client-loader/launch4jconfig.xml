@@ -4,12 +4,11 @@
   <headerType>gui</headerType>
   <jar>./build/lib/darkan-shaded.jar</jar>
   <outfile>./build/Darkan.exe</outfile>
-  <errTitle>https://darkan.org</errTitle>
+  <errTitle>LocalRS Launcher</errTitle>
   <cmdLine></cmdLine>
   <chdir>.</chdir>
   <priority>normal</priority>
   <downloadUrl>https://github.com/AdoptOpenJDK/openjdk17-binaries/releases/download/jdk-2021-05-07-13-31/OpenJDK-jdk_x64_windows_openj9_2021-05-06-23-30.msi</downloadUrl>
-  <supportUrl>https://darkan.org</supportUrl>
   <stayAlive>false</stayAlive>
   <restartOnCrash>false</restartOnCrash>
   <manifest></manifest>

@@ -7,11 +7,7 @@
 [/ADMIN]
 
 [ADMIN=Links]
-Website: [URL="http://darkan.org"]Darkan[/URL]
 Discord: [URL="http://discord.gg/Z32ggEB"]Discord[/URL]
-Client Download: [URL="http://darkan.org/assets/uploads/files/Darkan.jar"]Darkan.jar[/URL]
-Live Updating World Map: [URL="http://darkan.org/worldmap"]World Map[/URL]
-Highscores: [URL="http://darkan.org/highscores"]Highscores[/URL]
 [/ADMIN]
 
 [ADMIN=Patch notes]

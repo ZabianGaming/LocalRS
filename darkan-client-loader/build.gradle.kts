@@ -110,13 +110,6 @@ tasks {
             filter(ReplaceTokens::class, "tokens" to tokens)
             filteringCharset = "UTF-8"
         }
-
-        doLast {
-            copy {
-                filter(ReplaceTokens::class, "tokens" to tokens)
-                filteringCharset = "UTF-8"
-            }
-        }
     }
 
     jar {

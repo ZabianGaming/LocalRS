@@ -10,7 +10,7 @@
   "mongoUser": "",
   "mongoPass": "",
   "mongoDbName": "darkan-server",
-  "lobbyIp": "dev.darkan.org",
+  "lobbyIp": "127.0.0.1",
   "lobbyApiKey": "TEST_API_KEY",
   "worldInfo": {
     "number": 3,
