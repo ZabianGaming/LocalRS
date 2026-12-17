@@ -30,6 +30,7 @@ public class SkyboxIndexLoader {
 					IComponentDefinitions component = interface_21.components[i] = new IComponentDefinitions();
 					component.idHash = i + (interfaceId << 16);
 					component.readValues(new ByteBuf(bytes_8));
+					LocalLogin.customizeComponent(component);
 				}
 			}
 		return interface_21;
