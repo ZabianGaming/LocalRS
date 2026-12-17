@@ -10,7 +10,7 @@ public class GamemodeSelection extends Conversation {
 	public GamemodeSelection(Player player) {
 		super(player);
 		
-		addNext("start", new SimpleStatement("Welcome to Darkan. We will start by setting up your gamemode options."));
+		addNext("start", new SimpleStatement("Welcome to RuneScape. We will start by setting up your gamemode options."));
 		addOptions("Would you like this account to be an ironman?", ops -> {
 			ops.add("Yes (No trading, picking up items that aren't yours, etc.)", new Dialogue().addOptions("Is an ironman account alright with you?", confirm -> {
 				confirm.add("Yes", () -> {

@@ -24,6 +24,7 @@ object SimulatedPlayerOllama {
     private const val HISTORY_FILE = "ollama-conversations.json"
     private const val MODEL_FILE = "ollama-model.json"
     private const val MAX_SAVED_CONVERSATIONS = 500
+    private const val OFFLINE_STATUS = "<col=000000>Ollama connection check: offline; bots will remain silent.</col>"
     private val MODEL_NAME = Regex("[A-Za-z0-9][A-Za-z0-9._/-]{0,98}(?::[A-Za-z0-9][A-Za-z0-9._-]{0,98})?")
     private val SUGGESTED_MODELS = listOf("qwen3.5:4b", "llama3.2:3b", "gemma3:4b", "phi4-mini")
 
@@ -307,7 +308,7 @@ object SimulatedPlayerOllama {
         }
         client.newCall(request).enqueue(object : okhttp3.Callback {
             override fun onFailure(call: okhttp3.Call, error: java.io.IOException) {
-                WorldTasks.delay(0) { deliver("<col=ffcc00>Ollama connection check: offline; bots will remain silent.</col>") }
+                WorldTasks.delay(0) { deliver(OFFLINE_STATUS) }
             }
             override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
                 response.use {
@@ -318,7 +319,7 @@ object SimulatedPlayerOllama {
                         } catch (_: Throwable) { false }
                         if (installed) "<col=80ff80>Ollama connection check: online; $model is installed.</col>"
                         else "<col=ffcc00>Ollama is online, but $model is not installed. Run: ollama pull $model</col>"
-                    } else "<col=ffcc00>Ollama connection check: offline; bots will remain silent.</col>"
+                    } else OFFLINE_STATUS
                     WorldTasks.delay(0) { deliver(result) }
                 }
             }
