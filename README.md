@@ -6,11 +6,11 @@ Play a private, self-contained 2012-era RuneScape world on your own computer.
 The matching client and world server launch together, all progress is saved
 locally, and 286 simulated players make the world feel populated.
 
-[![Latest release](https://img.shields.io/github/v/release/kennethyork/single-rs-2012?label=download&color=d8b869)](https://github.com/kennethyork/single-rs-2012/releases/latest)
-[![Platform smoke tests](https://github.com/kennethyork/single-rs-2012/actions/workflows/platform-smoke.yml/badge.svg)](https://github.com/kennethyork/single-rs-2012/actions/workflows/platform-smoke.yml)
+[![Latest release](https://img.shields.io/github/v/release/ZabianGaming/LocalRS?label=download&color=d8b869)](https://github.com/ZabianGaming/LocalRS/releases/latest)
+[![Platform smoke tests](https://github.com/ZabianGaming/LocalRS/actions/workflows/platform-smoke.yml/badge.svg)](https://github.com/ZabianGaming/LocalRS/actions/workflows/platform-smoke.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-4f8f5d.svg)](LICENSE)
 
-[Download the latest release](https://github.com/kennethyork/single-rs-2012/releases/latest)
+[Download the latest release](https://github.com/ZabianGaming/LocalRS/releases/latest)
 · [Visit the website](https://singlers2012.kennethyork.com)
 
 Single RS 2012 is built from the Darkan world server, client, loader, and cache
@@ -21,7 +21,7 @@ to the world running at `127.0.0.1`.
 ## Download and play
 
 Download the archive for your computer from the
-[latest release](https://github.com/kennethyork/single-rs-2012/releases/latest),
+[latest release](https://github.com/ZabianGaming/LocalRS/releases/latest),
 extract the entire archive, and use its launcher:
 
 | Platform | Start | Example with 25x XP | Notes |
