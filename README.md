@@ -380,7 +380,7 @@ macOS.
 | --- | --- |
 | `darkan-world-server/` | Local world engine and game content |
 | `darkan-client/` | 2012 game client |
-| `darkan-client-loader/` | Client loader and native packaging support |
+| `darkan-client-loader/` | Optional desktop entry point for the local launch script |
 | `darkan-cache/` | Local game cache |
 | `data/` | Shared world configuration |
 | `saves/` | Local characters and persistent world data |

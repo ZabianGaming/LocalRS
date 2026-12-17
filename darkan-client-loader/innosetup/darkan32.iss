@@ -3,7 +3,6 @@ AppName=Darkan Launcher
 AppPublisher=Darkan
 UninstallDisplayName=Darkan
 AppVersion=@project.version@
-AppSupportURL=https://darkan.org/
 DefaultDirName={localappdata}\Darkan
 ; vcredist queues files to be replaced at next reboot, however it doesn't seem to matter
 RestartIfNeededByRun=no
