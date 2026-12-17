@@ -61,7 +61,8 @@ public class Shop {
 		mainStock = shopItems;
 		defaultQuantity = new int[shopItems.length];
 		for (int i = 0; i < defaultQuantity.length; i++)
-			defaultQuantity[i] = shopItems[i].getItem().getAmount();
+			if (shopItems[i] != null)
+				defaultQuantity[i] = shopItems[i].getItem().getAmount();
 		if (isGeneralStore && shopItems.length < MAX_SHOP_ITEMS)
 			generalStock = new ShopItem[MAX_SHOP_ITEMS - shopItems.length];
 		this.buyOnly = buyOnly;
@@ -246,7 +247,7 @@ public class Shop {
 	}
 
 	public void sendCustomPrices(Player player) {
-		if (!player.getTempAttribs().getB("shop_buying"))
+		if (player.getTempAttribs().<Shop>getO("Shop") != this || !player.getTempAttribs().getB("shop_buying"))
 			return;
 		for (int i = 0;i < mainStock.length;i++) {
 			if (mainStock[i] == null)
@@ -266,12 +267,12 @@ public class Shop {
 
 	// cid 67
 	public void buy(Player player, int slotId, int quantity) {
+		if (slotId < 0 || slotId >= getStoreSize() || quantity <= 0)
+			return;
 		if (slotId >= mainStock.length && player.isIronMan()) {
 			player.sendMessage("You can't buy something another player has sold as an ironman!");
 			return;
 		}
-		if (slotId >= getStoreSize())
-			return;
 		ShopItem item = slotId >= mainStock.length ? generalStock[slotId - mainStock.length] : mainStock[slotId];
 		if (item == null)
 			return;
@@ -301,22 +302,33 @@ public class Shop {
 				player.sendMessage("Not enough space in your inventory.");
 			}
 		}
-		if (buyQ != 0) {
-			int totalPrice = price * buyQ;
-			if (currency == 995)
-				player.getInventory().removeCoins(totalPrice);
-			else
-				player.getInventory().deleteItem(currency, totalPrice);
-			if (item.getItem().getId() == 36 && buyQ == 5)
-				player.getInventory().addItem(24170, 1);
-			else
-				player.getInventory().addItem(item.getItem().getId(), buyQ);
-			item.getItem().setAmount(item.getItem().getAmount() - buyQ);
-			if (item.getItem().getAmount() <= 0 && slotId >= mainStock.length)
-				generalStock[slotId - mainStock.length] = null;
-			refreshShop();
-			sendInventory(player);
-		}
+		if (buyQ <= 0)
+			return;
+		int purchased = transferPurchase(player, item, buyQ, price);
+		if (purchased == 0)
+			return;
+		item.getItem().setAmount(item.getItem().getAmount() - purchased);
+		onStockPurchased(item, purchased);
+		if (item.getItem().getAmount() <= 0 && slotId >= mainStock.length)
+			generalStock[slotId - mainStock.length] = null;
+		refreshShop();
+		sendInventory(player);
+	}
+
+	protected int transferPurchase(Player player, ShopItem item, int quantity, int unitPrice) {
+		int totalPrice = unitPrice * quantity;
+		if (currency == 995)
+			player.getInventory().removeCoins(totalPrice);
+		else
+			player.getInventory().deleteItem(currency, totalPrice);
+		if (item.getItem().getId() == 36 && quantity == 5)
+			player.getInventory().addItem(24170, 1);
+		else
+			player.getInventory().addItem(item.getItem().getId(), quantity);
+		return quantity;
+	}
+
+	protected void onStockPurchased(ShopItem item, int quantity) {
 	}
 
 	public void restoreItems() {
@@ -345,7 +357,7 @@ public class Shop {
 
 	private boolean addItem(int itemId, int quantity) {
 		for (ShopItem item : mainStock)
-			if (item.getItem().getId() == itemId) {
+			if (item != null && item.getItem().getId() == itemId) {
 				item.getItem().setAmount(item.getItem().getAmount() + quantity);
 				refreshShop();
 				return true;
@@ -433,7 +445,7 @@ public class Shop {
 
 	public int getDefaultQuantity(int itemId) {
 		for (int i = 0; i < mainStock.length; i++)
-			if (mainStock[i].getItem().getId() == itemId)
+			if (mainStock[i] != null && mainStock[i].getItem().getId() == itemId)
 				return defaultQuantity[i];
 		return -1;
 	}
@@ -506,6 +518,10 @@ public class Shop {
 
 	public void refreshShop() {
 		for (Player player : viewingPlayers) {
+			if (player.hasFinished() || player.getTempAttribs().<Shop>getO("Shop") != this) {
+				viewingPlayers.remove(player);
+				continue;
+			}
 			sendStore(player);
 			player.getPackets().setIFEvents(new IFEvents(620, 25, 0, getStoreSize() * 6).enableRightClickOptions(0,1,2,3,4,5,9));
 			sendCustomPrices(player);

@@ -527,20 +527,37 @@ object SimulatedPlayerActivityManager {
 
     /** Record only transfers completed by the ordinary bank operation. */
     private fun bankGatheredItems(bot: SimulatedPlayerBot) {
-        val key = bot.username.lowercase()
+        var deposited = false
         for (slot in 0 until 28) {
             val item = bot.inventory.getItem(slot) ?: continue
             val id = item.id
             if (id in gatheringSupplies || !bot.bank.depositItem(slot, item.amount, false))
                 continue
-            val deposited = bot.bank.getItem(id) ?: continue
-            val state = progress.getOrPut(key) { SavedBotProgress() }
-            val items = state.bankedItems ?: mutableMapOf<Int, Int>().also {
-                progress[key] = state.copy(bankedItems = it)
-            }
-            items[id] = deposited.amount
-            dirty = true
+            recordBankBalance(bot, id)
+            deposited = true
         }
+        if (!deposited) return
+        flush()
+        bot.refreshStallStock()
+    }
+
+    internal fun bankedStock(bot: SimulatedPlayerBot): Map<Int, Int> =
+        progress[bot.username.lowercase()]?.bankedItems.orEmpty()
+
+    internal fun recordStallSale(bot: SimulatedPlayerBot, id: Int) {
+        recordBankBalance(bot, id)
+        flush()
+    }
+
+    private fun recordBankBalance(bot: SimulatedPlayerBot, id: Int) {
+        val key = bot.username.lowercase()
+        val state = progress.getOrPut(key) { SavedBotProgress() }
+        val items = state.bankedItems ?: mutableMapOf<Int, Int>().also {
+            progress[key] = state.copy(bankedItems = it)
+        }
+        // Keep zero balances so an out-of-stock listing can be found after restarting.
+        items[id] = (bot.bank.getItem(id)?.amount ?: 0).coerceAtLeast(0)
+        dirty = true
     }
 
     private fun installPlayerGroup(player: Player, name: String, bots: List<SimulatedPlayerBot>, activity: BotActivity) {

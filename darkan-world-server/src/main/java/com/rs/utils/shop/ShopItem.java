@@ -29,6 +29,11 @@ public class ShopItem {
 		item = new Item(id, amount);
 	}
 
+	public ShopItem(int id, int amount, int customPrice) {
+		item = new Item(id, Math.max(0, amount), true);
+		this.customPrice = customPrice;
+	}
+
 	public void init() {
 		capStock = item.getAmount();
 	}

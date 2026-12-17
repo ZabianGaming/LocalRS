@@ -51,6 +51,7 @@ class SimulatedPlayerBot(val definition: SimulatedPlayerDefinition) : Player(sim
     internal val routineKind = BotRoutineKind.forBot(definition, seed)
     private var home = Tile.of(definition.x, definition.y, definition.plane)
     internal val routine by lazy { BotRoutine(this, home, seed) }
+    private val stall by lazy { SimulatedPlayerStall.forBot(this) }
     private var nextChatTick = 12L + seed % 25
 
     init {
@@ -134,11 +135,23 @@ class SimulatedPlayerBot(val definition: SimulatedPlayerDefinition) : Player(sim
     }
 
     fun openTradeFor(viewer: Player) {
-        if (definition.mode == SimulatedPlayerMode.PK)
+        if (definition.mode == SimulatedPlayerMode.PK) {
             viewer.sendMessage("${displayName} is not interested in trading while in the Wilderness.")
-        else
+            return
+        }
+        val shop = stall
+        if (shop == null) {
             ShopsHandler.openShop(viewer, "simulated_player_trade")
+        } else if (viewer.bank.checkPin()) {
+            viewer.closeInterfaces()
+            shop.refreshStock()
+            if (shop.mainStock.all { it == null })
+                viewer.sendMessage("$displayName hasn't banked anything to sell yet.")
+            shop.addPlayer(viewer)
+        }
     }
+
+    internal fun refreshStallStock() = stall?.refreshStock()
 
     override fun finish() {
         if (hasFinished()) return

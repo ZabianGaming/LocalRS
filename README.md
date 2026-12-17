@@ -201,6 +201,8 @@ outfits are reserved for bots under combat level 35. In the pilot regions,
 Lumbridge and Grand Exchange regulars spend time in town, while Varrock
 woodcutters and Catherby fishers walk to skill sites and bank their haul.
 Banked resources are saved with each bot's world progress.
+Trade with those woodcutters and fishers to buy their own logs or raw fish.
+Prices vary by seller, and sold-out stock returns when that bot banks more.
 
 Inspect a player to see its current real task, group, accurate combat level,
 personal goal, and all 25 live XP-backed skill levels. Those displayed levels
