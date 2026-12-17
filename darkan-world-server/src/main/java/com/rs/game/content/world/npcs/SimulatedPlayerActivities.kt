@@ -6,10 +6,12 @@ import com.rs.game.World
 import com.rs.game.content.skills.fishing.FishingSpot
 import com.rs.game.content.skills.mining.RockType
 import com.rs.game.content.skills.woodcutting.TreeType
+import com.rs.game.model.entity.npc.NPC
 import com.rs.game.model.entity.player.Player
 import com.rs.game.model.entity.player.Skills
 import com.rs.game.model.gameobject.GameObject
 import com.rs.lib.Constants
+import com.rs.lib.game.Item
 import com.rs.lib.game.Tile
 import com.rs.lib.util.Logger
 import com.rs.lib.util.Utils
@@ -27,7 +29,8 @@ data class SimulatedPlayerActivitySettings(
 private data class SavedBotProgress(
     val xp: MutableMap<Int, Double> = mutableMapOf(),
     var actions: Long = 0,
-    var statGeneration: Int = 2
+    var statGeneration: Int = 2,
+    val bankedItems: MutableMap<Int, Int>? = mutableMapOf()
 )
 
 private data class ActivityGroup(
@@ -115,6 +118,7 @@ object SimulatedPlayerActivityManager {
         329 to FishingSpot.FLY_FISHING,
         330 to FishingSpot.SHRIMP
     )
+    private val gatheringSupplies = fishingSpots.values.flatMap { it.tool.toList() + it.bait?.toList().orEmpty() }.toSet() + 1351
 
     fun restoreProgress(bot: SimulatedPlayerBot) {
         loadProgress()
@@ -137,6 +141,10 @@ object SimulatedPlayerActivityManager {
             state.statGeneration = 2
             dirty = true
         }
+        state.bankedItems?.forEach { (id, amount) ->
+            if (id >= 0 && amount > 0)
+                bot.bank.addItem(Item(id, amount), false)
+        }
     }
 
     fun initialize(bots: List<SimulatedPlayerBot>) {
@@ -150,7 +158,9 @@ object SimulatedPlayerActivityManager {
         failedMovementAttempts.clear()
         val size = SimulatedPlayerPopulationManager.activitySettings.groupSize.coerceIn(2, 8)
         val labels = listOf("Adventurers", "Training Crew", "Regulars", "Wayfarers", "Skill Team", "Raid Friends")
-        bots.groupBy { it.definition.location.ifBlank { "Gielinor" } }.forEach { (region, regionalBots) ->
+        val regionalGroups = bots.filter { it.routineKind != BotRoutineKind.SOCIAL }
+            .groupBy { it.definition.location.ifBlank { "Gielinor" } }
+        regionalGroups.forEach { (region, regionalBots) ->
             val soloBots = regionalBots.filterIndexed { index, _ -> index % (size + 1) == 0 }.toMutableList()
             regionalBots.filterNot(soloBots::contains).chunked(size).forEachIndexed { groupIndex, members ->
                 if (members.size < 2) {
@@ -158,9 +168,13 @@ object SimulatedPlayerActivityManager {
                     return@forEachIndexed
                 }
                 val leader = members.first()
-                val activity = if (leader.definition.mode == SimulatedPlayerMode.PK)
-                    BotActivity(Skills.ATTACK, "Wilderness patrol", 422, "patrols the Wilderness")
-                else activities[leader.personality.favoriteSkill] ?: activities.getValue("Fishing")
+                val activity = when {
+                    leader.definition.mode == SimulatedPlayerMode.PK ->
+                        BotActivity(Skills.ATTACK, "Wilderness patrol", 422, "patrols the Wilderness")
+                    leader.routineKind == BotRoutineKind.WOODCUTTING -> activities.getValue("Woodcutting")
+                    leader.routineKind == BotRoutineKind.FISHING -> activities.getValue("Fishing")
+                    else -> activities[leader.personality.favoriteSkill] ?: activities.getValue("Fishing")
+                }
                 val group = ActivityGroup("$region ${labels[groupIndex % labels.size]}", members, activity, leader.tile)
                 members.forEachIndexed { index, bot ->
                     groups[bot.username.lowercase()] = group
@@ -181,7 +195,8 @@ object SimulatedPlayerActivityManager {
 
     fun controlsMovement(bot: SimulatedPlayerBot): Boolean =
         SimulatedPlayerPopulationManager.activitySettings.enabled &&
-            (groups.containsKey(bot.username.lowercase()) || soloActivities.containsKey(bot.username.lowercase()))
+            (bot.routineKind != BotRoutineKind.LOCAL || groups.containsKey(bot.username.lowercase()) ||
+                soloActivities.containsKey(bot.username.lowercase()))
 
     fun process(bot: SimulatedPlayerBot, seed: Int) {
         val settings = SimulatedPlayerPopulationManager.activitySettings
@@ -193,6 +208,20 @@ object SimulatedPlayerActivityManager {
             return
         }
         val group = groups[key]
+        if (bot.routineKind != BotRoutineKind.LOCAL && group?.ownerUsername.isNullOrBlank()) {
+            if (bot.routineKind != BotRoutineKind.SOCIAL)
+                saveRealProgress(bot)
+            activeTaskDescriptions.remove(key)
+            bot.routine.process(gather = { skill ->
+                when (skill) {
+                    Skills.WOODCUTTING -> tryWoodcutting(bot, preferHigherTier = true)
+                    Skills.FISHING -> tryFishing(bot, preferHigherTier = true)
+                    else -> false
+                }
+            }, deposit = { bankGatheredItems(bot) })
+            maybeSave(settings)
+            return
+        }
         if (group == null) {
             val activity = soloActivities[key] ?: return
             if (!performActivity(bot, activity, settings, seed) && bot.tickCounter % 12L == (seed % 12).toLong()) {
@@ -228,6 +257,8 @@ object SimulatedPlayerActivityManager {
     fun status(bot: SimulatedPlayerBot): String {
         val key = bot.username.lowercase()
         activeTaskDescriptions[key]?.let { return it }
+        if (bot.routineKind != BotRoutineKind.LOCAL && groups[key]?.ownerUsername.isNullOrBlank())
+            return bot.routine.status()
         val group = groups[key] ?: return soloActivities[key]?.let { "looking for a nearby task (solo)" } ?: "wandering"
         return when (phase(group, bot.tickCounter)) {
             0 -> "travelling with ${group.name}"
@@ -391,7 +422,10 @@ object SimulatedPlayerActivityManager {
         if (bot.definition.mode == SimulatedPlayerMode.PK) return false
         val interval = settings.actionIntervalTicks.coerceIn(4, 30)
         if (bot.tickCounter % interval.toLong() != Math.floorMod(seed, interval).toLong()) return false
-        if (bot.inventory.freeSlots < 4) bot.inventory.reset()
+        if (bot.inventory.freeSlots < 4) {
+            if (bot.routineKind == BotRoutineKind.LOCAL) bot.inventory.reset()
+            else bankGatheredItems(bot)
+        }
 
         val preferred = when (activity.skill) {
             Skills.WOODCUTTING -> 0
@@ -408,11 +442,13 @@ object SimulatedPlayerActivityManager {
         return started
     }
 
-    private fun tryWoodcutting(bot: SimulatedPlayerBot): Boolean {
-        val tree = closestObject(bot) { obj ->
-            val type = TreeType.forObject(bot, obj)
-            type != null && type.level <= bot.skills.getLevelForXp(Skills.WOODCUTTING)
-        } ?: return false
+    private fun tryWoodcutting(bot: SimulatedPlayerBot, preferHigherTier: Boolean = false): Boolean {
+        val level = bot.skills.getLevelForXp(Skills.WOODCUTTING)
+        val tree = nearbyObjects(bot).mapNotNull { obj ->
+            TreeType.forObject(bot, obj)?.takeIf { it.level <= level }?.let { obj to it }
+        }.minWithOrNull(compareByDescending<Pair<GameObject, TreeType>> {
+            if (preferHigherTier) it.second.level else 0
+        }.thenBy { Utils.getDistance(bot.tile, it.first.tile) })?.first ?: return false
         if (!bot.inventory.containsItem(1351)) bot.inventory.addItem(1351)
         activeTaskDescriptions[bot.username.lowercase()] = "woodcutting at ${tree.definitions.name}"
         ObjectHandler.handleOption1(bot, tree)
@@ -430,12 +466,15 @@ object SimulatedPlayerActivityManager {
         return true
     }
 
-    private fun tryFishing(bot: SimulatedPlayerBot): Boolean {
+    private fun tryFishing(bot: SimulatedPlayerBot, preferHigherTier: Boolean = false): Boolean {
+        val level = bot.skills.getLevelForXp(Skills.FISHING)
         val candidate = World.getNPCsInChunkRange(bot.chunkId, 2).asSequence()
             .filter { it.plane == bot.plane && Utils.getDistance(bot.tile, it.tile) <= 15 }
             .mapNotNull { npc -> fishingSpots[npc.id]?.let { npc to it } }
-            .filter { (_, spot) -> spot.level <= bot.skills.getLevelForXp(Skills.FISHING) }
-            .minByOrNull { (npc, _) -> Utils.getDistance(bot.tile, npc.tile) }
+            .filter { (_, spot) -> spot.level <= level }
+            .minWithOrNull(compareByDescending<Pair<NPC, FishingSpot>> {
+                if (preferHigherTier) it.second.level else 0
+            }.thenBy { (npc, _) -> Utils.getDistance(bot.tile, npc.tile) })
             ?: return false
         val (npc, spot) = candidate
         spot.tool.firstOrNull()?.let { if (!bot.inventory.containsItem(it)) bot.inventory.addItem(it) }
@@ -445,11 +484,12 @@ object SimulatedPlayerActivityManager {
         return true
     }
 
-    private fun closestObject(bot: SimulatedPlayerBot, predicate: (GameObject) -> Boolean): GameObject? =
+    private fun nearbyObjects(bot: SimulatedPlayerBot): Sequence<GameObject> =
         World.getAllObjectsInChunkRange(bot.chunkId, 2).asSequence()
             .filter { it.plane == bot.plane && Utils.getDistance(bot.tile, it.tile) <= 15 }
-            .filter(predicate)
-            .minByOrNull { Utils.getDistance(bot.tile, it.tile) }
+
+    private fun closestObject(bot: SimulatedPlayerBot, predicate: (GameObject) -> Boolean): GameObject? =
+        nearbyObjects(bot).filter(predicate).minByOrNull { Utils.getDistance(bot.tile, it.tile) }
 
     private fun rockType(name: String): RockType? = when (name) {
         "Clay rocks", "Clay vein", "Clay rock" -> RockType.CLAY
@@ -481,6 +521,24 @@ object SimulatedPlayerActivityManager {
         }
         if (changed) {
             state.actions++
+            dirty = true
+        }
+    }
+
+    /** Record only transfers completed by the ordinary bank operation. */
+    private fun bankGatheredItems(bot: SimulatedPlayerBot) {
+        val key = bot.username.lowercase()
+        for (slot in 0 until 28) {
+            val item = bot.inventory.getItem(slot) ?: continue
+            val id = item.id
+            if (id in gatheringSupplies || !bot.bank.depositItem(slot, item.amount, false))
+                continue
+            val deposited = bot.bank.getItem(id) ?: continue
+            val state = progress.getOrPut(key) { SavedBotProgress() }
+            val items = state.bankedItems ?: mutableMapOf<Int, Int>().also {
+                progress[key] = state.copy(bankedItems = it)
+            }
+            items[id] = deposited.amount
             dirty = true
         }
     }

@@ -48,7 +48,9 @@ internal fun safeSimulatedPlayerTile(preferred: Tile, seed: Int, maxRadius: Int 
 class SimulatedPlayerBot(val definition: SimulatedPlayerDefinition) : Player(simulatedPlayerAccount(definition.name)) {
     val personality = personalityFor(definition)
     private val seed = definition.name.hashCode().let { if (it == Int.MIN_VALUE) 0 else abs(it) }
+    internal val routineKind = BotRoutineKind.forBot(definition, seed)
     private var home = Tile.of(definition.x, definition.y, definition.plane)
+    internal val routine by lazy { BotRoutine(this, home, seed) }
     private var nextChatTick = 12L + seed % 25
 
     init {
@@ -206,6 +208,12 @@ class SimulatedPlayerBot(val definition: SimulatedPlayerDefinition) : Player(sim
         appearance.setMale(seed % 2 == 0)
         appearance.setHairStyle(if (seed % 2 == 0) 5 + seed % 15 else 45 + seed % 12)
         for (index in 0 until 5) appearance.setColor(index, (seed / (index + 1) + index * 19) % 220)
+
+        if (definition.mode != SimulatedPlayerMode.PK) {
+            SimulatedPlayerOutfits.equip(this, seed)
+            appearance.generateAppearanceData()
+            return
+        }
 
         val sets = when (definition.style) {
             Attack.MELEE -> arrayOf(

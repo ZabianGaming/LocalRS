@@ -195,6 +195,13 @@ routes navigate around scenery, and idle bots recover from repeated route
 failures instead of becoming trapped in fences or objects. When no valid
 resource is nearby, bots travel or search instead of standing still and looping
 an unrelated emote. Their new levels survive restarts in the local world save.
+
+Social bots choose from starter, casual, skilling, and combat outfits. Starter
+outfits are reserved for bots under combat level 35. In the pilot regions,
+Lumbridge and Grand Exchange regulars spend time in town, while Varrock
+woodcutters and Catherby fishers walk to skill sites and bank their haul.
+Banked resources are saved with each bot's world progress.
+
 Inspect a player to see its current real task, group, accurate combat level,
 personal goal, and all 25 live XP-backed skill levels. Those displayed levels
 are the same stats the bot uses for combat and skilling. Bots have distinct
