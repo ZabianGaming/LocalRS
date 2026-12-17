@@ -1,7 +1,7 @@
 package com.rs.game.content.world.npcs
 
-import com.rs.game.model.entity.player.Skills
 import com.rs.game.model.entity.player.Equipment
+import com.rs.game.model.entity.player.Skills
 import com.rs.lib.game.Tile
 import com.rs.lib.util.Utils
 import java.util.Locale
@@ -127,11 +127,10 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
 
 private class ExchangeWalk(private val bot: SimulatedPlayerBot, private val seed: Int) {
     private enum class Waypoint(val tile: Tile, val description: String) {
-        COUNTERS(Tile.of(3164, 3487, 0), "the Exchange counters"),
-        NORTH(Tile.of(3164, 3496, 0), "the north walkway"),
-        EAST(Tile.of(3174, 3487, 0), "the east plaza"),
-        SOUTH(Tile.of(3164, 3476, 0), "the south entrance"),
-        WEST(Tile.of(3154, 3487, 0), "the west walkway")
+        NORTHWEST(Tile.of(3153, 3500, 0), "the northwest trading corner"),
+        NORTHEAST(Tile.of(3175, 3500, 0), "the northeast trading corner"),
+        SOUTHEAST(Tile.of(3177, 3481, 0), "the southeast trading corner"),
+        SOUTHWEST(Tile.of(3153, 3482, 0), "the southwest trading corner")
     }
 
     private val random = Random(seed)
@@ -140,7 +139,7 @@ private class ExchangeWalk(private val bot: SimulatedPlayerBot, private val seed
     private var waypointIndex = if (wearsDragon) (-direction).mod(Waypoint.entries.size)
         else random.nextInt(Waypoint.entries.size)
     private var nextMove = if (random.nextInt(3) == 0) random.nextLong(18, 50) else random.nextLong(2, 17)
-    private var stopsLeft = random.nextInt(2, 5)
+    private var stopsLeft = random.nextInt(1, 4)
     private var destination: Tile? = null
     private var legStart: Tile? = null
     private var atStop: Waypoint? = null
@@ -182,15 +181,15 @@ private class ExchangeWalk(private val bot: SimulatedPlayerBot, private val seed
         val waypoint = Waypoint.entries[waypointIndex]
         atStop = waypoint
         stopsLeft--
-        if (wearsDragon && waypoint == Waypoint.COUNTERS) {
-            nextMove = tick + random.nextLong(45, 75)
+        if (wearsDragon) {
+            nextMove = tick + random.nextLong(75, 111)
         } else if (stopsLeft <= 0) {
-            nextMove = tick + random.nextLong(22, 52)
+            nextMove = tick + random.nextLong(46, 82)
         } else {
-            nextMove = tick + random.nextLong(4, 12)
+            nextMove = tick + random.nextLong(18, 35)
             return
         }
-        stopsLeft = random.nextInt(2, 5)
+        stopsLeft = random.nextInt(1, 4)
         if (random.nextInt(3) == 0) direction = -direction
     }
 

@@ -1,10 +1,12 @@
 package com.rs.game.content.world.npcs
 
+import com.rs.cache.loaders.EnumDefinitions
 import com.rs.game.World
 import com.rs.game.content.world.areas.wilderness.WildernessController
 import com.rs.game.tasks.WorldTasks
 import com.rs.game.model.entity.Entity
 import com.rs.game.model.entity.interactions.PlayerCombatInteraction
+import com.rs.game.model.entity.player.Appearance
 import com.rs.game.model.entity.player.Equipment
 import com.rs.game.model.entity.player.Player
 import com.rs.game.model.entity.player.Skills
@@ -26,6 +28,12 @@ import kotlin.math.abs
 
 /** Social packet encoders require every sender to have a crown/rights value. */
 internal fun simulatedPlayerAccount(name: String) = Account(name).also { it.rights = Rights.PLAYER }
+
+private val maleBotHairStyles by lazy { botHairStyles(Appearance.MALE_HAIR_SLOT_LOOKUP) }
+private val femaleBotHairStyles by lazy { botHairStyles(Appearance.FEMALE_HAIR_SLOT_LOOKUP) }
+
+private fun botHairStyles(lookup: Int): List<Int> =
+    EnumDefinitions.getEnum(lookup).values.keys.map(Long::toInt).sorted()
 
 /** Finds a collision-free bot tile without introducing nondeterministic spawn positions. */
 internal fun safeSimulatedPlayerTile(preferred: Tile, seed: Int, maxRadius: Int = 8, skipPreferred: Boolean = false): Tile? {
@@ -218,8 +226,13 @@ class SimulatedPlayerBot(val definition: SimulatedPlayerDefinition) : Player(sim
     }
 
     private fun configureAppearance() {
-        appearance.setMale(seed % 2 == 0)
-        appearance.setHairStyle(if (seed % 2 == 0) 5 + seed % 15 else 45 + seed % 12)
+        val male = seed % 2 == 0
+        if (male) appearance.male() else appearance.female()
+        val styles = if (male) maleBotHairStyles else femaleBotHairStyles
+        val previousStyle = if (male) 5 + seed % 15 else 45 + seed % 12
+        // Kit IDs include other body parts. Use only the hairdresser's styles for this body.
+        if (styles.isNotEmpty())
+            appearance.setHairStyle(if (previousStyle in styles) previousStyle else styles[seed % styles.size])
         for (index in 0 until 5) appearance.setColor(index, (seed / (index + 1) + index * 19) % 220)
 
         if (definition.mode != SimulatedPlayerMode.PK) {
