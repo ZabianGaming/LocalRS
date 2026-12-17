@@ -3,6 +3,7 @@ package com.rs
 import com.rs.db.local.LocalAccountStore
 import com.rs.db.local.LocalCharacters
 import com.rs.game.content.world.npcs.simulatedPlayerAccount
+import com.rs.net.LocalPeerAccess
 import java.io.File
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -12,13 +13,40 @@ import kotlin.system.exitProcess
 
 /** Starts the local world and matching client in one JVM. */
 object SinglePlayerLauncher {
+    private const val DEFAULT_WORLD_PORT = 43595
+
     @JvmStatic
     fun main(args: Array<String>) {
-        if (args.contains("--smoke-test")) {
+        if (args.contentEquals(arrayOf("--smoke-test"))) {
             smokeTest()
             return
         }
         System.setProperty("darkan.singlePlayer", "true")
+        val joinTarget = try {
+            when {
+                args.isEmpty() -> null
+                args[0] == "--host" && args.size == 2 -> {
+                    val peer = LocalPeerAccess.privateIpv4(args[1])
+                    LocalPeerAccess.invite(peer)
+                    println("Private world: allowing guest connections from ${peer.hostAddress}")
+                    null
+                }
+                args[0] == "--join" && args.size in 2..3 -> {
+                    val host = LocalPeerAccess.privateIpv4(args[1])
+                    val port = if (args.size == 3) args[2].toIntOrNull() else DEFAULT_WORLD_PORT
+                    require(port != null && port in 1..65535) { "Game port must be between 1 and 65535." }
+                    InetSocketAddress(host, port)
+                }
+                else -> throw IllegalArgumentException("Usage: [--host <friend IPv4> | --join <host IPv4> [port]]")
+            }
+        } catch (error: IllegalArgumentException) {
+            System.err.println(error.message)
+            exitProcess(2)
+        }
+        if (joinTarget != null) {
+            launchClient(joinTarget.address.hostAddress, joinTarget.port)
+            return
+        }
         val startup = Class.forName("com.rs.StartupWindow")
         val show = startup.getMethod("show", String::class.java)
         val started = System.nanoTime()
@@ -45,9 +73,7 @@ object SinglePlayerLauncher {
             Class.forName("com.rs.jagex.LocalCharacterMenu")
                 .getMethod("configure", Supplier::class.java, Predicate::class.java)
                 .invoke(null, Supplier { LocalCharacters.list() }, Predicate<String> { LocalAccountStore.reserve(it) })
-            val client = Class.forName("com.rs.Loader")
-            val clientMain = client.getMethod("main", Array<String>::class.java)
-            clientMain.invoke(null, arrayOf("127.0.0.1"))
+            launchClient("127.0.0.1", Settings.getConfig().worldInfo.port())
             println("Startup [${elapsedMs()} ms] Game window opened")
         } catch (error: Throwable) {
             System.err.println("Startup failed during: $stage")
@@ -55,6 +81,12 @@ object SinglePlayerLauncher {
             runCatching { startup.getMethod("showFailure", String::class.java).invoke(null, stage) }
             exitProcess(1)
         }
+    }
+
+    private fun launchClient(host: String, port: Int) {
+        System.setProperty("darkan.world.port", port.toString())
+        val client = Class.forName("com.rs.Loader")
+        client.getMethod("main", Array<String>::class.java).invoke(null, arrayOf(host))
     }
 
     private fun smokeTest() {

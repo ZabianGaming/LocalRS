@@ -16,6 +16,7 @@
 //
 package com.rs.net.decoders;
 
+import com.rs.Settings;
 import com.rs.lib.Constants;
 import com.rs.lib.io.InputStream;
 import com.rs.lib.net.Decoder;
@@ -24,6 +25,7 @@ import com.rs.lib.net.Session;
 import com.rs.lib.net.decoders.GrabDecoder;
 import com.rs.lib.net.encoders.GrabEncoder;
 import com.rs.lib.util.Logger;
+import com.rs.net.LocalPeerAccess;
 
 public final class BaseWorldDecoder extends Decoder {
 
@@ -37,6 +39,10 @@ public final class BaseWorldDecoder extends Decoder {
 
 	@Override
 	public int decode(InputStream stream) {
+		if (Settings.getConfig().isSinglePlayer() && !LocalPeerAccess.allows(session)) {
+			session.getChannel().close();
+			return -1;
+		}
 		if (stream.getRemaining() < 1)
 			return 0;
 		int packetId = stream.readUnsignedByte();

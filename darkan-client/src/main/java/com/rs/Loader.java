@@ -45,7 +45,7 @@ public class Loader extends Panel implements ImageObserver, MenuContainer, Seria
 
 	public static int getPort(int worldId) {
 		if (Boolean.getBoolean("darkan.singlePlayer"))
-			return WORLD_PORT;
+			return Integer.getInteger("darkan.world.port", WORLD_PORT);
 		WorldDescriptor world = WorldDescriptor.getWorld(worldId);
 		if (world != null && world.port != -1)
 			return world.port;

@@ -34,7 +34,7 @@ object LocalAccountStore {
             LocalFileStore.writeAtomic(path, "{\"local\":true}")
 
         return Account(username).also {
-            it.rights = if (username == "root" || Settings.isOwner(username)) Rights.OWNER else Rights.PLAYER
+            it.rights = if (isOwnerName(username)) Rights.OWNER else Rights.PLAYER
         }
     }
 
@@ -58,9 +58,13 @@ object LocalAccountStore {
         val normalized = Utils.formatPlayerNameForProtocol(username ?: "")
         if (LocalFileStore.read("accounts/$normalized.json") == null) return null
         return Account(normalized).also {
-            it.rights = if (normalized == "root" || Settings.isOwner(normalized)) Rights.OWNER else Rights.PLAYER
+            it.rights = if (isOwnerName(normalized)) Rights.OWNER else Rights.PLAYER
         }
     }
+
+    @JvmStatic
+    fun isOwnerName(normalizedUsername: String): Boolean =
+        normalizedUsername == "root" || Settings.isOwner(normalizedUsername)
 
     private fun hash(password: String, salt: ByteArray, iterations: Int): String {
         val spec = PBEKeySpec(password.toCharArray(), salt, iterations, 256)

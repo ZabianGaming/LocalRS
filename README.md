@@ -45,6 +45,22 @@ chat head. Use **Create new character** to choose an unused username and open
 the in-game character creator. The username `root` has access to owner commands.
 The **Animate background** choice in the login settings is remembered across launches.
 
+### Private multiplayer pilot
+
+Use matching builds of LocalRS on both machines. On Windows, the host runs
+`run.bat --host <friend IPv4>` and the guest runs
+`run.bat --join <host IPv4>`. From a Unix source checkout, use the same
+options with `./run.sh`. Use both machines' LAN addresses on the same
+network, or their Tailscale IPv4 addresses when playing remotely.
+
+The guest enters a username on the title screen. The host keeps all player
+saves and world progress. The pilot allows the invited friend to select any
+ordinary character on the host, so use a separate installation and save
+folder when testing. Owner accounts can only sign in from the host itself.
+The host needs to allow inbound TCP on the game port (43595 by default) for
+the friend's address. For a custom game port, pass it after the host address
+in the guest command. The shared world closes when the host exits the game.
+
 The startup window shows which part of the game is loading before the client
 opens. If startup stops, the launcher output includes the failing stage and its
 error details.
