@@ -1643,6 +1643,12 @@ public class Player extends Entity {
 		}
 		if (isDead() || isDying())
 			return;
+		if (!lobby && Settings.getConfig().isSinglePlayer()) {
+			// The title screen reads the local save as soon as the logout packet arrives.
+			finish();
+			getPackets().sendLogout(false);
+			return;
+		}
 		getPackets().sendLogout(lobby);
 		finish();
 		running = false;

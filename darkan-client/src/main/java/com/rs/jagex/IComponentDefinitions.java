@@ -315,6 +315,14 @@ public class IComponentDefinitions {
 															else
 																redrawComponent(inter);
 											}
+										} else if (inter.localCharacterHead != null) {
+											meshRasterizer = inter.localCharacterHead.method4021(Renderers.CURRENT_RENDERER, drawStartY,
+													IndexLoaders.IDENTIKIT_LOADER, IndexLoaders.NPC_INDEX_LOADER,
+													IndexLoaders.ITEM_LOADER, Class158_Sub1.PLAYER_VAR_PROVIDER, null);
+											if (meshRasterizer == null && inter.localCharacterHeadRetries > 0) {
+												inter.localCharacterHeadRetries--;
+												redrawComponent(inter);
+											}
 										} else if (inter.modelType == ModelType.PLAYER_HEAD) {
 											i_24 = inter.modelId;
 											if (i_24 >= 0 && i_24 < 2048) {
@@ -364,6 +372,11 @@ public class IComponentDefinitions {
 											int i_29 = IndexLoaders.MAP_REGION_DECODER.method4544();
 											int i_30 = IndexLoaders.MAP_REGION_DECODER.method4522();
 											i_30 += inter.spriteScale;
+											if (inter.localCharacterHead != null) {
+												// Portraits have their own camera before a world region is loaded.
+												i_29 = 50;
+												i_30 = (inter.spriteScale << 2) + 1024;
+											}
 											if (inter.usesOrthogonal) {
 												if (inter.hasOrigin)
 													matrix44_38.method6532(i_39, i_27, i_24, i_25, i_29, i_30, ChangeClanSetting.BASE_WINDOW_WIDTH, (Engine.BASE_WINDOW_HEIGHT * -969250379), inter.spriteScale);
@@ -460,6 +473,8 @@ public class IComponentDefinitions {
 	public int spriteId = -1;
 	public int angle2d;
 	public ModelType modelType = ModelType.RAW_MODEL;
+	PlayerModel localCharacterHead;
+	int localCharacterHeadRetries;
 	public int modelId;
 	public boolean tiling;
 	public int fontId = -1;

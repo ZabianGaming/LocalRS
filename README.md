@@ -39,10 +39,11 @@ drop and is saved to `saves/xp-rate.txt`. Starting the launcher without a number
 uses the saved rate (1x if none has been set), while a number such as `25`
 overrides it for that session.
 
-To play, enter your local username and choose **Play**. A new username creates
-a character, and an existing username opens its saved progress. The username
-`root` has access to owner commands. The **Animate background** choice in the
-login settings is remembered across launches.
+Select a character on the title screen to open its saved progress. The roster
+uses each character's saved appearance and equipped headwear to render its
+chat head. Use **Create new character** to choose an unused username and open
+the in-game character creator. The username `root` has access to owner commands.
+The **Animate background** choice in the login settings is remembered across launches.
 
 The startup window shows which part of the game is loading before the client
 opens. If startup stops, the launcher output includes the failing stage and its

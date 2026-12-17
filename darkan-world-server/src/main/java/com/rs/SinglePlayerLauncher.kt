@@ -1,9 +1,13 @@
 package com.rs
 
+import com.rs.db.local.LocalAccountStore
+import com.rs.db.local.LocalCharacters
+import com.rs.game.content.world.npcs.simulatedPlayerAccount
+import java.io.File
 import java.net.InetSocketAddress
 import java.net.Socket
-import java.io.File
-import com.rs.game.content.world.npcs.simulatedPlayerAccount
+import java.util.function.Predicate
+import java.util.function.Supplier
 import kotlin.system.exitProcess
 
 /** Starts the local world and matching client in one JVM. */
@@ -38,6 +42,9 @@ object SinglePlayerLauncher {
             }, "single-player-final-save"))
 
             report("Loading the game client")
+            Class.forName("com.rs.jagex.LocalCharacterMenu")
+                .getMethod("configure", Supplier::class.java, Predicate::class.java)
+                .invoke(null, Supplier { LocalCharacters.list() }, Predicate<String> { LocalAccountStore.reserve(it) })
             val client = Class.forName("com.rs.Loader")
             val clientMain = client.getMethod("main", Array<String>::class.java)
             clientMain.invoke(null, arrayOf("127.0.0.1"))

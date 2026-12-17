@@ -5,6 +5,10 @@ import com.rs.Settings
 import com.rs.lib.game.Rights
 import com.rs.lib.model.Account
 import com.rs.lib.util.Utils
+import java.nio.file.FileAlreadyExistsException
+import java.nio.file.Files
+import java.nio.file.StandardOpenOption.CREATE_NEW
+import java.nio.file.StandardOpenOption.WRITE
 import java.security.SecureRandom
 import java.util.Base64
 import javax.crypto.SecretKeyFactory
@@ -15,12 +19,13 @@ private data class LocalCredential(val salt: String, val passwordHash: String, v
 object LocalAccountStore {
     private val gson = Gson()
     private val random = SecureRandom()
+    internal val validName = Regex("[a-z0-9_]{1,12}")
 
     @JvmStatic
     @Synchronized
     fun authenticate(rawUsername: String?, password: String?): Account? {
         val username = Utils.formatPlayerNameForProtocol(rawUsername ?: "")
-        if (!username.matches(Regex("[a-z0-9_]{1,12}"))) return null
+        if (!username.matches(validName)) return null
 
         val path = "accounts/$username.json"
         // Single-player saves are selected solely by username. Keep a small account
@@ -30,6 +35,21 @@ object LocalAccountStore {
 
         return Account(username).also {
             it.rights = if (username == "root" || Settings.isOwner(username)) Rights.OWNER else Rights.PLAYER
+        }
+    }
+
+    @JvmStatic
+    @Synchronized
+    fun reserve(rawUsername: String): Boolean {
+        val username = Utils.formatPlayerNameForProtocol(rawUsername)
+        require(username.matches(validName))
+        if (LocalFileStore.file("players/$username.json").exists()) return false
+        val marker = LocalFileStore.file("accounts/$username.json").toPath()
+        return try {
+            Files.writeString(marker, "{\"local\":true}", CREATE_NEW, WRITE)
+            true
+        } catch (_: FileAlreadyExistsException) {
+            false
         }
     }
 

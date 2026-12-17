@@ -113,65 +113,7 @@ public class Appearance {
 			stream.writeShort(transformedNpcId);
 			stream.writeByte(0);
 		} else {
-			for (int index = 0; index < 4; index++) {
-				Item item = player.getEquipment().get(index);
-				if (item == null)
-					stream.writeByte(0);
-				else
-					stream.writeShort(16384 + item.getId());
-			}
-
-			Item item = player.getEquipment().get(Equipment.CHEST);
-			stream.writeShort(item == null ? 0x100 + lookI[2] : 16384 + item.getId());
-
-			item = player.getEquipment().get(Equipment.SHIELD);
-			if (item == null)
-				stream.writeByte(0);
-			else
-				stream.writeShort(16384 + item.getId());
-
-			item = player.getEquipment().get(Equipment.CHEST);
-			if (lookI[3] != -1 && (item == null || !Equipment.hideArms(item)))
-				stream.writeShort(0x100 + lookI[3]);
-			else if (item != null && !Equipment.hideArms(item))
-				stream.writeShort(0x100 + getOldArms());
-			else
-				stream.writeByte(0);
-			item = player.getEquipment().get(Equipment.LEGS);
-			stream.writeShort(item == null ? 0x100 + lookI[5] : 16384 + item.getId());
-
-			item = player.getEquipment().get(Equipment.HEAD);
-			if (lookI[0] != -1 && (item == null || !Equipment.hideHair(item))) {
-				if (item == null)
-					stream.writeShort(0x100 + lookI[0]);
-				else {
-					int hatHairStyle = getHatHairStyle(lookI[0], item.getDefinitions().faceMask());
-					if (hatHairStyle != -1)
-						stream.writeShort(0x100 + hatHairStyle);
-					else
-						stream.writeByte(0);
-				}
-			} else
-				stream.writeByte(0);
-
-			item = player.getEquipment().get(Equipment.HANDS);
-			stream.writeShort(item == null ? 0x100 + lookI[4] : 16384 + item.getId());
-
-			item = player.getEquipment().get(Equipment.FEET);
-			stream.writeShort(item == null ? 0x100 + lookI[6] : 16384 + item.getId());
-
-			item = player.getEquipment().get(male ? Equipment.HEAD : Equipment.CHEST);
-			if (male && lookI[1] != -1 && (item == null || (male && !Equipment.hideBeard(item))))
-				stream.writeShort(0x100 + lookI[1]);
-			else
-				stream.writeByte(0);
-
-			item = player.getEquipment().get(Equipment.AURA);
-			if (item == null)
-				stream.writeByte(0);
-			else
-				stream.writeShort(16384 + item.getId());
-
+			encodeWornLook(stream, player.getEquipment());
 			encodeMeshModifiers(stream);
 		}
 
@@ -203,6 +145,79 @@ public class Appearance {
 		byte[] md5Hash = Utils.encryptUsingMD5(appeareanceData);
 		appearanceData = appeareanceData;
 		md5AppearanceDataHash = md5Hash;
+	}
+
+	/** Base appearance used for the local character picker's chat head. */
+	public byte[] encodeChatHead(Equipment equipment) {
+		if (colour == null || colour.length != 10 || lookI == null || lookI.length < 7)
+			return new byte[0];
+		OutputStream stream = new OutputStream();
+		stream.writeByte(male ? 0 : 1);
+		encodeWornLook(stream, equipment);
+		for (int element : colour)
+			stream.writeByte(element);
+		return java.util.Arrays.copyOf(stream.getBuffer(), stream.getOffset());
+	}
+
+	private void encodeWornLook(OutputStream stream, Equipment equipment) {
+		for (int index = 0; index < 4; index++) {
+			Item item = equipment.get(index);
+			if (item == null)
+				stream.writeByte(0);
+			else
+				stream.writeShort(16384 + item.getId());
+		}
+
+		Item item = equipment.get(Equipment.CHEST);
+		stream.writeShort(item == null ? 0x100 + lookI[2] : 16384 + item.getId());
+
+		item = equipment.get(Equipment.SHIELD);
+		if (item == null)
+			stream.writeByte(0);
+		else
+			stream.writeShort(16384 + item.getId());
+
+		item = equipment.get(Equipment.CHEST);
+		if (lookI[3] != -1 && (item == null || !Equipment.hideArms(item)))
+			stream.writeShort(0x100 + lookI[3]);
+		else if (item != null && !Equipment.hideArms(item))
+			stream.writeShort(0x100 + getOldArms());
+		else
+			stream.writeByte(0);
+		item = equipment.get(Equipment.LEGS);
+		stream.writeShort(item == null ? 0x100 + lookI[5] : 16384 + item.getId());
+
+		item = equipment.get(Equipment.HEAD);
+		if (lookI[0] != -1 && (item == null || !Equipment.hideHair(item))) {
+			if (item == null)
+				stream.writeShort(0x100 + lookI[0]);
+			else {
+				int hatHairStyle = getHatHairStyle(lookI[0], item.getDefinitions().faceMask());
+				if (hatHairStyle != -1)
+					stream.writeShort(0x100 + hatHairStyle);
+				else
+					stream.writeByte(0);
+			}
+		} else
+			stream.writeByte(0);
+
+		item = equipment.get(Equipment.HANDS);
+		stream.writeShort(item == null ? 0x100 + lookI[4] : 16384 + item.getId());
+
+		item = equipment.get(Equipment.FEET);
+		stream.writeShort(item == null ? 0x100 + lookI[6] : 16384 + item.getId());
+
+		item = equipment.get(male ? Equipment.HEAD : Equipment.CHEST);
+		if (male && lookI[1] != -1 && (item == null || (male && !Equipment.hideBeard(item))))
+			stream.writeShort(0x100 + lookI[1]);
+		else
+			stream.writeByte(0);
+
+		item = equipment.get(Equipment.AURA);
+		if (item == null)
+			stream.writeByte(0);
+		else
+			stream.writeShort(16384 + item.getId());
 	}
 
 	private ArrayList<ItemMeshModifier> getMeshModifiers() {

@@ -33,6 +33,8 @@ public class SkyboxIndexLoader {
 					LocalLogin.customizeComponent(component);
 				}
 			}
+		if (interfaceId == LocalCharacterMenu.GROUP)
+			LocalCharacterMenu.attach(interface_21);
 		return interface_21;
 	}
 	static void method5083(long long_0) {

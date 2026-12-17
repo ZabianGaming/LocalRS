@@ -10,13 +10,14 @@ final class LocalLogin {
 	private static final int PLAY_LABEL_SHADOW = LOGIN_FORM << 16 | 57;
 	private static final int PLAY_LABEL = LOGIN_FORM << 16 | 58;
 	private static final int LOGIN_KEY_SCRIPT = 1221;
-	private static final int LOGIN_CLICK_SCRIPT = 2944;
+	static final int LOGIN_CLICK_SCRIPT = 2944;
 	private static final int SUBMIT_SCRIPT = 2945;
 	private static final int LOGIN_RESPONSE_SCRIPT = 2946;
 	private static final int LOGIN_FOCUS_VARC = 174;
 	private static final int USERNAME_FOCUS = 3;
 	private static final int PASSWORD_FOCUS = 4;
 	private static final int USERNAME_VARC = 32;
+	private static final int USERNAME_CURSOR_VARC = 1099;
 	private static final int PASSWORD_VARC = 33;
 	private static final int ANIMATED_BACKGROUND_VARC = 986;
 	private static final int INIT_BACKGROUND_SCRIPT = 2710;
@@ -57,7 +58,7 @@ final class LocalLogin {
 		if (component.idHash == USERNAME_LABEL && enabled())
 			return "Username:";
 		if ((component.idHash == PLAY_LABEL || component.idHash == PLAY_LABEL_SHADOW) && "Log In".equals(text) && enabled())
-			return "Play";
+			return LocalCharacterMenu.playLabel();
 		return text;
 	}
 
@@ -89,11 +90,15 @@ final class LocalLogin {
 
 	static Object[] loginHookParams(HookRequest hook) {
 		int script = (Integer) hook.params[0];
+		if (LocalCharacterMenu.handles(script) && enabled())
+			return LocalCharacterMenu.handle(hook);
 		if ((script != LOGIN_CLICK_SCRIPT && script != LOGIN_KEY_SCRIPT) || !enabled())
 			return hook.params;
 		if (script == LOGIN_KEY_SCRIPT) {
 			if (Class320.VARC_INT[LOGIN_FOCUS_VARC] != USERNAME_FOCUS)
 				return hook.params;
+			if (LocalCharacterMenu.rosterVisible())
+				return null;
 			if (hook.typedKeyCode == TAB_KEY)
 				return null;
 			if (hook.typedKeyCode != ENTER_KEY)
@@ -106,6 +111,8 @@ final class LocalLogin {
 			error = "Enter a username.";
 		else if (!VALID_USERNAME.matcher(name).matches())
 			error = "Use up to 12 letters or numbers.<br>Spaces and underscores are allowed.";
+		else
+			error = LocalCharacterMenu.creationError(name);
 
 		IComponentDefinitions message = IComponentDefinitions.getDefs(USERNAME_ERROR);
 		if (message != null) {
@@ -114,6 +121,12 @@ final class LocalLogin {
 			IComponentDefinitions.redrawComponent(message);
 		}
 		return error == null ? new Object[]{LOGIN_CLICK_SCRIPT} : null;
+	}
+
+	static void setUsername(String name) {
+		Class462.VARC_STRING[USERNAME_VARC] = name;
+		Class320.VARC_INT[LOGIN_FOCUS_VARC] = USERNAME_FOCUS;
+		Class320.VARC_INT[USERNAME_CURSOR_VARC] = name.length();
 	}
 
 	static String stringVarc(int script, int varc) {
