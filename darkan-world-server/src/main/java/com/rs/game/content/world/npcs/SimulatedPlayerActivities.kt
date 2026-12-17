@@ -158,7 +158,7 @@ object SimulatedPlayerActivityManager {
         failedMovementAttempts.clear()
         val size = SimulatedPlayerPopulationManager.activitySettings.groupSize.coerceIn(2, 8)
         val labels = listOf("Adventurers", "Training Crew", "Regulars", "Wayfarers", "Skill Team", "Raid Friends")
-        val regionalGroups = bots.filter { it.routineKind != BotRoutineKind.SOCIAL }
+        val regionalGroups = bots.filterNot { it.routineKind.isSocial }
             .groupBy { it.definition.location.ifBlank { "Gielinor" } }
         regionalGroups.forEach { (region, regionalBots) ->
             val soloBots = regionalBots.filterIndexed { index, _ -> index % (size + 1) == 0 }.toMutableList()
@@ -209,7 +209,7 @@ object SimulatedPlayerActivityManager {
         }
         val group = groups[key]
         if (bot.routineKind != BotRoutineKind.LOCAL && group?.ownerUsername.isNullOrBlank()) {
-            if (bot.routineKind != BotRoutineKind.SOCIAL)
+            if (!bot.routineKind.isSocial)
                 saveRealProgress(bot)
             activeTaskDescriptions.remove(key)
             bot.routine.process(gather = { skill ->

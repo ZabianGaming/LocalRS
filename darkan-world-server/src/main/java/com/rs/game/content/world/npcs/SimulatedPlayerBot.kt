@@ -223,7 +223,8 @@ class SimulatedPlayerBot(val definition: SimulatedPlayerDefinition) : Player(sim
         for (index in 0 until 5) appearance.setColor(index, (seed / (index + 1) + index * 19) % 220)
 
         if (definition.mode != SimulatedPlayerMode.PK) {
-            SimulatedPlayerOutfits.equip(this, seed)
+            if (routineKind != BotRoutineKind.EXCHANGE)
+                SimulatedPlayerOutfits.equip(this, seed)
             appearance.generateAppearanceData()
             return
         }

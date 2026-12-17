@@ -6,6 +6,7 @@ import com.rs.lib.game.Item
 internal object SimulatedPlayerOutfits {
     private const val MID_COMBAT_MIN = 35
     private const val VETERAN_COMBAT_MIN = 75
+    const val DRAGON_PLATEBODY = 14479
 
     // Existing cache items, with their equipment slots and requirements supplied by the cache.
     private val beginner = listOf(
@@ -45,6 +46,48 @@ internal object SimulatedPlayerOutfits {
         intArrayOf(6322, 6324, 6326, 6328, 6330)
     )
 
+    private val exchangeCasual = listOf(
+        intArrayOf(),
+        intArrayOf(4315),
+        intArrayOf(7592, 7593, 7596),
+        intArrayOf(4335),
+        intArrayOf(),
+        intArrayOf(1035, 1033),
+        intArrayOf(4365),
+        intArrayOf(1757, 6390, 1061),
+        intArrayOf(),
+        intArrayOf(4399),
+        intArrayOf(1833, 1835, 1837, 6862),
+        intArrayOf(6384, 6386, 1837, 6392),
+        intArrayOf(577, 1011, 1017)
+    )
+
+    fun equipExchange(bots: List<SimulatedPlayerBot>) {
+        val available = bots.sortedBy { it.username.hashCode() }.toMutableList()
+
+        fun assignOne(ids: IntArray, combatRange: IntRange) {
+            val bot = available.firstOrNull { candidate ->
+                candidate.skills.combatLevelWithSummoning in combatRange &&
+                    ids.all { canEquip(candidate, Item(it)) }
+            } ?: return
+            available.remove(bot)
+            equipItems(bot, ids)
+            bot.appearance.generateAppearanceData()
+        }
+
+        // Scarce looks stay with the same eligible characters across restarts.
+        assignOne(intArrayOf(11335, DRAGON_PLATEBODY, 4087, 11732, 1187), VETERAN_COMBAT_MIN..138)
+        assignOne(intArrayOf(1161, 1123, 1073, 1199), 50..85)
+        assignOne(intArrayOf(1159, 1121, 1071, 1197), MID_COMBAT_MIN..65)
+        assignOne(intArrayOf(1153, 1115, 1067, 1191), 3 until MID_COMBAT_MIN)
+        assignOne(intArrayOf(6106, 6107, 6108, 6109, 6110, 6111), 3..138)
+
+        available.forEachIndexed { index, bot ->
+            equipItems(bot, exchangeCasual[index % exchangeCasual.size])
+            bot.appearance.generateAppearanceData()
+        }
+    }
+
     fun equip(bot: SimulatedPlayerBot, seed: Int) {
         val combat = bot.skills.combatLevelWithSummoning
         val sets = when {
@@ -56,16 +99,22 @@ internal object SimulatedPlayerOutfits {
             seed % 3 == 0 -> casual
             else -> skilling
         }
-        for (id in sets[seed % sets.size]) {
+        equipItems(bot, sets[seed % sets.size])
+    }
+
+    private fun equipItems(bot: SimulatedPlayerBot, ids: IntArray) {
+        for (id in ids) {
             val item = Item(id)
-            val definition = item.definitions
-            if (definition.equipSlot < 0 || !definition.isWearItem(bot.appearance.isMale))
-                continue
-            val requirementsMet = definition.wearingSkillRequiriments?.all { (skill, level) ->
-                skill !in 0 until Skills.SIZE || bot.skills.getLevelForXp(skill) >= level
-            } ?: true
-            if (requirementsMet)
-                bot.equipment.setSlot(definition.equipSlot, item)
+            if (canEquip(bot, item))
+                bot.equipment.setSlot(item.definitions.equipSlot, item)
         }
+    }
+
+    private fun canEquip(bot: SimulatedPlayerBot, item: Item): Boolean {
+        val definition = item.definitions
+        return definition.equipSlot >= 0 && definition.isWearItem(bot.appearance.isMale) &&
+            definition.wearingSkillRequiriments?.all { (skill, level) ->
+                skill !in 0 until Skills.SIZE || bot.skills.getLevelForXp(skill) >= level
+            } != false
     }
 }

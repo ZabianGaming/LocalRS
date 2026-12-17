@@ -120,6 +120,7 @@ object SimulatedPlayerPopulationManager {
 			spawnedBots += SimulatedPlayerBot(definition)
         }
 
+        SimulatedPlayerOutfits.equipExchange(spawnedBots.filter { it.routineKind == BotRoutineKind.EXCHANGE })
         SimulatedPlayerActivityManager.initialize(spawnedBots)
         SimulatedPlayerSocial.initializeClans()
 
