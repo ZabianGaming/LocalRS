@@ -64,7 +64,7 @@ class InstallUpdateTests(unittest.TestCase):
         output = self.fixture / version
         release_update.build(Namespace(
             version=version, commit="a" * 40, archive=archive,
-            base=self.base, out=output, previous_manifest=None,
+            base=self.base, out=output, payload_out=output, previous_manifest=None,
         ))
         return output / "localrs-update-windows-x64.json"
 

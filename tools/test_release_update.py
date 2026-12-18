@@ -57,6 +57,7 @@ class ReleaseUpdateTests(unittest.TestCase):
     def build(self, version, archive, base, *extra):
         output = self.root / version
         self.invoke("build", "--base", base, "--archive", archive, "--out", output,
+                    "--payload-out", self.root / f"updates-{version}",
                     "--version", version, "--commit", COMMIT, *extra)
         path = output / "localrs-update-windows-x64.json"
         return path, json.loads(path.read_text())
@@ -80,8 +81,10 @@ class ReleaseUpdateTests(unittest.TestCase):
         plan = self.plan(v2_manifest)
         self.assertEqual(plan["changedFiles"], ["client.jar", "world/world-server.jar"])
         self.assertEqual(plan["downloadBytes"], len(b"new client") + len(b"new world"))
-        self.assertEqual({asset["release"] for asset in plan["downloads"]}, {"v0.19.1", "v0.19.2"})
-        self.assertEqual(len(list((self.root / "v0.19.2").glob("*.bin"))), 1)
+        self.assertEqual({asset["release"] for asset in plan["downloads"]},
+                         {"updates-v0.19.1", "updates-v0.19.2"})
+        self.assertEqual(len(list((self.root / "updates-v0.19.2").glob("*.bin"))), 1)
+        self.assertEqual(list((self.root / "v0.19.2").glob("*.bin")), [])
         self.assertEqual(set(v2_files) - {entry["path"] for entry in target["files"]},
                          {"cache/preferences.dat", "cache/jaggl.dll", "world/data/worldConfig.json",
                           "saves/players/local.json"})
@@ -92,6 +95,34 @@ class ReleaseUpdateTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), entry["sha256"])
         self.assertEqual((self.install / "saves/players/local.json").read_bytes(), b"player progress")
         self.assertTrue((self.install / "world/data/items/old.json").exists())
+
+    def test_carries_payloads_hosted_on_older_version_releases(self):
+        v1_files = {**self.base_files, "client.jar": b"new client"}
+        v1 = self.archive("v0.19.1", v1_files)
+        v1_manifest, legacy = self.build("v0.19.1", v1, self.base)
+        # Releases up to v0.19.2 hosted their payloads on the version release itself.
+        for entry in legacy["files"]:
+            if entry.get("payload"):
+                entry["payload"]["release"] = "v0.19.1"
+        v1_manifest.write_text(json.dumps(legacy), encoding="utf-8")
+
+        v2_files = {**v1_files, "world/world-server.jar": b"new world"}
+        v2 = self.archive("v0.19.2", v2_files)
+        v2_manifest, _ = self.build("v0.19.2", v2, v1, "--previous-manifest", v1_manifest)
+        releases = {asset["asset"]: asset["release"] for asset in self.plan(v2_manifest)["downloads"]}
+        client = f"localrs-{hashlib.sha256(b'new client').hexdigest()}.bin"
+        world = f"localrs-{hashlib.sha256(b'new world').hexdigest()}.bin"
+        self.assertEqual(releases, {client: "v0.19.1", world: "updates-v0.19.2"})
+
+    def test_rejects_unexpected_payload_releases(self):
+        target = self.archive("v0.19.1", {**self.base_files, "client.jar": b"new client"})
+        path, manifest = self.build("v0.19.1", target, self.base)
+        entry = next(entry for entry in manifest["files"] if entry.get("payload"))
+        for release in ("updates-v0.19.2", "v0.19.2", "other-v0.19.1", "updates-0.19.1", "updates-"):
+            with self.subTest(release=release):
+                entry["payload"]["release"] = release
+                path.write_text(json.dumps(manifest), encoding="utf-8")
+                self.invoke("plan", "--manifest", path, "--install", self.install, success=False)
 
     def test_missing_base_file_uses_full_archive(self):
         target = self.archive("v0.19.1", {**self.base_files, "client.jar": b"new client"})
@@ -107,7 +138,8 @@ class ReleaseUpdateTests(unittest.TestCase):
             with self.subTest(path=path):
                 target = self.archive("v0.19.1", {**self.base_files, path: b"invalid"})
                 self.invoke("build", "--base", self.base, "--archive", target, "--out", self.root / "out",
-                            "--version", "v0.19.1", "--commit", COMMIT, success=False)
+                            "--payload-out", self.root / "updates", "--version", "v0.19.1",
+                            "--commit", COMMIT, success=False)
 
     def test_rejects_unsupported_manifest_and_older_target(self):
         target = self.archive("v0.19.1", self.base_files)
