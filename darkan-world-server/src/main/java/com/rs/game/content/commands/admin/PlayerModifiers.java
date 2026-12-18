@@ -23,8 +23,6 @@ import com.rs.engine.quest.Quest;
 import com.rs.game.World;
 import com.rs.game.content.quests.shieldofarrav.ShieldOfArrav;
 import com.rs.game.model.entity.player.Player;
-import com.rs.game.model.entity.player.Skills;
-import com.rs.lib.Constants;
 import com.rs.lib.game.Rights;
 import com.rs.lib.util.Utils;
 import com.rs.net.LobbyCommunicator;
@@ -204,57 +202,19 @@ public class PlayerModifiers {
 			}
 		});
 
-		Commands.add(Rights.ADMIN, "nextclue [player name]", "Moves the player on to the next clue step.", (p, args) -> {
-			Player target = World.getPlayerByDisplay(args[0]);
-			if (target == null)
-				p.sendMessage("Couldn't find player.");
-			else {
-				target.getTreasureTrailsManager().setNextClue(0, true);
-				target.sendMessage("Your clue step has been automatically completed.");
-				p.sendMessage("Successfully moved them on to the next clue.");
-			}
+		Commands.addPersonal("nextclue", "Moves you on to the next clue step.", (p, args) -> {
+			if (args.length != 0)
+				throw new IllegalArgumentException();
+			p.getTreasureTrailsManager().setNextClue(0, true);
+			p.sendMessage("Your clue step has been automatically completed.");
 		});
 
-		Commands.add(Rights.ADMIN, "giveitem [player_name itemId (amount)]", "Gives the specified player an item.", (p, args) -> {
-			Player target = World.getPlayerByDisplay(args[0]);
-			if (target == null)
-				p.sendMessage("Couldn't find player.");
-			else {
-				target.getInventory().addItem(Integer.valueOf(args[1]), args.length > 1 ? Integer.valueOf(args[2]) : 1);
-				p.sendMessage("Successfully given them the item..");
-			}
+		Commands.addPersonal("givedungtokens [amount]", "Adds dungeoneering tokens to your character.", (p, args) -> {
+			if (args.length != 1 || Integer.parseInt(args[0]) <= 0)
+				throw new IllegalArgumentException();
+			p.getDungManager().addTokens(Integer.parseInt(args[0]));
+			p.sendMessage("Added dungeoneering tokens.");
 		});
-
-		Commands.add(Rights.ADMIN, "givedungtokens [player_name amount]", "Gives the specified player dungeoneering tokens.", (p, args) -> {
-			Player target = World.getPlayerByDisplay(args[0]);
-			if (target == null)
-				p.sendMessage("Couldn't find player.");
-			else {
-				target.getDungManager().addTokens(Integer.valueOf(args[1]));
-				p.sendMessage("Successfully given them the item..");
-			}
-		});
-
-		Commands.add(Rights.ADMIN, "setlevelother [player_name skillId level]", "Sets another player's skill to a certainl level.", (p, args) -> World.forceGetPlayerByDisplay(args[0], target -> {
-            int skill = Integer.parseInt(args[1]);
-            int level = Integer.parseInt(args[2]);
-            if (level < 0 || level > (skill == Constants.DUNGEONEERING ? 120 : 99)) {
-                p.sendMessage("Please choose a valid level.");
-                return;
-            }
-            if (skill < 0 || skill >= Constants.SKILL_NAME.length) {
-                p.sendMessage("Please choose a valid skill.");
-                return;
-            }
-            if (target == null)
-                p.sendMessage("Couldn't find player.");
-            else {
-                target.getSkills().set(skill, level);
-                target.getSkills().setXp(skill, Skills.getXPForLevel(level));
-                target.getAppearance().generateAppearanceData();
-                WorldDB.getPlayers().save(target, () -> p.sendMessage("Successfully set players level.."));
-            }
-        }));
 
 		Commands.add(Rights.ADMIN, "givegamebreaker [player_name]", "Increments targets Gamebreaking bugs found.", (p, args) -> World.forceGetPlayerByDisplay(args[0], target -> {
             if (target == null)
@@ -268,21 +228,25 @@ public class PlayerModifiers {
             }
         }));
 
-		Commands.add(Rights.ADMIN, "playerquestreset [player_name questName]", "Resets the specified quest for the player", (p, args) -> {
-			Player player = World.getPlayerByDisplay(args[0]);
+		Commands.addPersonal("playerquestreset [questName]", "Resets a quest on your character.", (p, args) -> {
+			String questName = String.join("_", args).toLowerCase();
+			if (questName.isEmpty())
+				throw new IllegalArgumentException();
 			for (Quest quest : Quest.values())
-				if (quest.name().toLowerCase().contains(args[1])) {
-					player.getQuestManager().setStage(quest, 0);
-					p.sendMessage("Reset quest: " + quest.name() + " for " + player.getUsername());
-					player.sendMessage("Reset quest: " + quest.name());
+				if (quest.name().toLowerCase().contains(questName)) {
+					p.getQuestManager().setStage(quest, 0);
+					p.sendMessage("Reset quest: " + quest.name());
 					return;
 				}
+			p.sendMessage("Quest not found.");
 		});
 
-        Commands.add(Rights.ADMIN, "setgang [player_name gang]", "Sets Player Gang", (p, args) -> World.forceGetPlayerByDisplay(args[0], target -> {
-            ShieldOfArrav.setGang(target, args[1].toLowerCase());
-            target.sendMessage("Set " + target.getDisplayName() + "'s gang to " + args[1].toLowerCase());
-        }));
+        Commands.addPersonal("setgang [gang]", "Sets your Shield of Arrav gang.", (p, args) -> {
+            if (args.length != 1)
+                throw new IllegalArgumentException();
+            ShieldOfArrav.setGang(p, args[0].toLowerCase());
+            p.sendMessage("Set your gang to " + args[0].toLowerCase());
+        });
 	}
 
 }

@@ -501,6 +501,18 @@ object World {
     @JvmStatic
     fun addGroundItem(item: Item, tile: Tile, owner: Player? = null, invisible: Boolean = true, hiddenTime: Int = 60, type: DropMethod = DropMethod.NORMAL, deleteTime: Int = 150): GroundItem? {
         if ((item.id == -1) || (owner != null && owner.rights == Rights.ADMIN)) return null
+        return createGroundItem(item, tile, owner, invisible, hiddenTime, type, deleteTime)
+    }
+
+    /** Explicit staff spawn; uses the same ownership and lifetime as a normal drop. */
+    @JvmStatic
+    fun spawnAdminGroundItem(item: Item, owner: Player): GroundItem? {
+        if (!owner.canUsePersonalCheats()) return null
+        return createGroundItem(item, Tile.of(owner.tile), owner, true, 60, DropMethod.NORMAL, 150)
+    }
+
+    private fun createGroundItem(item: Item, tile: Tile, owner: Player?, invisible: Boolean, hiddenTime: Int, type: DropMethod, deleteTime: Int): GroundItem? {
+        if (item.id == -1) return null
         if (type != DropMethod.NORMAL) if (type == DropMethod.TURN_UNTRADEABLES_TO_COINS && !ItemConstants.isTradeable(item)) {
             val price = item.definitions.getValue()
             if (price <= 0) return null
@@ -511,9 +523,9 @@ object World {
         if (floorItem.amount > 1 && !item.definitions.isStackable && floorItem.metaData == null) for (i in 0 until floorItem.amount) {
             val oneItem = Item(item.id, 1)
             val newItem = GroundItem(oneItem, tile, owner?.username, if (invisible) GroundItem.GroundItemType.INVISIBLE else GroundItem.GroundItemType.NORMAL)
-            finalizeGroundItem(newItem, tile, owner, hiddenTime, deleteTime)
+            finalizeGroundItem(newItem, tile, hiddenTime, deleteTime)
         }
-        else finalizeGroundItem(floorItem, tile, owner, hiddenTime, deleteTime)
+        else finalizeGroundItem(floorItem, tile, hiddenTime, deleteTime)
         return floorItem
     }
 
@@ -526,15 +538,15 @@ object World {
             for (i in 0 until groundItem.amount) {
                 val oneItem = Item(groundItem.id, 1)
                 val newItem = GroundItem(oneItem, groundItem.tile, owner?.username, groundItem.type)
-                finalizeGroundItem(newItem, groundItem.tile, owner, hiddenTime, deleteTime)
+                finalizeGroundItem(newItem, groundItem.tile, hiddenTime, deleteTime)
             }
         } else
-            finalizeGroundItem(groundItem, groundItem.tile, owner, hiddenTime, deleteTime)
+            finalizeGroundItem(groundItem, groundItem.tile, hiddenTime, deleteTime)
     }
 
     @JvmStatic
-    private fun finalizeGroundItem(item: GroundItem, tile: Tile, owner: Player?, hiddenSeconds: Int, lifeSeconds: Int) {
-        if ((item.id == -1) || (owner != null && owner.rights == Rights.ADMIN)) return
+    private fun finalizeGroundItem(item: GroundItem, tile: Tile, hiddenSeconds: Int, lifeSeconds: Int) {
+        if (item.id == -1) return
         if (ChunkManager.getChunk(tile.chunkId).addGroundItem(item)) {
             if (lifeSeconds != -1) item.deleteTime = Ticks.fromSeconds(lifeSeconds + hiddenSeconds)
             if (item.isInvisible) if (hiddenSeconds != -1) item.privateTime = Ticks.fromSeconds(hiddenSeconds)

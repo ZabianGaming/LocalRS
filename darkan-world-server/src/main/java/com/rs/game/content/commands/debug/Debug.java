@@ -29,6 +29,7 @@ import com.rs.game.content.dnds.penguins.PenguinServices;
 import com.rs.game.content.dnds.penguins.PenguinSpawnService;
 import com.rs.game.content.dnds.penguins.PolarBearManager;
 import com.rs.game.content.minigames.fightkiln.FightKilnController;
+import com.rs.game.content.commands.admin.PlayerCheatCommands;
 import com.rs.game.content.minigames.shadesofmortton.TempleWall;
 import com.rs.game.content.quests.death_plateau.instances.PlayerVSTheMapController;
 import com.rs.game.content.quests.demonslayer.PlayerVSDelrithController;
@@ -284,33 +285,9 @@ public class Debug {
 			p.getAppearance().generateAppearanceData();
 		});
 
-		Commands.add(Rights.PLAYER, "setlevel [skillId level]", "Sets a skill to a specified level.", (p, args) -> {
-			if (!p.getEquipment().isEmpty()) {
-				p.sendMessage("Please unequip everything you're wearing first.");
-				return;
-			}
-			int skill = Integer.parseInt(args[0]);
-			int level = Integer.parseInt(args[1]);
-			if (level < 0 || level > (skill == Constants.DUNGEONEERING ? 120 : 99)) {
-				p.sendMessage("Please choose a valid level.");
-				return;
-			}
-			if (skill < 0 || skill >= Constants.SKILL_NAME.length) {
-				p.sendMessage("Please choose a valid skill.");
-				return;
-			}
-			p.getSkills().set(skill, level);
-			p.getSkills().setXp(skill, Skills.getXPForLevel(level));
-			p.getAppearance().generateAppearanceData();
-			p.reset();
-			p.sendMessage("Successfully set " + Constants.SKILL_NAME[skill] + " to " + level + ".");
-		});
+		Commands.add(Rights.PLAYER, "setlevel [skillName/skillId level]", "Sets your own skill level and XP.", PlayerCheatCommands::setLevel);
 
-		Commands.add(Rights.PLAYER, "reset", "Resets all stats to 1.", (p, args) -> {
-			for (int skill = 0; skill < 25; skill++)
-				p.getSkills().setXp(skill, 0);
-			p.getSkills().init();
-		});
+		Commands.add(Rights.PLAYER, "reset", "Resets your skills to their starting levels.", PlayerCheatCommands::resetSkills);
 
 		Commands.add(Rights.PLAYER, "spec", "Restores special attack energy to full.", (p, args) -> p.getCombatDefinitions().resetSpecialAttack());
 

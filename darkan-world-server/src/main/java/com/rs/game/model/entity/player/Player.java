@@ -117,6 +117,7 @@ import com.rs.lib.util.MapUtils.Structure;
 import com.rs.lib.util.Utils;
 import com.rs.lib.web.dto.FCData;
 import com.rs.net.LobbyCommunicator;
+import com.rs.net.LocalPeerAccess;
 import com.rs.net.decoders.handlers.PacketHandlers;
 import com.rs.net.encoders.WorldEncoder;
 import com.rs.plugin.PluginManager;
@@ -257,6 +258,7 @@ public class Player extends Entity {
 
 	private boolean chosenAccountType;
 	private boolean ironMan;
+	private int xpRateOverride;
 
 	private int jadinkoFavor;
 	public int soulWarsZeal;
@@ -3069,6 +3071,16 @@ public class Player extends Entity {
 		return bonusXpRate;
 	}
 
+	public int getXpRate() {
+		return xpRateOverride > 0 ? xpRateOverride : Settings.getConfig().getXpRate();
+	}
+
+	public void setXpRate(int rate) {
+		if (rate < 1)
+			throw new IllegalArgumentException("XP rate must be positive");
+		xpRateOverride = rate;
+	}
+
 	public void setBonusXpRate(double bonusXpRate) {
 		this.bonusXpRate = bonusXpRate;
 	}
@@ -3868,6 +3880,11 @@ public class Player extends Entity {
 
 	public boolean hasRights(Rights rights) {
 		return getAccount().hasRights(rights);
+	}
+
+	public boolean canUsePersonalCheats() {
+		return hasRights(Rights.ADMIN) || (Settings.getConfig().isSinglePlayer()
+				&& session != null && LocalPeerAccess.isLocal(session));
 	}
 
 	public Rights getRights() {

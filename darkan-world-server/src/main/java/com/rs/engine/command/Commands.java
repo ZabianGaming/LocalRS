@@ -46,6 +46,7 @@ public final class Commands {
 
 	private static final Map<Rights, Map<String , Command>> COMMANDS = new HashMap<>();
 	private static final Map<Rights, Set<Command>> UNIQUE_COMMANDS = new HashMap<>();
+	private static final Map<String, Command> PERSONAL_COMMANDS = new HashMap<>();
 
 	static {
 		for (Rights r : Rights.values()) {
@@ -56,6 +57,24 @@ public final class Commands {
 
 	public static Set<Command> getCommands(Rights rights) {
 		return UNIQUE_COMMANDS.get(rights);
+	}
+
+	/** Resolves aliases in the same rights order as processCommand. */
+	public static Map<String, Command> getAvailableCommands(Player player) {
+		Map<String, Command> available = new HashMap<>();
+		if (player.canUsePersonalCheats())
+			available.putAll(PERSONAL_COMMANDS);
+		for (int i = 0; i <= player.getRights().ordinal(); i++)
+			available.putAll(COMMANDS.get(Rights.values()[i]));
+		return available;
+	}
+
+	/** Staff cheats that may also be used by the local host on their own character. */
+	public static void addPersonal(String usage, String description, CommandExecution execution) {
+		add(Rights.ADMIN, usage, description, execution);
+		String aliases = usage.split(" ", 2)[0];
+		for (String alias : aliases.split(","))
+			PERSONAL_COMMANDS.put(alias, COMMANDS.get(Rights.ADMIN).get(alias));
 	}
 
 	public static void add(Rights rights, String usage, String description, CommandExecution execution) {
@@ -74,6 +93,10 @@ public final class Commands {
 		Command command = COMMANDS.get(rights).get(name);
 		if (command == null)
 			return false;
+		return executeCommand(command, player, args);
+	}
+
+	private static boolean executeCommand(Command command, Player player, String[] args) {
 		try {
 			command.execute(player, args);
 		} catch (Throwable e) {
@@ -103,6 +126,9 @@ public final class Commands {
 				return true;
 			}
 		}
+		Command personalCommand = PERSONAL_COMMANDS.get(cmd[0].toLowerCase());
+		if (personalCommand != null && player.canUsePersonalCheats())
+			return executeCommand(personalCommand, player, args);
 		return false;
 	}
 
