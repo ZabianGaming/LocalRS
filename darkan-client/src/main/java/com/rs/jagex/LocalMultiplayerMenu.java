@@ -12,7 +12,6 @@ import java.net.InetSocketAddress;
 import java.net.NetworkInterface;
 import java.net.Socket;
 import java.net.SocketException;
-import java.util.Arrays;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
@@ -27,7 +26,8 @@ public final class LocalMultiplayerMenu {
 	private static final int LOGIN_SLOT = TITLE_GROUP << 16 | 26;
 	private static final int HOST = -106;
 	private static final int JOIN = -107;
-	private static final int HOVER = -108;
+	private static final int BUTTON_WIDTH = 147;
+	private static final int BUTTON_GAP = 8;
 	private static final int LOGIN_HANDSHAKE = 14;
 	private static final AtomicReference<InetSocketAddress> pendingGuest = new AtomicReference<>();
 	private static Supplier<String> invitedAddress;
@@ -37,6 +37,7 @@ public final class LocalMultiplayerMenu {
 	private static InetSocketAddress guestTarget;
 	private static boolean dialogOpen;
 	private static IComponentDefinitions hostButton;
+	private static IComponentDefinitions joinButton;
 
 	private LocalMultiplayerMenu() {
 	}
@@ -73,58 +74,31 @@ public final class LocalMultiplayerMenu {
 	static void attach(Interface title) {
 		if (invite == null || title.components.length != 135 || title.components[17] == null)
 			return;
-		title.components = Arrays.copyOf(title.components, title.components.length + 4);
-		title.iComponentDefinitions = null;
-		hostButton = cornerButton(title, 135, "Host a Game", 123, HOST);
-		cornerButton(title, 137, "Join a Game", 12, JOIN);
+		// Match the Check for Updates button: the title's framed button sprites, 12 px from the bottom.
+		TitleWidgets ui = new TitleWidgets(title);
+		hostButton = cornerButton(ui, 12 + BUTTON_WIDTH + BUTTON_GAP, "Host a Game", HOST);
+		joinButton = cornerButton(ui, 12, "Join a Game", JOIN);
+		ui.install();
 	}
 
-	private static IComponentDefinitions cornerButton(Interface title, int index, String label, int right, int action) {
-		IComponentDefinitions background = cornerWidget(title, index, right, ComponentType.FIGURE);
-		background.filled = true;
-		background.color = 0x272119;
-		IComponentDefinitions text = cornerWidget(title, index + 1, right, ComponentType.TEXT);
-		text.fontId = title.components[79].fontId;
-		text.shadow = true;
-		text.color = 0xf4ece9;
-		text.textVerticalAli = text.textHorizontalAli = 1;
-		text.text = label;
-		text.usesScripts = true;
-		text.anObjectArray1386 = new Object[]{action};
-		text.onMouseHoverScript = new Object[]{HOVER, 0xffd884};
-		text.onMouseLeaveScript = new Object[]{HOVER, text.color};
-		return text;
-	}
-
-	private static IComponentDefinitions cornerWidget(Interface title, int index, int right, ComponentType type) {
-		IComponentDefinitions widget = new IComponentDefinitions();
-		widget.idHash = TITLE_GROUP << 16 | index;
-		widget.parent = TITLE_ROOT;
-		widget.type = type;
-		widget.aspectXType = widget.aspectYType = 2;
-		widget.basePositionX = right;
-		widget.basePositionY = 12;
-		widget.baseWidth = 105;
-		widget.baseHeight = 27;
-		title.components[index] = widget;
-		return widget;
+	/** A bottom-right title button whose right edge sits {@code right} pixels from the window's right edge. */
+	private static IComponentDefinitions cornerButton(TitleWidgets ui, int right, String label, int action) {
+		TitleWidgets.Button button = ui.button(TITLE_ROOT, right, 12, BUTTON_WIDTH, label, action);
+		button.frame().aspectXType = button.frame().aspectYType = 2;
+		return button.label();
 	}
 
 	static boolean handles(int script) {
-		return script <= HOST && script >= HOVER;
+		return script == HOST || script == JOIN;
 	}
 
 	static void handle(HookRequest hook, int script) {
-		if (hook.source == null || hook.source.parent != TITLE_ROOT || client.BASE_WINDOW_ID != TITLE_GROUP
+		if (hook.source == null || (hook.source != hostButton && hook.source != joinButton) || client.BASE_WINDOW_ID != TITLE_GROUP
 				|| Login.getLoginStage() != LoginStage.NONE_2)
 			return;
 		switch (script) {
 			case HOST -> openHost();
 			case JOIN -> openJoin(guestTarget);
-			case HOVER -> {
-				hook.source.color = (Integer) hook.params[1];
-				IComponentDefinitions.redrawComponent(hook.source);
-			}
 			default -> { }
 		}
 	}
