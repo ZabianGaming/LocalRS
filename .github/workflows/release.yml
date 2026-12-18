@@ -35,6 +35,11 @@ jobs:
       BASE_REPOSITORY: ${{ inputs.base_repository }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Test incremental release tooling
+        run: python3 -B -m unittest discover -s tools
 
       - name: Check inputs
         run: |
@@ -80,10 +85,32 @@ jobs:
               "out/Single-RS-2012-$VERSION-$platform" \
               "$client_jar" "$world_jar"
           done
-          rm -rf base
           (cd out && sha256sum Single-RS-2012-* > "Single-RS-2012-$VERSION-SHA256SUMS.txt")
           ls -l out
           cat out/*SHA256SUMS.txt
+
+      - name: Build incremental Windows payloads
+        run: |
+          args=()
+          if [ "$BASE_REPOSITORY" = "$GITHUB_REPOSITORY" ]; then
+            asset_names=$(gh release view "$BASE" --repo "$BASE_REPOSITORY" --json assets --jq '.assets[].name')
+            if grep -Fxq 'localrs-update-windows-x64.json' <<< "$asset_names"; then
+              gh release download "$BASE" --repo "$BASE_REPOSITORY" --dir base \
+                --pattern 'localrs-update-windows-x64.json'
+              args+=(--previous-manifest base/localrs-update-windows-x64.json)
+            fi
+          fi
+          python3 tools/release-update.py build \
+            --base "base/Single-RS-2012-$BASE-windows-x64.zip" \
+            --archive "out/Single-RS-2012-$VERSION-windows-x64.zip" \
+            --version "$VERSION" --commit "$GITHUB_SHA" --out out "${args[@]}"
+          previous=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts \
+            --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')
+          if [ -n "$previous" ]; then
+            git diff --binary "$previous" "$GITHUB_SHA" -- > "out/localrs-$VERSION-source.patch"
+          fi
+          test "$(find out -maxdepth 1 -type f | wc -l)" -le 1000
+          test -z "$(find out -maxdepth 1 -type f -size +2147483647c -print -quit)"
 
       - name: Publish ${{ inputs.version }}
         run: |
