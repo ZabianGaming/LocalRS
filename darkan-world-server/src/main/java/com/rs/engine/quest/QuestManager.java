@@ -30,8 +30,12 @@ import com.rs.plugin.handlers.ButtonClickHandler;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import static com.rs.engine.variables.VarBitPlayer.ql4_perm_donefilter;
 import static com.rs.engine.variables.VarBitPlayer.ql4_perm_filter;
 import static com.rs.engine.variables.VarBitPlayer.ql4_perm_sort;
@@ -40,6 +44,13 @@ import static com.rs.engine.variables.VarPlayer.qp;
 @PluginEventHandler
 public class QuestManager {
     public static int MAX_QUESTPOINTS = 0;
+    // Persist explicit completion of quests which do not yet have a quest handler.
+    private static final int CHEAT_COMPLETED_STAGE = -1;
+    private static final Set<Quest> RECIPE_FOR_DISASTER_PARTS = EnumSet.of(
+            Quest.ANOTHER_COOKS_QUEST, Quest.FREEING_GOBLIN_GENERALS, Quest.FREEING_MOUNTAIN_DWARF,
+            Quest.FREEING_EVIL_DAVE, Quest.FREEING_LUMBRIDGE_SAGE, Quest.FREEING_PIRATE_PETE,
+            Quest.FREEING_SKRACH_UGLOGWEE, Quest.FREEING_SIR_AMIK_VARZE, Quest.FREEING_KING_AWOWOGEI,
+            Quest.DEFEATING_THE_CULINAROMANCER);
     public static ButtonClickHandler handleQuestTabButtons = new ButtonClickHandler(190, e -> {
         if (e.getComponentId() == 38)
             e.getPlayer().getQuestManager().setSort(e.getSlotId());
@@ -99,9 +110,10 @@ public class QuestManager {
     }
 
     public int getStage(Quest quest) {
-        if (questStages.get(quest.getId()) == null)
-            return 0;
-        return questStages.get(quest.getId());
+        int stage = questStages.getOrDefault(quest.getId(), 0);
+        if (stage == CHEAT_COMPLETED_STAGE)
+            return quest.isImplemented() ? quest.getHandler().getCompletedStage() : 1;
+        return stage;
     }
 
     public void setStage(Quest quest, int stage) {
@@ -120,14 +132,63 @@ public class QuestManager {
             quest.getHandler().complete(player);
             sendQuestStage(quest);
             sendQuestPoints();
+            refreshUnimplementedQuestStages();
         }
     }
 
+    /** Completes each requested quest and its prerequisites, in dependency order. */
+    public List<Quest> completeQuestsForCheat(Collection<Quest> quests) {
+        Set<Quest> visited = EnumSet.noneOf(Quest.class);
+        List<Quest> completed = new ArrayList<>();
+        for (Quest quest : quests)
+            completeQuestForCheat(quest, visited, completed);
+        refreshUnimplementedQuestStages();
+        sendQuestPoints();
+        return completed;
+    }
+
+    private void completeQuestForCheat(Quest quest, Set<Quest> visited, List<Quest> completed) {
+        if (!visited.add(quest))
+            return;
+        Set<Quest> prerequisites = EnumSet.noneOf(Quest.class);
+        prerequisites.addAll(quest.getDefs().getExtraInfo().getPreReqs());
+        // The cache lists only the introductory requirements of this multi-part quest.
+        if (quest == Quest.RECIPE_FOR_DISASTER)
+            prerequisites.add(Quest.DEFEATING_THE_CULINAROMANCER);
+        else if (quest == Quest.DEFEATING_THE_CULINAROMANCER) {
+            prerequisites.addAll(RECIPE_FOR_DISASTER_PARTS);
+            prerequisites.remove(quest);
+        } else if (RECIPE_FOR_DISASTER_PARTS.contains(quest) && quest != Quest.ANOTHER_COOKS_QUEST)
+            prerequisites.add(Quest.ANOTHER_COOKS_QUEST);
+        for (Quest prerequisite : prerequisites)
+            completeQuestForCheat(prerequisite, visited, completed);
+
+        if (quest.isImplemented()) {
+            if (isComplete(quest))
+                return;
+            completeQuest(quest);
+        } else {
+            if (hasCheatCompletion(quest))
+                return;
+            questStages.put(quest.getId(), CHEAT_COMPLETED_STAGE);
+            clearQuestAttributes(quest);
+            sendQuestStage(quest);
+        }
+        completed.add(quest);
+    }
+
+    private boolean hasCheatCompletion(Quest quest) {
+        return questStages.getOrDefault(quest.getId(), 0) == CHEAT_COMPLETED_STAGE;
+    }
+
     public void resetQuest(Quest quest) {
-        if (!quest.isImplemented())
+        if (!quest.isImplemented() && !hasCheatCompletion(quest))
             return;
         clearQuestAttributes(quest);
-        setStage(quest, 0);
+        questStages.remove(quest.getId());
+        sendQuestStage(quest);
+        refreshUnimplementedQuestStages();
+        sendQuestPoints();
     }
 
     private void clearQuestAttributes(Quest quest) {
@@ -150,6 +211,8 @@ public class QuestManager {
     }
 
     public boolean isComplete(Quest quest, String actionForUnimplemented) {
+        if (hasCheatCompletion(quest))
+            return true;
         if (!quest.isImplemented())
             return quest.meetsReqs(player, actionForUnimplemented);
         if (getStage(quest) == quest.getHandler().getCompletedStage())
@@ -166,7 +229,7 @@ public class QuestManager {
     public int getQuestPoints() {
         int points = 0;
         for (Quest quest : Quest.values()) {
-            if (quest == null || !quest.isImplemented())
+            if (!quest.isImplemented() && !hasCheatCompletion(quest))
                 continue;
             if (isComplete(quest))
                 points += quest.getDefs().questpointReward;
@@ -184,11 +247,19 @@ public class QuestManager {
             sendQuestStage(quest);
     }
 
+    public void refreshUnimplementedQuestStages() {
+        for (Quest quest : Quest.values())
+            if (!quest.isImplemented())
+                sendQuestStage(quest);
+    }
+
     public void sendQuestStage(Quest quest) {
-        if (!quest.isImplemented() || isComplete(quest))
+        if (isComplete(quest))
             quest.getDefs().sendCompleted(player);
         else if (getStage(quest) > 0)
             quest.getDefs().sendStarted(player);
+        else
+            quest.getDefs().sendNotStarted(player);
         if (quest.isImplemented())
             quest.getHandler().updateStage(player, getStage(quest));
     }
@@ -200,9 +271,7 @@ public class QuestManager {
     public void setPlayer(Player player) {
         this.player = player;
         if (MAX_QUESTPOINTS == 0)
-            for (Quest quest : Quest.values())
-                if (quest.isImplemented())
-                    MAX_QUESTPOINTS += quest.getDefs().questpointReward;
+            MAX_QUESTPOINTS = Arrays.stream(Quest.values()).mapToInt(quest -> quest.getDefs().questpointReward).sum();
     }
 
     public void updateOptions() {

@@ -71,3 +71,13 @@ tasks {
 		dependsOn(shadowJar)
 	}
 }
+
+val chatCameraControlsTest by tasks.registering(JavaExec::class) {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.rs.jagex.ChatCameraControlsTest")
+}
+
+tasks.test {
+    dependsOn(chatCameraControlsTest)
+}

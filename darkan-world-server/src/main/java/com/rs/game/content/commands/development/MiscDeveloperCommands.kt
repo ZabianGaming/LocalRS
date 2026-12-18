@@ -356,7 +356,7 @@ fun loadDeveloperCommands() {
     Commands.add(Rights.DEVELOPER, "resetquest [questName]", "Resets the specified quest.") { p, args ->
         val questName = args[0]
 
-        Quest.entries.firstOrNull { it.name.contains(questName, ignoreCase = true) && it.isImplemented }?.let { quest ->
+        Quest.entries.firstOrNull { it.name.contains(questName, ignoreCase = true) }?.let { quest ->
             p.questManager.resetQuest(quest)
             p.sendMessage("Reset quest: ${quest.name}")
             return@add
@@ -368,35 +368,8 @@ fun loadDeveloperCommands() {
         }
     }
 
-    Commands.add(Rights.DEVELOPER, "completequest [questName]", "Completes the specified quest.") { p, args ->
-        val questName = args[0]
-
-        Quest.entries.firstOrNull { it.name.contains(questName, ignoreCase = true) }?.let { quest ->
-            p.questManager.completeQuest(quest)
-            p.sendMessage("Completed quest: ${quest.name}")
-            return@add
-        }
-
-        Miniquest.entries.firstOrNull { it.name.contains(questName, ignoreCase = true) }?.let { miniquest ->
-            p.miniquestManager.complete(miniquest)
-            p.sendMessage("Completed miniquest: ${miniquest.name}")
-        }
-    }
-
-    Commands.add(Rights.DEVELOPER, "completeallquests", "Completes all quests.") { p, _ ->
-        Quest.entries.filter { it.isImplemented }.forEach { quest ->
-            p.questManager.completeQuest(quest)
-            p.sendMessage("Completed quest: ${quest.name}")
-        }
-
-        Miniquest.entries.filter { it.isImplemented }.forEach { miniquest ->
-            p.miniquestManager.complete(miniquest)
-            p.sendMessage("Completed miniquest: ${miniquest.name}")
-        }
-    }
-
     Commands.add(Rights.DEVELOPER, "resetallquests", "Resets all quests.") { p, _ ->
-        Quest.entries.filter { it.isImplemented }.forEach { quest ->
+        Quest.entries.forEach { quest ->
             p.questManager.resetQuest(quest)
             p.sendMessage("Reset quest: ${quest.name}")
         }

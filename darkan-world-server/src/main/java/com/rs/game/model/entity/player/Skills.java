@@ -16,7 +16,6 @@
 //
 package com.rs.game.model.entity.player;
 
-import com.rs.Settings;
 import com.rs.game.World;
 import com.rs.game.content.Effect;
 import com.rs.game.content.Skillcapes;
@@ -725,8 +724,10 @@ public final class Skills {
 		player.getVars().syncVarsToClient();
 		Set<Integer> toUpdate = new HashSet<>(markedForUpdate);
 		player.getPackets().updateStats(toUpdate.stream().mapToInt(e -> e).toArray());
-		if (markedForLevelUp != -1)
+		if (markedForLevelUp != -1) {
 			sendLevelUp(markedForLevelUp);
+			player.getQuestManager().refreshUnimplementedQuestStages();
+		}
 		markedForUpdate.clear();
 		markedForLevelUp = -1;
 		bonusXpDrop = 0;
@@ -848,8 +849,8 @@ public final class Skills {
 		if (!player.getControllerManager().gainXP(skill, exp))
 			return 0.0;
 
-		if (Settings.getConfig().getXpRate() > 1)
-			exp *= Settings.getConfig().getXpRate();
+		if (player.getXpRate() > 1)
+			exp *= player.getXpRate();
 
 		xp[skill] += exp;
 		int newLevel = getLevelForXp(skill);
@@ -900,8 +901,8 @@ public final class Skills {
 		if (player.isXpLocked())
 			return;
 
-		if (Settings.getConfig().getXpRate() > 1)
-			exp *= Settings.getConfig().getXpRate();
+		if (player.getXpRate() > 1)
+			exp *= player.getXpRate();
 
 		int oldLevel = getLevelForXp(skill);
 		double oldXp = xp[skill];
@@ -957,8 +958,8 @@ public final class Skills {
 		if (player.isXpLocked())
 			return;
 
-		if (Settings.getConfig().getXpRate() > 1)
-			exp *= Settings.getConfig().getXpRate();
+		if (player.getXpRate() > 1)
+			exp *= player.getXpRate();
 
 		double modifier = 1.0;
 

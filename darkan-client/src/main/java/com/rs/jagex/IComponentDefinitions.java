@@ -52,7 +52,7 @@ public class IComponentDefinitions {
 					layerIndex = layer;
 				inter.layerIndex = layerIndex;
 				inter.frameLastDrawn = client.FRAME_COUNT;
-				if (!client.method11651(inter)) {
+				if (!client.method11651(inter) && !ChatCameraControls.hideCursor(inter)) {
 					if (inter.contentType != null)
 						Class28.method776(inter);
 					int drawEndX = inter.x + i_6;
@@ -217,7 +217,7 @@ public class IComponentDefinitions {
 											redrawComponent(inter);
 									} else {
 										drawStartY = inter.color;
-										String string_35 = inter.text;
+										String string_35 = ChatCameraControls.displayText(inter);
 										if (inter.containerItemId != -1) {
 											itemdefinitions_36 = IndexLoaders.ITEM_LOADER.getItemDefinitions(inter.containerItemId);
 											string_35 = itemdefinitions_36.name;

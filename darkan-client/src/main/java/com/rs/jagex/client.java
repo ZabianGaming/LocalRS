@@ -1038,7 +1038,7 @@ public class client extends Engine {
 
 								if (!bool_50 && iCompDef.aByteArrayArray1366[i_24] != null)
 									for (i_27 = 0; i_27 < iCompDef.aByteArrayArray1366[i_24].length; i_27++)
-										if (PlaySoundJingleCutsceneAction.keyRecorder.held(iCompDef.aByteArrayArray1366[i_24][i_27])) {
+										if (ChatCameraControls.heldForWidget(iCompDef, iCompDef.aByteArrayArray1366[i_24][i_27], PlaySoundJingleCutsceneAction.keyRecorder)) {
 											bool_50 = true;
 											if (iCompDef.anIntArray1425 != null && iCompDef.anIntArray1425[i_24] > FRAME_COUNT)
 												break;
@@ -2392,11 +2392,14 @@ public class client extends Engine {
 
 			anInt7193 = 0;
 			maximumHeldKeys = 0;
+			ChatCameraControls.beginInputFrame();
 
 			int type;
 			for (KeyRecord record = PlaySoundJingleCutsceneAction.keyRecorder.getNext(); record != null; record = PlaySoundJingleCutsceneAction.keyRecorder.getNext()) {
 				type = record.getType();
 				if (type != 2 && type != 3) {
+					if (type == 0)
+						ChatCameraControls.recordInitialKey(record.getCode());
 					if (type == 0 && maximumHeldKeys < 75) {
 						keyRecords[maximumHeldKeys] = record;
 						++maximumHeldKeys;

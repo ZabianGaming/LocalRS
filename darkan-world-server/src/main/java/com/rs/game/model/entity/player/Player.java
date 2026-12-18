@@ -259,6 +259,7 @@ public class Player extends Entity {
 
 	private boolean chosenAccountType;
 	private boolean ironMan;
+	private int xpRateOverride;
 
 	private int jadinkoFavor;
 	public int soulWarsZeal;
@@ -3073,6 +3074,16 @@ public class Player extends Entity {
 		return bonusXpRate;
 	}
 
+	public int getXpRate() {
+		return xpRateOverride > 0 ? xpRateOverride : Settings.getConfig().getXpRate();
+	}
+
+	public void setXpRate(int rate) {
+		if (rate < 1)
+			throw new IllegalArgumentException("XP rate must be positive");
+		xpRateOverride = rate;
+	}
+
 	public void setBonusXpRate(double bonusXpRate) {
 		this.bonusXpRate = bonusXpRate;
 	}
@@ -3872,6 +3883,10 @@ public class Player extends Entity {
 
 	public boolean hasRights(Rights rights) {
 		return getAccount().hasRights(rights);
+	}
+
+	public boolean canUsePersonalCheats() {
+		return Settings.getConfig().isSinglePlayer() || hasRights(Rights.ADMIN);
 	}
 
 	public Rights getRights() {

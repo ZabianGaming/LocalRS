@@ -26,6 +26,8 @@ public class CS2Executor {
 		if (params == null)
 			return;
 		int scriptId = ((Integer) params[0]).intValue();
+		if (!ChatCameraControls.allowHook(hook, scriptId))
+			return;
 		CS2Script script = AsyncInputStream.getCS2Script(scriptId);
 		if (script != null) {
 			CS2Executor executor = getNextScriptExecutor();
@@ -79,6 +81,7 @@ public class CS2Executor {
 
 			executor.hookRequestCount = hook.requestId;
 			executeScript(script, stackLimit, executor);
+			ChatCameraControls.afterHook(hook, scriptId);
 		}
 	}
 	static void executeScript(CS2Script cs2script_0, int stackLimit, CS2Executor cs2executor_2) {
