@@ -46,7 +46,7 @@ class ReleaseUpdateTests(unittest.TestCase):
         return path
 
     def invoke(self, *args, success=True):
-        result = subprocess.run([sys.executable, str(TOOL), *map(str, args)],
+        result = subprocess.run([sys.executable, "-B", str(TOOL), *map(str, args)],
                                 capture_output=True, text=True)
         if success:
             self.assertEqual(result.returncode, 0, result.stderr)

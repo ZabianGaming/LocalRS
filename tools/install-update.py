@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+"""Exercise the Windows update transaction with locally verified release assets."""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import uuid
+import zipfile
+from contextlib import ExitStack, contextmanager
+from pathlib import Path
+
+from release_update import (
+    TAG, identity, installed_matches, is_link, read_manifest, validate_path,
+    version_parts, zip_members,
+)
+
+
+VERSION_DIR = re.compile(rf"({TAG})-[0-9a-f]{{32}}")
+
+
+def checked_path(root, relative):
+    validate_path(relative)
+    path = root
+    for segment in relative.split("/"):
+        path /= segment
+        if is_link(path):
+            raise ValueError(f"Linked update path: {relative}")
+    return path
+
+
+@contextmanager
+def lock_installation(state_dir):
+    state_dir.mkdir(exist_ok=True)
+    with checked_path(state_dir, "lock").open("a+b") as lock:
+        try:
+            if os.name == "nt":
+                import msvcrt
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as error:
+            raise ValueError("LocalRS is already running or an update is in progress.") from error
+        yield
+
+
+def read_active(state_dir):
+    pointer = checked_path(state_dir, "active.json")
+    if not pointer.exists():
+        return {"active": None, "previous": None}
+    record = json.loads(pointer.read_text(encoding="utf-8"))
+    for key in ("active", "previous"):
+        if record[key] is not None and not VERSION_DIR.fullmatch(record[key]):
+            raise ValueError("Invalid installed version record.")
+    return record
+
+
+def write_active(state_dir, record):
+    pointer = checked_path(state_dir, "active.json")
+    with tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", dir=state_dir, delete=False
+    ) as output:
+        temporary = Path(output.name)
+        json.dump(record, output)
+        output.flush()
+        os.fsync(output.fileno())
+    try:
+        os.replace(temporary, pointer)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def version_directory(root, state_dir, version):
+    return checked_path(state_dir, f"versions/{version}") if version else root
+
+
+def local_files(root, relative):
+    folder = checked_path(root, relative)
+    if not folder.exists():
+        return
+    if folder.is_file():
+        yield relative, folder
+        return
+    def fail_scan(error):
+        raise error
+
+    for directory, folders, files in os.walk(folder, onerror=fail_scan, followlinks=False):
+        for entry in folders + files:
+            path = Path(directory) / entry
+            if is_link(path):
+                raise ValueError(f"Linked local file or directory: {path.relative_to(root)}")
+        for entry in files:
+            path = Path(directory) / entry
+            yield path.relative_to(root).as_posix(), path
+
+
+def local_overrides(current, old_manifest, new_manifest):
+    previous = {entry["path"]: entry for entry in old_manifest["files"]}
+    target = {entry["path"]: entry for entry in new_manifest["files"]}
+    overrides = dict(local_files(current, "world/plugins"))
+    for path in ("world/worldConfig.json", "random.dat", "cache/random.dat", "cache/uid.dat"):
+        overrides.update(local_files(current, path))
+    for path in checked_path(current, "cache").glob("preferences*.dat"):
+        overrides.update(local_files(current, path.relative_to(current).as_posix()))
+    for path, source in local_files(current, "world/data"):
+        old = previous.get(path)
+        if old and installed_matches(current, old):
+            continue
+        if path in target:
+            if installed_matches(current, target[path]):
+                continue
+            if not old or old["sha256"] != target[path]["sha256"]:
+                raise ValueError(f"Release and local changes overlap at {path}. Resolve the override first.")
+        overrides[path] = source
+    return overrides
+
+
+def verify_asset(path, file):
+    if path.stat().st_size != file["bytes"]:
+        raise ValueError(f"Wrong size for {path.name}.")
+    with path.open("rb") as stream:
+        if identity(stream) != file["sha256"]:
+            raise ValueError(f"Checksum mismatch for {path.name}.")
+
+
+def copy_file(source, target):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source, target)
+
+
+def stage_files(current, candidate, downloads, manifest):
+    with ExitStack() as stack:
+        archive = None
+        members = {}
+        for entry in manifest["files"]:
+            path = entry["path"]
+            target = checked_path(candidate, path)
+            if installed_matches(current, entry):
+                copy_file(checked_path(current, path), target)
+            else:
+                payload = entry.get("payload")
+                asset = checked_path(downloads, payload["asset"]) if payload else None
+                if asset and asset.exists():
+                    copy_file(asset, target)
+                else:
+                    if archive is None:
+                        full = manifest["fullArchive"]
+                        source = checked_path(downloads, full["asset"])
+                        verify_asset(source, full)
+                        archive = stack.enter_context(zipfile.ZipFile(source))
+                        members = zip_members(archive)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    with archive.open(members[path]) as stream, target.open("xb") as output:
+                        shutil.copyfileobj(stream, output)
+            verify_asset(target, entry)
+
+
+def java_command(version, saves, *options):
+    java = checked_path(version, "runtime/bin/java.exe")
+    cache = checked_path(version, "cache")
+    client = checked_path(version, "client.jar")
+    server = checked_path(version, "world/world-server.jar")
+    return [
+        str(java), "-Xmx3g", "-Ddarkan.singlePlayer=true",
+        f"-Ddarkan.cache.path={cache}", f"-Ddarkan.save.path={saves}",
+        "-cp", os.pathsep.join((str(server), str(client))),
+        "com.rs.SinglePlayerLauncher", *options,
+    ]
+
+
+def probe_version(candidate, saves, log):
+    with log.open("ab") as output:
+        result = subprocess.run(java_command(candidate, saves, "--verify-update"),
+                                cwd=checked_path(candidate, "world"), timeout=120,
+                                stdout=output, stderr=subprocess.STDOUT)
+    if result.returncode:
+        raise ValueError(f"Candidate failed its startup check. See {log}.")
+
+
+def apply(args, root, state_dir, record):
+    active = record["active"]
+    current = version_directory(root, state_dir, active)
+    manifest_path = checked_path(current, ".release-manifest.json") if active else args.legacy_manifest
+    if manifest_path is None:
+        raise ValueError("First installation requires the current release's manifest via --legacy-manifest.")
+    previous = read_manifest(manifest_path)
+    manifest = read_manifest(args.manifest)
+    if version_parts(previous["version"]) > version_parts(manifest["version"]):
+        raise ValueError("The requested release is older than the active release.")
+    overrides = local_overrides(current, previous, manifest)
+    saves = list(local_files(root, "saves"))
+    required = sum(entry["bytes"] for entry in manifest["files"]) + sum(
+        file.stat().st_size for file in [*overrides.values(), *(file for _, file in saves)]
+    )
+    if shutil.disk_usage(state_dir).free < required:
+        raise ValueError("Insufficient space to stage the update and verify a copy of the saves.")
+
+    versions = checked_path(state_dir, "versions")
+    versions.mkdir(exist_ok=True)
+    new_id = f"{manifest['version']}-{uuid.uuid4().hex}"
+    final = version_directory(root, state_dir, new_id)
+    with tempfile.TemporaryDirectory(prefix="stage-", dir=state_dir) as temporary:
+        staging = Path(temporary)
+        candidate = staging / "candidate"
+        stage_files(current, candidate, args.assets.resolve(strict=True), manifest)
+        for path, source in overrides.items():
+            copy_file(source, checked_path(candidate, path))
+        snapshot = staging / "saves"
+        snapshot.mkdir()
+        for path, source in saves:
+            copy_file(source, checked_path(staging, path))
+        checked_path(candidate, ".release-manifest.json").write_text(
+            json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+        )
+        probe_version(candidate, snapshot, checked_path(state_dir, "verify.log"))
+        # World startup can rewrite its configuration while probing.
+        for path, source in overrides.items():
+            copy_file(source, checked_path(candidate, path))
+        candidate.rename(final)
+    write_active(state_dir, {"active": new_id, "previous": active})
+    print(f"Activated {manifest['version']}. Original saves are at {root / 'saves'}.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    stages = parser.add_subparsers(dest="stage", required=True)
+    install = stages.add_parser("apply")
+    install.add_argument("--manifest", type=Path, required=True)
+    install.add_argument("--legacy-manifest", type=Path)
+    install.add_argument("--assets", type=Path, required=True)
+    launch = stages.add_parser("launch")
+    launch.add_argument("--smoke-test", action="store_true")
+    rollback = stages.add_parser("rollback")
+    for command in (install, launch, rollback):
+        command.add_argument("--install", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        root = args.install.resolve(strict=True)
+        state_dir = checked_path(root, ".localrs-update")
+        with lock_installation(state_dir):
+            record = read_active(state_dir)
+            if args.stage == "apply":
+                apply(args, root, state_dir, record)
+            elif args.stage == "rollback":
+                if record["active"] is None and record["previous"] is None:
+                    raise ValueError("No previous installation is available.")
+                previous = version_directory(root, state_dir, record["previous"])
+                if not checked_path(previous, "client.jar").is_file():
+                    raise ValueError("Previous client JAR is missing.")
+                write_active(state_dir, {"active": record["previous"], "previous": record["active"]})
+                print("Switched installations. The shared saves folder is unchanged.")
+            else:
+                version = version_directory(root, state_dir, record["active"])
+                options = ("--smoke-test",) if args.smoke_test else ()
+                command = java_command(version, checked_path(root, "saves"), *options)
+                return subprocess.call(command, cwd=checked_path(version, "world"))
+    except (KeyError, TypeError, OSError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
+        parser.exit(1, f"LocalRS update: {error}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

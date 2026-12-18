@@ -25,6 +25,13 @@ object SinglePlayerLauncher {
             return
         }
         System.setProperty("darkan.singlePlayer", "true")
+        if (args.contentEquals(arrayOf("--verify-update"))) {
+            smokeTest()
+            Launcher.startWorld { println(it) }
+            waitForWorld(Settings.getConfig().worldInfo.port())
+            println("UPDATE PROBE PASSED: world ready, ${LocalCharacters.list().size} local character entries")
+            exitProcess(0)
+        }
         val joinTarget = try {
             when {
                 args.isEmpty() -> null

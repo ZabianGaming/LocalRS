@@ -12,6 +12,7 @@ darkan-cache/*.dll
 **/.jdk24/
 *.class
 *.jar
+tools/__pycache__/
 
 # IDE and operating-system files
 .idea/
