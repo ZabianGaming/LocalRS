@@ -24,6 +24,8 @@ Verify an existing save, a new character, an invalid name, world startup failure
 
 Package the existing client, world, cache and bundled runtime behind a Windows launcher or installer. Give users a shortcut and a clear startup error if dependencies are missing. Keep the application’s save data accessible across upgrades. The client and server already share one Java process, so packaging can keep the existing transport.
 
+The [incremental updater design](incremental-updater.md) covers title-screen updates, per-file release payloads, and save-preserving recovery.
+
 ## Rendering and native experiments
 
 Measure startup, frame time, or memory usage before choosing a native subsystem. Capture the renderer, window size and graphics settings alongside each measurement. Treat a higher frame cap as a client timing change because the current cadence also drives logic. Consider a Rust or C++ prototype only for a measured cost with a clear boundary, such as cache decoding if it proves to dominate startup.
