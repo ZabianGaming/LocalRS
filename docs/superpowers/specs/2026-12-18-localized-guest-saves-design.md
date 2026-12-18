@@ -139,10 +139,10 @@ at 8 MiB.
   or `null`), through `LocalMultiplayerMenu.configure`. In `--join` mode the
   launcher starts the guest's settings and save store without starting a
   world, and installs the same hook.
-- In the client, the guest sign-in path (`ParticleArchive1Def.worldLogin`
-  while `guestTarget()` is set) opens the link before the game connection.
-  If the link is rejected, the login stops and the title screen shows the
-  message.
+- In the client, selecting a character while `guestTarget()` is set opens the
+  link before the login click script runs, so the game connection starts
+  only after the host accepts the save. If the link is rejected, the login
+  stops and the title screen shows the message.
 - `LocalCharacterMenu` in guest mode shows the player's own roster (with
   **Back to local**) instead of a free-text name field. Selecting a character
   joins with it.
