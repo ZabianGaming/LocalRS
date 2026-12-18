@@ -61,7 +61,7 @@ def make_replacer(client_jar, world_jar):
     for launcher in ("run.bat", "run.sh"):
         with open(os.path.join(ROOT, launcher), "rb") as source:
             launchers[launcher] = source.read()
-    # The release is built on Linux, but cmd.exe needs CRLF to resolve batch labels.
+    # cmd.exe needs CRLF for batch labels, including in builds packaged on Linux.
     launchers["run.bat"] = launchers["run.bat"].replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
     launchers["run.sh"] = launchers["run.sh"].replace(b"\r\n", b"\n")
 
