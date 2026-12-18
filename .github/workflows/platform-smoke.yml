@@ -8,6 +8,8 @@ on:
       - "darkan-world-server/**"
       - "darkan-client/**"
       - ".github/workflows/platform-smoke.yml"
+      - "run.bat"
+      - "tools/repack-release.py"
 
 jobs:
   smoke:
@@ -41,11 +43,26 @@ jobs:
           java -Ddarkan.cache.path="${{ github.workspace }}/smoke-cache"
           -cp "build/libs/world-server-2.0.12-all.jar:../darkan-client/build/libs/darkan-client-shaded-1.0.1-all.jar"
           com.rs.SinglePlayerLauncher --smoke-test
-      - name: Launch smoke test (Windows)
+      - name: Launch packaged batch file (Windows)
         if: runner.os == 'Windows'
-        working-directory: darkan-world-server
         shell: pwsh
-        run: >-
-          java "-Ddarkan.cache.path=${{ github.workspace }}\smoke-cache"
-          -cp "build\libs\world-server-2.0.12-all.jar;..\darkan-client\build\libs\darkan-client-shaded-1.0.1-all.jar"
-          com.rs.SinglePlayerLauncher --smoke-test
+        run: |
+          $fixture = Join-Path $env:RUNNER_TEMP 'LocalRS launcher smoke'
+          $base = Join-Path $fixture 'base'
+          New-Item -ItemType Directory -Path "$base\world", "$base\cache" -Force | Out-Null
+          # Match the Unix checkout used by the real release workflow.
+          $launcher = (Resolve-Path run.bat).Path
+          [IO.File]::WriteAllText($launcher, [IO.File]::ReadAllText($launcher).Replace("`r`n", "`n"))
+          Copy-Item run.bat "$base\run.bat"
+          Copy-Item smoke-cache/main_file_cache.dat2 "$base\cache\main_file_cache.dat2"
+          Copy-Item darkan-world-server/data "$base\world\data" -Recurse
+          New-Item -ItemType File -Path "$base\client.jar", "$base\world\world-server.jar" | Out-Null
+          Compress-Archive -Path $base -DestinationPath "$fixture\base.zip"
+          python tools/repack-release.py "$fixture\base.zip" "$fixture\candidate.zip" `
+            darkan-client/build/libs/darkan-client-shaded-1.0.1-all.jar `
+            darkan-world-server/build/libs/world-server-2.0.12-all.jar
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Expand-Archive "$fixture\candidate.zip" -DestinationPath $fixture
+          New-Item -ItemType Junction -Path "$fixture\candidate\runtime" -Target $env:JAVA_HOME | Out-Null
+          & "$fixture\candidate\run.bat" --smoke-test
+          exit $LASTEXITCODE
