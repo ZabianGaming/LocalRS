@@ -1,6 +1,7 @@
 package com.rs.jagex;
 
 public abstract class MouseRecord extends Node {
+	boolean shiftDown;
 
 	public abstract void cache();
 

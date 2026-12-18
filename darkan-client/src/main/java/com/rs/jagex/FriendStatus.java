@@ -130,6 +130,12 @@ public class FriendStatus {
 						Class20.aCacheableNode_Sub7_168 = null;
 				}
 				MouseRecord class282_sub53_14 = (MouseRecord) client.mouseRecords.head();
+				MenuActionEvent shiftDrop = null;
+				if (!Class20.aBool161 && ShiftClickDrop.shiftActive(class282_sub53_14, PlaySoundJingleCutsceneAction.keyRecorder)) {
+					shiftDrop = ShiftClickDrop.findDropAction(Class20.aClass482_171, AccountCreationStage.aCacheableNode_Sub7_12, Class223.CURRENT_LANGUAGE);
+					if (shiftDrop != null)
+						CutsceneAction_Sub23.aCacheableNode_Sub7_9445 = shiftDrop;
+				}
 				int i_4;
 				if (class282_sub53_14 != null) {
 					i_3 = class282_sub53_14.getX();
@@ -275,7 +281,11 @@ public class FriendStatus {
 					bool_16 = Friend.method302(Class149_Sub2.DEFAULTS_LOADER_7.anInterface17_5878, class282_sub53_14);
 					boolean bool_18 = Friend.method302(Class149_Sub2.DEFAULTS_LOADER_7.anInterface17_5874, class282_sub53_14);
 					boolean bool_20 = Friend.method302(Class149_Sub2.DEFAULTS_LOADER_7.anInterface17_5875, class282_sub53_14);
-					if ((bool_16 || bool_18) && (client.anInt7339 == 1 && Class20.anInt169 > 2 || JS5GrabWorker.method12562()))
+					if (shiftDrop != null && class282_sub53_14 != null) {
+						bool_16 = true;
+						bool_18 = false;
+						bool_20 = false;
+					} else if ((bool_16 || bool_18) && (client.anInt7339 == 1 && Class20.anInt169 > 2 || JS5GrabWorker.method12562()))
 						bool_20 = true;
 					if (bool_20 && Class20.anInt169 > 0) {
 						if (client.aClass118_7257 == null && client.anInt7184 == 0)

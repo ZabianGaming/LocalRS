@@ -87,9 +87,11 @@ public class Class209_Sub1 extends Class209 implements MouseListener, MouseMotio
 		return mouseevent_1.getButton() == 1 ? (mouseevent_1.isMetaDown() ? 4 : 1) : (mouseevent_1.getButton() == 2 ? 2 : (mouseevent_1.getButton() == 3 ? 4 : 0));
 	}
 
-	void method12909(int i_1, int i_2, int i_3, int i_4) {
+	MouseRecord_Sub2 method12909(int i_1, int i_2, int i_3, int i_4) {
 		MouseRecord_Sub2 class282_sub53_sub2_6 = GraphNode_Sub1_Sub3_Sub1.method16080(i_1, i_2, i_3, Utils.time(), i_4);
+		class282_sub53_sub2_6.shiftDown = false;
 		aClass482_7945.append(class282_sub53_sub2_6);
+		return class282_sub53_sub2_6;
 	}
 
 	@Override
@@ -235,7 +237,7 @@ public class Class209_Sub1 extends Class209 implements MouseListener, MouseMotio
 	public synchronized void mousePressed(MouseEvent mouseevent_1) {
 		int i_2 = method12908(mouseevent_1);
 		if (i_2 == 1)
-			method12909(0, mouseevent_1.getX(), mouseevent_1.getY(), mouseevent_1.getClickCount());
+			method12909(0, mouseevent_1.getX(), mouseevent_1.getY(), mouseevent_1.getClickCount()).shiftDown = mouseevent_1.isShiftDown();
 		else if (i_2 == 4)
 			method12909(2, mouseevent_1.getX(), mouseevent_1.getY(), mouseevent_1.getClickCount());
 		else if (i_2 == 2)
