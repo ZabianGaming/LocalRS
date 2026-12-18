@@ -7,20 +7,20 @@ set "LAUNCH_ARGS="
 if "%~1"=="--help" goto usage
 if exist "%ROOT_DIR%.release-manifest.json" goto packaged_updater
 
+set "WORLD_DIR=%ROOT_DIR%darkan-world-server"
+set "WORLD_JAR=%ROOT_DIR%darkan-world-server\build\libs\world-server-2.0.12-all.jar"
+set "CLIENT_JAR=%ROOT_DIR%darkan-client\build\libs\darkan-client-shaded-1.0.1-all.jar"
+set "CACHE_DIR=%ROOT_DIR%darkan-cache"
+set "JAVA_BIN=java"
+if exist "%ROOT_DIR%darkan-world-server\.jdk24\bin\java.exe" set "JAVA_BIN=%ROOT_DIR%darkan-world-server\.jdk24\bin\java.exe"
+if defined JAVA_HOME if exist "%JAVA_HOME%\bin\java.exe" set "JAVA_BIN=%JAVA_HOME%\bin\java.exe"
+
 if exist "%ROOT_DIR%world\world-server.jar" if exist "%ROOT_DIR%client.jar" (
   set "WORLD_DIR=%ROOT_DIR%world"
   set "WORLD_JAR=%ROOT_DIR%world\world-server.jar"
   set "CLIENT_JAR=%ROOT_DIR%client.jar"
   set "CACHE_DIR=%ROOT_DIR%cache"
   set "JAVA_BIN=%ROOT_DIR%runtime\bin\java.exe"
-) else (
-  set "WORLD_DIR=%ROOT_DIR%darkan-world-server"
-  set "WORLD_JAR=%ROOT_DIR%darkan-world-server\build\libs\world-server-2.0.12-all.jar"
-  set "CLIENT_JAR=%ROOT_DIR%darkan-client\build\libs\darkan-client-shaded-1.0.1-all.jar"
-  set "CACHE_DIR=%ROOT_DIR%darkan-cache"
-  set "JAVA_BIN=java"
-  if exist "%ROOT_DIR%darkan-world-server\.jdk24\bin\java.exe" set "JAVA_BIN=%ROOT_DIR%darkan-world-server\.jdk24\bin\java.exe"
-  if defined JAVA_HOME if exist "%JAVA_HOME%\bin\java.exe" set "JAVA_BIN=%JAVA_HOME%\bin\java.exe"
 )
 rem With no rate given, the server uses the rate saved in game via ::xprate (default 1x).
 set "XP_RATE_ARG="

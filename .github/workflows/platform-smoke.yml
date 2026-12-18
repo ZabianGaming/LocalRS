@@ -70,3 +70,6 @@ jobs:
           Copy-Item -LiteralPath $env:JAVA_HOME -Destination "$game\runtime" -Recurse
           & "$game\run.bat" --smoke-test
           exit $LASTEXITCODE
+      - name: Test source checkout launcher (Windows)
+        if: runner.os == 'Windows'
+        run: python -B -m unittest discover -s tools -p test_windows_launcher.py
