@@ -3,4 +3,4 @@
 - Accept `run.bat --smoke-test` in source checkouts and Windows installations without the updater.
 - Use the built game JARs when starting `run.bat` from a Windows source checkout.
 - Join a hosted world with your own characters. Their progress is saved on your computer instead of the host's (#1).
-- Show **Host a Game** and **Join a Game** in the same button style as **Check for Updates**, make the title-screen buttons slightly larger, and frame the sound, settings and quit icons to match as larger buttons, without their old black squares. Their frames light up on hover like the other buttons.
+- Show **Host a Game** and **Join a Game** in the same button style as **Check for Updates**, make the title-screen buttons slightly larger, and frame the sound, settings and quit icons to match, without their old black squares. Their frames light up on hover like the other buttons.
