@@ -7,6 +7,7 @@ its top folder to the new version, and updates these files:
 
   client.jar               the newly built client
   world/world-server.jar   the newly built world server
+  run.bat / run.sh         current Windows and Linux launchers, where present
   README.md                the repository README
   README-<PLATFORM>.txt    gets docs/releases/platform-note.txt appended once
   cache/preferences.dat    (if present) graphics raised to the HD defaults
@@ -56,11 +57,19 @@ def make_replacer(client_jar, world_jar):
         "client.jar": open(client_jar, "rb").read(),
         "world/world-server.jar": open(world_jar, "rb").read(),
     }
+    launchers = {}
+    for launcher in ("run.bat", "run.sh"):
+        with open(os.path.join(ROOT, launcher), "rb") as source:
+            launchers[launcher] = source.read()
+    # Git checkouts on Windows may use CRLF even when packaging for Linux.
+    launchers["run.sh"] = launchers["run.sh"].replace(b"\r\n", b"\n")
 
     def replace(rel, data):
         if rel in jars:
             replace.missing_jars.discard(rel)
             return jars[rel]
+        if rel in launchers:
+            return launchers[rel]
         if rel == "README.md":
             return readme
         if rel == "cache/preferences.dat":
