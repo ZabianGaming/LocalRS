@@ -28,4 +28,14 @@ python -B tools/install-update.py rollback --install "C:\Lab\Local RS"
 
 The helper stages a separate version, verifies the published file hashes, and copies local preferences, plugins, and world configuration forward. If both the installed customization and the release change the same world data file, it stops with the affected path. The startup check starts the world server against a disposable snapshot of `saves/` and records its output in `.localrs-update/verify.log`. Success atomically changes the active-version record. A failed or interrupted probe leaves the old version selected. Rollback switches versions against the same live `saves/` directory. Each version retains its settings at the time it was last used.
 
-The lab tool uses the standard `saves/` layout and already-downloaded assets. The title-screen download flow, managed game shutdown, a visual readiness check before activation, and the bundled launcher remain separate integration work. Continue using the regular launcher outside the lab.
+## Update from the game title screen
+
+Launch an updater-enabled Windows build under the lab supervisor. On a legacy fixture, pass `--installed-manifest` to identify the current release. An installation selected by the updater already has its manifest next to the game JARs.
+
+```powershell
+python -B tools/install-update.py launch --install "C:\Lab\Local RS" --installed-manifest base\localrs-update-windows-x64.json
+```
+
+**Check for Updates** opens the game's update panel. It checks the official GitHub stable release when requested, shows the version and planned transfer size, and verifies downloads before enabling **Restart & Install**. Stop hosting before restarting. The client saves the local world, exits normally, and hands control back to the supervisor. The supervisor verifies and probes the candidate with disposable saves. If the restarted game exits with an error before reaching the title screen, the supervisor restores the previous version and relaunches it.
+
+For a release rehearsal, add `--update-fixture <folder>` with the target manifest and its payloads. The local lab script accepts the same options through `-UpdaterInstall`, `-InstalledManifest`, and `-UpdateFixture`. The lab tool uses Python and the standard `saves/` layout. The packaged standalone launcher still starts the game directly.

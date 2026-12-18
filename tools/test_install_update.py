@@ -123,6 +123,42 @@ class InstallUpdateTests(unittest.TestCase):
                 with installer.lock_installation(self.state):
                     self.fail("Second lock acquired")
 
+    def test_launch_restores_previous_version_when_new_title_fails(self):
+        version = "v0.19.1-" + "0" * 32
+        candidate = self.state / "versions" / version
+        candidate.mkdir(parents=True)
+        (candidate / ".release-manifest.json").write_bytes(self.args.manifest.read_bytes())
+        launches = []
+
+        def launch(command, **_):
+            launches.append(command)
+            if len(launches) == 1:
+                property_name = "-Ddarkan.updater.session="
+                session = Path(next(arg.removeprefix(property_name) for arg in command
+                                    if arg.startswith(property_name)))
+                (session / installer.MANIFEST).write_bytes(self.args.manifest.read_bytes())
+                (session / "ready").write_text("v0.19.1")
+                return installer.RESTART_FOR_UPDATE
+            if len(launches) == 2:
+                return 1
+            return 0
+
+        def activate(*_):
+            installer.write_active(self.state, {"active": version, "previous": None})
+
+        with (
+            patch.object(installer.subprocess, "call", side_effect=launch),
+            patch.object(installer, "apply", side_effect=activate),
+        ):
+            result = installer.launch_game(
+                Namespace(smoke_test=False, installed_manifest=self.args.legacy_manifest, update_fixture=None),
+                self.root, self.state, installer.read_active(self.state),
+            )
+        self.assertEqual(result, 0)
+        self.assertEqual(len(launches), 3)
+        self.assertIsNone(installer.read_active(self.state)["active"])
+        self.assertIn("previous version was restored", " ".join(launches[-1]))
+
 
 if __name__ == "__main__":
     unittest.main()

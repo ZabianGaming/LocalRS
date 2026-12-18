@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import uuid
 import zipfile
@@ -17,6 +18,7 @@ from release_update import (
     TAG, identity, installed_matches, is_link, read_manifest, validate_path,
     version_parts, zip_members,
 )
+from title_update import MANIFEST, RESTART_FOR_UPDATE
 
 
 VERSION_DIR = re.compile(rf"({TAG})-[0-9a-f]{{32}}")
@@ -160,14 +162,14 @@ def stage_files(current, candidate, downloads, manifest):
             verify_asset(target, entry)
 
 
-def java_command(version, saves, *options):
+def java_command(version, saves, *options, jvm_options=()):
     java = checked_path(version, "runtime/bin/java.exe")
     cache = checked_path(version, "cache")
     client = checked_path(version, "client.jar")
     server = checked_path(version, "world/world-server.jar")
     return [
         str(java), "-Xmx3g", "-Ddarkan.singlePlayer=true",
-        f"-Ddarkan.cache.path={cache}", f"-Ddarkan.save.path={saves}",
+        f"-Ddarkan.cache.path={cache}", f"-Ddarkan.save.path={saves}", *jvm_options,
         "-cp", os.pathsep.join((str(server), str(client))),
         "com.rs.SinglePlayerLauncher", *options,
     ]
@@ -226,6 +228,66 @@ def apply(args, root, state_dir, record):
     print(f"Activated {manifest['version']}. Original saves are at {root / 'saves'}.")
 
 
+def launch_game(args, root, state_dir, record):
+    saves = checked_path(root, "saves")
+    notice = ""
+    last_working = None
+    while True:
+        version = version_directory(root, state_dir, record["active"])
+        world = checked_path(version, "world")
+        if args.smoke_test:
+            return subprocess.call(java_command(version, saves, "--smoke-test"), cwd=world)
+        installed = (checked_path(version, ".release-manifest.json")
+                     if record["active"] else args.installed_manifest)
+        if installed is None:
+            return subprocess.call(java_command(version, saves), cwd=world)
+        installed = installed.resolve(strict=True)
+        read_manifest(installed)
+        with tempfile.TemporaryDirectory(prefix="title-", dir=state_dir) as directory:
+            session = Path(directory)
+            (session / "session.json").write_text(json.dumps({
+                "installed_manifest": str(installed),
+                "active": str(version),
+                "fixture": str(args.update_fixture.resolve(strict=True)) if args.update_fixture else None,
+            }), encoding="utf-8")
+            options = (
+                f"-Ddarkan.updater.python={sys.executable}",
+                f"-Ddarkan.updater.script={Path(__file__).with_name('title_update.py').resolve()}",
+                f"-Ddarkan.updater.session={session}",
+                f"-Ddarkan.updater.notice={notice}",
+            )
+            try:
+                code = subprocess.call(java_command(version, saves, jvm_options=options), cwd=world)
+            except OSError:
+                if last_working is None:
+                    raise
+                code = 1
+            if last_working is not None and not (session / "title-ready").is_file():
+                write_active(state_dir, last_working)
+                record = last_working
+                last_working = None
+                if code == 0:
+                    return code
+                notice = "The updated title screen could not open. The previous version was restored."
+                continue
+            last_working = None
+            if code != RESTART_FOR_UPDATE:
+                return code
+            try:
+                target = session / MANIFEST
+                if (session / "ready").read_text(encoding="ascii") != read_manifest(target)["version"]:
+                    raise ValueError("No verified update is ready to install.")
+                apply(argparse.Namespace(manifest=target, legacy_manifest=installed,
+                                         assets=session / "assets"), root, state_dir, record)
+            except (KeyError, TypeError, OSError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
+                print(f"LocalRS update: {error}", flush=True)
+                notice = "Update could not be installed. The previous version is still available."
+            else:
+                last_working = record
+                notice = "Update installed."
+            record = read_active(state_dir)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     stages = parser.add_subparsers(dest="stage", required=True)
@@ -235,6 +297,8 @@ def main():
     install.add_argument("--assets", type=Path, required=True)
     launch = stages.add_parser("launch")
     launch.add_argument("--smoke-test", action="store_true")
+    launch.add_argument("--installed-manifest", type=Path)
+    launch.add_argument("--update-fixture", type=Path)
     rollback = stages.add_parser("rollback")
     for command in (install, launch, rollback):
         command.add_argument("--install", type=Path, required=True)
@@ -255,10 +319,7 @@ def main():
                 write_active(state_dir, {"active": record["previous"], "previous": record["active"]})
                 print("Switched installations. The shared saves folder is unchanged.")
             else:
-                version = version_directory(root, state_dir, record["active"])
-                options = ("--smoke-test",) if args.smoke_test else ()
-                command = java_command(version, checked_path(root, "saves"), *options)
-                return subprocess.call(command, cwd=checked_path(version, "world"))
+                return launch_game(args, root, state_dir, record)
     except (KeyError, TypeError, OSError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
         parser.exit(1, f"LocalRS update: {error}\n")
     return 0

@@ -8,6 +8,7 @@ import java.io.File
 import java.net.InetSocketAddress
 import java.net.InetAddress
 import java.net.Socket
+import java.util.function.BooleanSupplier
 import java.util.function.Consumer
 import java.util.function.Function
 import java.util.function.Predicate
@@ -17,6 +18,7 @@ import kotlin.system.exitProcess
 /** Starts the local world and matching client in one JVM. */
 object SinglePlayerLauncher {
     private const val DEFAULT_WORLD_PORT = 43595
+    private const val RESTART_FOR_UPDATE = 42
 
     @JvmStatic
     fun main(args: Array<String>) {
@@ -80,6 +82,15 @@ object SinglePlayerLauncher {
             }, "single-player-final-save"))
 
             report("Loading the game client")
+            if (System.getProperty("darkan.updater.session") != null) {
+                Class.forName("com.rs.jagex.LocalUpdateMenu")
+                    .getMethod("configure", BooleanSupplier::class.java, Runnable::class.java)
+                    .invoke(null, BooleanSupplier { LocalPeerAccess.invitedAddress().isNotEmpty() }, Runnable {
+                        check(LocalPeerAccess.invitedAddress().isEmpty()) { "Stop hosting before restarting." }
+                        Launcher.saveFilesSync()
+                        exitProcess(RESTART_FOR_UPDATE)
+                    })
+            }
             Class.forName("com.rs.jagex.LocalMultiplayerMenu")
                 .getMethod("configure", Supplier::class.java, Consumer::class.java, Function::class.java)
                 .invoke(

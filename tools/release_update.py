@@ -233,7 +233,11 @@ def plan(args):
         raise ValueError("Expected an installed release at or below the target version.")
     if not args.install.is_dir():
         raise ValueError("Installation directory does not exist.")
-    changed = [entry for entry in manifest["files"] if not installed_matches(args.install, entry)]
+    print(json.dumps(update_plan(manifest, args.install), indent=2))
+
+
+def update_plan(manifest, installation):
+    changed = [entry for entry in manifest["files"] if not installed_matches(installation, entry)]
     assets = {}
     if any(not entry.get("payload") for entry in changed):
         archive = manifest["fullArchive"]
@@ -244,12 +248,12 @@ def plan(args):
             assets[payload["asset"]] = {
                 **payload, "sha256": entry["sha256"], "bytes": entry["bytes"],
             }
-    print(json.dumps({
+    return {
         "version": manifest["version"],
         "changedFiles": [entry["path"] for entry in changed],
         "downloads": list(assets.values()),
         "downloadBytes": sum(asset["bytes"] for asset in assets.values()),
-    }, indent=2))
+    }
 
 
 def main():
