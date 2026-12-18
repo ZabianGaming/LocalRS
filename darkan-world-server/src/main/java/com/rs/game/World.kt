@@ -504,7 +504,7 @@ object World {
         return createGroundItem(item, tile, owner, invisible, hiddenTime, type, deleteTime)
     }
 
-    /** Explicit staff spawn; uses the same ownership and lifetime as a normal drop. */
+    /** Personal cheat spawn; uses the same ownership and lifetime as a normal drop. */
     @JvmStatic
     fun spawnAdminGroundItem(item: Item, owner: Player): GroundItem? {
         if (!owner.canUsePersonalCheats()) return null

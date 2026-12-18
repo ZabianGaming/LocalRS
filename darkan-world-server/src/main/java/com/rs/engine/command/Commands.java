@@ -69,7 +69,7 @@ public final class Commands {
 		return available;
 	}
 
-	/** Staff cheats that may also be used by the local host on their own character. */
+	/** Personal cheats available to every player in a LocalRS world. */
 	public static void addPersonal(String usage, String description, CommandExecution execution) {
 		add(Rights.ADMIN, usage, description, execution);
 		String aliases = usage.split(" ", 2)[0];
