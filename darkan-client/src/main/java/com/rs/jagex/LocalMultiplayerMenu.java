@@ -15,6 +15,7 @@ import java.net.SocketException;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -32,6 +33,7 @@ public final class LocalMultiplayerMenu {
 	private static Supplier<String> invitedAddress;
 	private static Consumer<String> invite;
 	private static Function<String, InetAddress> privateAddress;
+	private static BiFunction<InetSocketAddress, String, String> openGuestSaveLink;
 	private static InetSocketAddress guestTarget;
 	private static boolean dialogOpen;
 	private static IComponentDefinitions hostButton;
@@ -44,6 +46,28 @@ public final class LocalMultiplayerMenu {
 		invitedAddress = currentInvite;
 		invite = setInvite;
 		privateAddress = parseAddress;
+	}
+
+	/** Supplies the guest save link, which returns null once the host accepts a save or an error message. */
+	public static void configureGuestSaves(BiFunction<InetSocketAddress, String, String> openLink) {
+		openGuestSaveLink = openLink;
+	}
+
+	/** Starts the title screen in guest mode for {@code --join}. */
+	public static void presetGuest(InetSocketAddress target) {
+		guestTarget = target;
+	}
+
+	/** Sends the chosen character's local save to the host, or returns why it could not. */
+	static String openGuestLink(String username) {
+		if (guestTarget == null || openGuestSaveLink == null)
+			return null;
+		try {
+			return openGuestSaveLink.apply(guestTarget, username);
+		} catch (RuntimeException error) {
+			error.printStackTrace();
+			return "Could not send your save to the host.";
+		}
 	}
 
 	static void attach(Interface title) {

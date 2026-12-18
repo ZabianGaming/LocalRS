@@ -54,14 +54,19 @@ The **Animate background** choice in the login settings is remembered across lau
 Use matching builds of LocalRS on both machines and launch normally. On the
 character selection screen, the host clicks **Host a Game**, enters their
 friend's IPv4 address, and clicks **Start Hosting**. The guest clicks
-**Join a Game**, enters the host's IPv4 address and game port, and then signs
-in with a character name. Use LAN addresses on the same network or Tailscale
+**Join a Game**, enters the host's IPv4 address and game port, and then picks
+one of their own characters. Use LAN addresses on the same network or Tailscale
 IPv4 addresses when playing remotely.
 
-The guest enters a username on the title screen. The host keeps all player
-saves and world progress. The pilot allows the invited friend to select any
-ordinary character on the host, so use a separate installation and save
-folder when testing. Owner accounts can only sign in from the host itself.
+Guests play their own characters. Choosing a character sends its save to the
+host, and the host sends the progress back every 30-second autosave and when
+the guest logs out, so it stays in the guest's own `saves/` folder. The host
+never stores a guest's character. Shared world progress, such as the Grand
+Exchange and clans, stays with the host. If the host's game closes
+unexpectedly, the guest can lose up to the last 30 seconds of progress. A
+guest can't join with a character name the host already uses, and owner
+characters can only sign in on their own computer. Create new characters
+from your own character list before joining.
 The host needs to allow inbound TCP on the game port (43595 by default) for
 the friend's address. Select **Hosting** and **Stop Hosting** on the title
 screen to disconnect the guest and revoke the invite. Guests can use **Back to
