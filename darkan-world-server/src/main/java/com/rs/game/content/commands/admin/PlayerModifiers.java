@@ -234,7 +234,7 @@ public class PlayerModifiers {
 				throw new IllegalArgumentException();
 			for (Quest quest : Quest.values())
 				if (quest.name().toLowerCase().contains(questName)) {
-					p.getQuestManager().setStage(quest, 0);
+					p.getQuestManager().resetQuest(quest);
 					p.sendMessage("Reset quest: " + quest.name());
 					return;
 				}

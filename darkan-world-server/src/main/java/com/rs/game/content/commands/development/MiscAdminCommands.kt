@@ -121,6 +121,7 @@ fun loadAdminCommands() {
         }
         p.reset()
         p.appearance.generateAppearanceData()
+        p.questManager.refreshUnimplementedQuestStages()
     }
 
     Commands.addPersonal("ironman [true/false]", "Changes ironman status of the player.") { p, args ->

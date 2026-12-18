@@ -724,8 +724,10 @@ public final class Skills {
 		player.getVars().syncVarsToClient();
 		Set<Integer> toUpdate = new HashSet<>(markedForUpdate);
 		player.getPackets().updateStats(toUpdate.stream().mapToInt(e -> e).toArray());
-		if (markedForLevelUp != -1)
+		if (markedForLevelUp != -1) {
 			sendLevelUp(markedForLevelUp);
+			player.getQuestManager().refreshUnimplementedQuestStages();
+		}
 		markedForUpdate.clear();
 		markedForLevelUp = -1;
 		bonusXpDrop = 0;

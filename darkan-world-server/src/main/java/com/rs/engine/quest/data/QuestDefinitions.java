@@ -383,6 +383,15 @@ public class QuestDefinitions {
 				player.getVars().setVarBit(varbitValue[0], varbitValue[1]);
 	}
 
+	public void sendNotStarted(Player player) {
+		if (varValues != null)
+			for (int[] varValue : varValues)
+				player.getVars().setVar(varValue[0], 0);
+		if (varbitValues != null)
+			for (int[] varbitValue : varbitValues)
+				player.getVars().setVarBit(varbitValue[0], 0);
+	}
+
 	public void sendCompleted(Player player) {
 		if (varValues != null)
 			for (int[] varValue : varValues)

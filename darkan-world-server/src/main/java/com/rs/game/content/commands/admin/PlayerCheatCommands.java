@@ -23,7 +23,7 @@ public class PlayerCheatCommands {
     private static final int COMMANDS_PER_PAGE = 75;
     private static final List<String> COMMON_COMMANDS = List.of(
             "setlevel", "spawnitem", "xprate", "item", "master", "heal", "god",
-            "infspec", "infpray", "infrun", "infrunes", "boostlevel", "spec", "bank", "tele", "reset");
+            "completequest", "completeallquests", "infspec", "infpray", "infrun", "infrunes", "boostlevel", "spec", "bank", "tele", "reset");
 
     @ServerStartupEvent
     public static void load() {
@@ -108,6 +108,7 @@ public class PlayerCheatCommands {
             player.refreshHitPoints();
         }
         player.getAppearance().generateAppearanceData();
+        player.getQuestManager().refreshUnimplementedQuestStages();
         player.sendMessage("Your " + Skills.SKILL_NAME[skill] + " level is now " + level + ".");
     }
 
@@ -120,6 +121,7 @@ public class PlayerCheatCommands {
         player.setHitpoints(Math.min(player.getHitpoints(), player.getMaxHitpoints()));
         player.refreshHitPoints();
         player.getAppearance().generateAppearanceData();
+        player.getQuestManager().refreshUnimplementedQuestStages();
         player.sendMessage("Your skills have been reset to their starting levels.");
     }
 
