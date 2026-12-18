@@ -19,10 +19,13 @@ package com.rs.net.decoders;
 import com.rs.Settings;
 import com.rs.cache.Cache;
 import com.rs.db.WorldDB;
+import com.rs.db.collection.PlayerManager;
 import com.rs.db.local.LocalAccountStore;
 import com.rs.game.World;
 import com.rs.game.model.entity.player.Player;
 import com.rs.lib.Constants;
+import com.rs.lib.file.JsonFileManager;
+import com.rs.lib.game.Rights;
 import com.rs.lib.io.InputStream;
 import com.rs.lib.io.IsaacKeyPair;
 import com.rs.lib.model.Account;
@@ -35,10 +38,13 @@ import com.rs.lib.util.Utils;
 import com.rs.net.LobbyCommunicator;
 import com.rs.net.LocalPeerAccess;
 import com.rs.net.encoders.WorldEncoder;
+import com.rs.net.guest.GuestSaves;
 import com.rs.utils.AccountLimiter;
 import com.rs.utils.MachineInformation;
 
 import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.util.concurrent.ExecutionException;
 
 public final class WorldLoginDecoder extends Decoder {
@@ -175,12 +181,21 @@ public final class WorldLoginDecoder extends Decoder {
 		}
 
 		Account a = null;
+		String guestSave = null;
 		if (Settings.getConfig().isSinglePlayer()) {
-			if (!LocalPeerAccess.isLocal(session) && LocalAccountStore.isOwnerName(username)) {
-				session.sendClientPacket(3);
-				return -1;
-			}
-			a = LocalAccountStore.authenticate(username, password);
+			if (!LocalPeerAccess.isLocal(session)) {
+				// A joining player plays only the save they uploaded over their guest save link.
+				String name = Utils.formatPlayerNameForProtocol(username);
+				InetAddress peer = session.getChannel().remoteAddress() instanceof InetSocketAddress address ? address.getAddress() : null;
+				guestSave = peer == null ? null : GuestSaves.get().claim(name, peer);
+				if (guestSave == null) {
+					session.sendClientPacket(3);
+					return -1;
+				}
+				a = new Account(name);
+				a.setRights(Rights.PLAYER);
+			} else
+				a = LocalAccountStore.authenticate(username, password);
 		} else try {
 			a = LobbyCommunicator.authWorldLogin(username, password);
 		} catch (InterruptedException | ExecutionException | IOException e) {
@@ -195,37 +210,60 @@ public final class WorldLoginDecoder extends Decoder {
 		}
 
 		if (World.containsPlayer(account.getUsername())) {
-			session.sendClientPacket(5);
+			rejectLogin(account, guestSave != null, 5);
 			return -1;
 		}
 
-		WorldDB.getPlayers().getByUsernameForLogin(account.getUsername(), pRes -> {
+		if (guestSave != null) {
+			PlayerManager.PlayerResult guestResult;
 			try {
-				if (pRes.loadError()) {
-					// Existing player save could not be read/decoded from Mongo; do NOT create a
-					// fresh player over the top of it - report an error and let them retry.
-					session.sendClientPacket(13); // COULD_NOT_COMPLETE_LOGIN
-					return;
-				}
-				final Player player = pRes.player() == null ? new Player(account) : pRes.player();
-
-				if (account.isBanned()) {
-					session.sendClientPacket(4);
-					return;
-				}
-				player.init(session, account, displayMode, screenWidth, screenHeight, mInformation);
-				session.write(new WorldLoginDetails(Settings.getConfig().isDebug() ? 2 : player.getRights().getCrown(), player.getIndex(), player.getDisplayName(), 0, false, Settings.getConfig().getWorldInfo().members()));
-				session.setIsaac(new IsaacKeyPair(isaacKeys));
-				session.setDecoder(new GameDecoder(session));
-				session.setEncoder(new WorldEncoder(player, session));
-				player.start();
+				guestResult = PlayerManager.PlayerResult.of(guestSave.isEmpty() ? null : JsonFileManager.fromJSONString(guestSave, Player.class));
 			} catch (Throwable e) {
-				Logger.handle(WorldLoginDecoder.class, "decodeWorldLogin", "Error completing login for " + account.getUsername(), e);
-				e.printStackTrace();
-				session.sendClientPacket(13); // COULD_NOT_COMPLETE_LOGIN
+				Logger.handle(WorldLoginDecoder.class, "login", "Could not decode guest save for " + account.getUsername(), e);
+				guestResult = PlayerManager.PlayerResult.error();
 			}
-		});
+			completeLogin(account, true, guestResult, displayMode, screenWidth, screenHeight, mInformation, isaacKeys);
+			return consumedBytes;
+		}
+
+		WorldDB.getPlayers().getByUsernameForLogin(account.getUsername(), pRes ->
+				completeLogin(account, false, pRes, displayMode, screenWidth, screenHeight, mInformation, isaacKeys));
 		return consumedBytes;
+	}
+
+	private void completeLogin(Account account, boolean guest, PlayerManager.PlayerResult pRes, int displayMode,
+			int screenWidth, int screenHeight, MachineInformation mInformation, int[] isaacKeys) {
+		try {
+			if (pRes.loadError()) {
+				// Existing player save could not be read/decoded from Mongo; do NOT create a
+				// fresh player over the top of it - report an error and let them retry.
+				rejectLogin(account, guest, 13); // COULD_NOT_COMPLETE_LOGIN
+				return;
+			}
+			final Player player = pRes.player() == null ? new Player(account) : pRes.player();
+
+			if (account.isBanned()) {
+				rejectLogin(account, guest, 4);
+				return;
+			}
+			player.init(session, account, displayMode, screenWidth, screenHeight, mInformation);
+			session.write(new WorldLoginDetails(Settings.getConfig().isDebug() ? 2 : player.getRights().getCrown(), player.getIndex(), player.getDisplayName(), 0, false, Settings.getConfig().getWorldInfo().members()));
+			session.setIsaac(new IsaacKeyPair(isaacKeys));
+			session.setDecoder(new GameDecoder(session));
+			session.setEncoder(new WorldEncoder(player, session));
+			player.start();
+		} catch (Throwable e) {
+			Logger.handle(WorldLoginDecoder.class, "decodeWorldLogin", "Error completing login for " + account.getUsername(), e);
+			e.printStackTrace();
+			rejectLogin(account, guest, 13); // COULD_NOT_COMPLETE_LOGIN
+		}
+	}
+
+	/** A guest whose login fails gives its name back so it can rejoin. */
+	private void rejectLogin(Account account, boolean guest, int clientPacket) {
+		if (guest)
+			GuestSaves.get().finish(account.getUsername());
+		session.sendClientPacket(clientPacket);
 	}
 
 }

@@ -117,6 +117,7 @@ import com.rs.lib.util.MapUtils.Structure;
 import com.rs.lib.util.Utils;
 import com.rs.lib.web.dto.FCData;
 import com.rs.net.LobbyCommunicator;
+import com.rs.net.guest.GuestSaves;
 import com.rs.net.decoders.handlers.PacketHandlers;
 import com.rs.net.encoders.WorldEncoder;
 import com.rs.plugin.PluginManager;
@@ -1724,6 +1725,8 @@ public class Player extends Entity {
 			World.removePlayer(this);
 			ChunkManager.updateChunks(this);
 			WorldDB.getHighscores().save(this);
+			if (Settings.getConfig().isSinglePlayer())
+				GuestSaves.get().finish(getUsername());
 			Logger.info(Player.class, "realFinish", "Finished Player: " + getUsername());
 		});
 		ChunkManager.updateChunks(this);
