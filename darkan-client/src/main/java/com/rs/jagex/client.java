@@ -2446,6 +2446,7 @@ public class client extends Engine {
 			if (GameState.loggedOut(GAME_STATE) && !GameState.method7742(GAME_STATE)) {
 				LocalMultiplayerMenu.updateTitle();
 				LocalUpdateMenu.updateTitle();
+				TitleCornerIcons.updateTitle();
 				pulseLobbyConnection();
 				Login.handleAccountCreationLogin();
 				Login.pulseLogin();

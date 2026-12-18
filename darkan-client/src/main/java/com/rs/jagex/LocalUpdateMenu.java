@@ -57,7 +57,7 @@ public final class LocalUpdateMenu {
 	private LocalUpdateMenu(Interface title) {
 		this.title = title;
 		ui = new TitleWidgets(title);
-		IComponentDefinitions entry = ui.button(TITLE_ROOT, 12, 12, 147, "Check for Updates", OPEN).frame();
+		IComponentDefinitions entry = ui.button(TITLE_ROOT, 12, 12, TitleWidgets.BUTTON_WIDTH, "Check for Updates", OPEN).frame();
 		entry.aspectYType = 2;
 		overlay = ui.component(TITLE_ROOT, ComponentType.CONTAINER, 0, 0, 0, 0);
 		overlay.aspectWidthType = overlay.aspectHeightType = 1;
@@ -70,8 +70,8 @@ public final class LocalUpdateMenu {
 		ui.text(panel.idHash, 79, 20, 12, 330, 23, "Game Updates");
 		message = ui.text(panel.idHash, 76, 24, 47, 322, 56, "");
 		notes = ui.text(panel.idHash, 76, 24, 106, 322, 54, "");
-		close = ui.button(panel.idHash, 26, 170, 110, "Back", CLOSE);
-		primary = ui.button(panel.idHash, 194, 170, 150, "", PRIMARY);
+		close = ui.button(panel.idHash, 22, 168, 120, "Back", CLOSE);
+		primary = ui.button(panel.idHash, 188, 168, 160, "", PRIMARY);
 		ui.install();
 	}
 

@@ -26,7 +26,6 @@ public final class LocalMultiplayerMenu {
 	private static final int LOGIN_SLOT = TITLE_GROUP << 16 | 26;
 	private static final int HOST = -106;
 	private static final int JOIN = -107;
-	private static final int BUTTON_WIDTH = 147;
 	private static final int BUTTON_GAP = 8;
 	private static final int LOGIN_HANDSHAKE = 14;
 	private static final AtomicReference<InetSocketAddress> pendingGuest = new AtomicReference<>();
@@ -76,14 +75,14 @@ public final class LocalMultiplayerMenu {
 			return;
 		// Match the Check for Updates button: the title's framed button sprites, 12 px from the bottom.
 		TitleWidgets ui = new TitleWidgets(title);
-		hostButton = cornerButton(ui, 12 + BUTTON_WIDTH + BUTTON_GAP, "Host a Game", HOST);
+		hostButton = cornerButton(ui, 12 + TitleWidgets.BUTTON_WIDTH + BUTTON_GAP, "Host a Game", HOST);
 		joinButton = cornerButton(ui, 12, "Join a Game", JOIN);
 		ui.install();
 	}
 
 	/** A bottom-right title button whose right edge sits {@code right} pixels from the window's right edge. */
 	private static IComponentDefinitions cornerButton(TitleWidgets ui, int right, String label, int action) {
-		TitleWidgets.Button button = ui.button(TITLE_ROOT, right, 12, BUTTON_WIDTH, label, action);
+		TitleWidgets.Button button = ui.button(TITLE_ROOT, right, 12, TitleWidgets.BUTTON_WIDTH, label, action);
 		button.frame().aspectXType = button.frame().aspectYType = 2;
 		return button.label();
 	}

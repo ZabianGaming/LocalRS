@@ -6,7 +6,9 @@ import java.util.List;
 
 /** Builds title-screen widgets from the title interface's own frames, fonts and button sprites. */
 final class TitleWidgets {
-	static final int BUTTON_HEIGHT = 25;
+	/** Shared size of the title buttons LocalRS adds, slightly larger than the cache's 25 px buttons. */
+	static final int BUTTON_HEIGHT = 30;
+	static final int BUTTON_WIDTH = 160;
 	private final Interface title;
 	private final List<IComponentDefinitions> widgets = new ArrayList<>();
 
@@ -60,16 +62,35 @@ final class TitleWidgets {
 
 	/** The title screen's standard button: framed sprites, its button font and the cache hover script. */
 	Button button(int parent, int x, int y, int width, String label, int action) {
-		IComponentDefinitions frame = component(parent, ComponentType.CONTAINER, x, y, width, BUTTON_HEIGHT);
-		IComponentDefinitions left = sprite(frame.idHash, 58);
-		IComponentDefinitions middle = sprite(frame.idHash, 59);
-		IComponentDefinitions right = sprite(frame.idHash, 60);
-		IComponentDefinitions text = text(frame.idHash, 61, 0, 0, width, BUTTON_HEIGHT, label);
+		Frame frame = frame(parent, x, y, width, BUTTON_HEIGHT);
+		IComponentDefinitions text = text(frame.container().idHash, 61, 0, 0, width, BUTTON_HEIGHT, label);
 		text.usesScripts = true;
 		text.anObjectArray1386 = new Object[]{action};
-		text.onMouseHoverScript = new Object[]{2924, left.idHash, 4045, middle.idHash, 4047, right.idHash, 4045};
-		text.onMouseLeaveScript = new Object[]{2924, left.idHash, 4044, middle.idHash, 4046, right.idHash, 4044};
-		return new Button(frame, text);
+		text.onMouseHoverScript = frame.hover();
+		text.onMouseLeaveScript = frame.leave();
+		return new Button(frame.container(), text);
+	}
+
+	/**
+	 * The button frame alone, built from the cache's 25 px left, middle and right sprites scaled to
+	 * {@code height}. The rounded ends stay square, or split a square button between them, and the
+	 * middle stretches across the rest.
+	 */
+	Frame frame(int parent, int x, int y, int width, int height) {
+		IComponentDefinitions container = component(parent, ComponentType.CONTAINER, x, y, width, height);
+		IComponentDefinitions left = sprite(container.idHash, 58);
+		IComponentDefinitions middle = sprite(container.idHash, 59);
+		IComponentDefinitions right = sprite(container.idHash, 60);
+		int end = Math.min(height, width / 2);
+		left.baseWidth = right.baseWidth = end;
+		left.baseHeight = right.baseHeight = height;
+		middle.basePositionX = end;
+		middle.baseWidth = end * 2;
+		middle.baseHeight = height;
+		middle.hidden = width <= end * 2;
+		return new Frame(container,
+				new Object[]{2924, left.idHash, 4045, middle.idHash, 4047, right.idHash, 4045},
+				new Object[]{2924, left.idHash, 4044, middle.idHash, 4046, right.idHash, 4044});
 	}
 
 	boolean contains(IComponentDefinitions widget) {
@@ -86,4 +107,7 @@ final class TitleWidgets {
 	}
 
 	record Button(IComponentDefinitions frame, IComponentDefinitions label) { }
+
+	/** A frame container and the hover scripts that light up its sprites. */
+	record Frame(IComponentDefinitions container, Object[] hover, Object[] leave) { }
 }
