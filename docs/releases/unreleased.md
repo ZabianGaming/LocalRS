@@ -1,3 +1,3 @@
 # Unreleased changes
 
-- Fix Windows release archives so double-clicking `run.bat` starts the game.
+- Run the packaged Windows batch launcher in platform smoke tests.
