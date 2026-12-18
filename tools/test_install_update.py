@@ -6,7 +6,7 @@ import unittest
 import zipfile
 from argparse import Namespace
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import release_update
 
@@ -130,7 +130,7 @@ class InstallUpdateTests(unittest.TestCase):
         (candidate / ".release-manifest.json").write_bytes(self.args.manifest.read_bytes())
         launches = []
 
-        def launch(command, **_):
+        def launch(command, *_):
             launches.append(command)
             if len(launches) == 1:
                 property_name = "-Ddarkan.updater.session="
@@ -147,7 +147,7 @@ class InstallUpdateTests(unittest.TestCase):
             installer.write_active(self.state, {"active": version, "previous": None})
 
         with (
-            patch.object(installer.subprocess, "call", side_effect=launch),
+            patch.object(installer, "wait_for_client", side_effect=launch),
             patch.object(installer, "apply", side_effect=activate),
         ):
             result = installer.launch_game(
@@ -158,6 +158,26 @@ class InstallUpdateTests(unittest.TestCase):
         self.assertEqual(len(launches), 3)
         self.assertIsNone(installer.read_active(self.state)["active"])
         self.assertIn("previous version was restored", " ".join(launches[-1]))
+
+    def test_progress_opens_for_restart_and_closes_at_new_title(self):
+        session = self.fixture / "old-session"
+        session.mkdir()
+        (session / "restart-requested").touch()
+        progress = Mock(visible=True)
+        with patch.object(installer.subprocess, "Popen") as process:
+            process.return_value.wait.return_value = installer.RESTART_FOR_UPDATE
+            self.assertEqual(installer.wait_for_client(["java"], self.root, session, progress),
+                             installer.RESTART_FOR_UPDATE)
+        progress.open.assert_called_once_with(["java"], session)
+        progress.close.assert_not_called()
+
+        session = self.fixture / "new-session"
+        session.mkdir()
+        (session / "title-ready").touch()
+        with patch.object(installer.subprocess, "Popen") as process:
+            process.return_value.wait.return_value = 0
+            self.assertEqual(installer.wait_for_client(["java"], self.root, session, progress), 0)
+        progress.close.assert_called_once()
 
 
 if __name__ == "__main__":

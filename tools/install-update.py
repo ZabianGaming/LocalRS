@@ -184,7 +184,7 @@ def probe_version(candidate, saves, log):
         raise ValueError(f"Candidate failed its startup check. See {log}.")
 
 
-def apply(args, root, state_dir, record):
+def apply(args, root, state_dir, record, report=print):
     active = record["active"]
     current = version_directory(root, state_dir, active)
     manifest_path = checked_path(current, ".release-manifest.json") if active else args.legacy_manifest
@@ -209,6 +209,7 @@ def apply(args, root, state_dir, record):
     with tempfile.TemporaryDirectory(prefix="stage-", dir=state_dir) as temporary:
         staging = Path(temporary)
         candidate = staging / "candidate"
+        report("Preparing and verifying game files...")
         stage_files(current, candidate, args.assets.resolve(strict=True), manifest)
         for path, source in overrides.items():
             copy_file(source, checked_path(candidate, path))
@@ -219,6 +220,7 @@ def apply(args, root, state_dir, record):
         checked_path(candidate, ".release-manifest.json").write_text(
             json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
         )
+        report("Checking the updated world...")
         probe_version(candidate, snapshot, checked_path(state_dir, "verify.log"))
         # World startup can rewrite its configuration while probing.
         for path, source in overrides.items():
@@ -228,7 +230,75 @@ def apply(args, root, state_dir, record):
     print(f"Activated {manifest['version']}. Original saves are at {root / 'saves'}.")
 
 
+class UpdateProgress:
+    def __init__(self):
+        self.process = None
+
+    @property
+    def visible(self):
+        return self.process is not None and self.process.poll() is None
+
+    def open(self, command, session):
+        if self.visible:
+            return
+        classpath = command[command.index("-cp") + 1]
+        try:
+            self.process = subprocess.Popen(
+                [command[0], "-cp", classpath, "com.rs.StartupWindow", str(session / "progress-ready")],
+                stdin=subprocess.PIPE, text=True, encoding="utf-8",
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            )
+        except OSError as error:
+            print(f"Could not show update progress: {error}", flush=True)
+
+    def report(self, message):
+        print(message, flush=True)
+        if self.visible:
+            try:
+                self.process.stdin.write(message + "\n")
+                self.process.stdin.flush()
+            except OSError:
+                self.close()
+
+    def close(self):
+        if self.process is not None:
+            process, self.process = self.process, None
+            try:
+                process.stdin.close()
+                process.wait(timeout=2)
+            except OSError:
+                process.kill()
+                process.wait()
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+
+
+def wait_for_client(command, world, session, progress):
+    game = subprocess.Popen(command, cwd=world)
+    restart_requested = False
+    while True:
+        if (session / "restart-requested").is_file():
+            if not restart_requested:
+                progress.open(command, session)
+                restart_requested = True
+        elif progress.visible and (session / "title-ready").is_file():
+            progress.close()
+        try:
+            return game.wait(timeout=0.1)
+        except subprocess.TimeoutExpired:
+            continue
+
+
 def launch_game(args, root, state_dir, record):
+    progress = UpdateProgress()
+    try:
+        return supervise_game(args, root, state_dir, record, progress)
+    finally:
+        progress.close()
+
+
+def supervise_game(args, root, state_dir, record, progress):
     saves = checked_path(root, "saves")
     notice = ""
     last_working = None
@@ -255,9 +325,12 @@ def launch_game(args, root, state_dir, record):
                 f"-Ddarkan.updater.script={Path(__file__).with_name('title_update.py').resolve()}",
                 f"-Ddarkan.updater.session={session}",
                 f"-Ddarkan.updater.notice={notice}",
+                f"-Ddarkan.updater.progress={str(progress.visible).lower()}",
             )
+            if progress.visible:
+                progress.report("Opening the title screen...")
             try:
-                code = subprocess.call(java_command(version, saves, jvm_options=options), cwd=world)
+                code = wait_for_client(java_command(version, saves, jvm_options=options), world, session, progress)
             except OSError:
                 if last_working is None:
                     raise
@@ -269,6 +342,7 @@ def launch_game(args, root, state_dir, record):
                 if code == 0:
                     return code
                 notice = "The updated title screen could not open. The previous version was restored."
+                progress.report("Restoring the previous version...")
                 continue
             last_working = None
             if code != RESTART_FOR_UPDATE:
@@ -278,10 +352,11 @@ def launch_game(args, root, state_dir, record):
                 if (session / "ready").read_text(encoding="ascii") != read_manifest(target)["version"]:
                     raise ValueError("No verified update is ready to install.")
                 apply(argparse.Namespace(manifest=target, legacy_manifest=installed,
-                                         assets=session / "assets"), root, state_dir, record)
+                                         assets=session / "assets"), root, state_dir, record, progress.report)
             except (KeyError, TypeError, OSError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
                 print(f"LocalRS update: {error}", flush=True)
                 notice = "Update could not be installed. The previous version is still available."
+                progress.report("Update failed. Opening the previous version...")
             else:
                 last_working = record
                 notice = "Update installed."

@@ -8,6 +8,8 @@ import java.io.File
 import java.net.InetSocketAddress
 import java.net.InetAddress
 import java.net.Socket
+import java.nio.file.Files
+import java.nio.file.Path
 import java.util.function.BooleanSupplier
 import java.util.function.Consumer
 import java.util.function.Function
@@ -88,6 +90,7 @@ object SinglePlayerLauncher {
                     .invoke(null, BooleanSupplier { LocalPeerAccess.invitedAddress().isNotEmpty() }, Runnable {
                         check(LocalPeerAccess.invitedAddress().isEmpty()) { "Stop hosting before restarting." }
                         Launcher.saveFilesSync()
+                        awaitUpdateWindow()
                         exitProcess(RESTART_FOR_UPDATE)
                     })
             }
@@ -109,6 +112,18 @@ object SinglePlayerLauncher {
             error.printStackTrace()
             runCatching { startup.getMethod("showFailure", String::class.java).invoke(null, stage) }
             exitProcess(1)
+        }
+    }
+
+    private fun awaitUpdateWindow() {
+        val session = Path.of(System.getProperty("darkan.updater.session"))
+        runCatching {
+            Files.writeString(session.resolve("restart-requested"), "ready")
+            val ready = session.resolve("progress-ready")
+            repeat(40) {
+                if (Files.exists(ready)) return
+                Thread.sleep(50)
+            }
         }
     }
 

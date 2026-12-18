@@ -106,6 +106,11 @@ public final class LocalUpdateMenu {
 		sprite.alpha = from.alpha;
 		sprite.tiling = from.tiling;
 		sprite.transparency = from.transparency;
+		sprite.hFlip = from.hFlip;
+		sprite.vFlip = from.vFlip;
+		sprite.angle2d = from.angle2d;
+		sprite.borderThickness = from.borderThickness;
+		sprite.spriteShadow = from.spriteShadow;
 		return sprite;
 	}
 
