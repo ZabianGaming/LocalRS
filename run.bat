@@ -3,6 +3,8 @@ setlocal
 set "ROOT_DIR=%~dp0"
 set "SAVE_DIR=%ROOT_DIR%saves"
 set "XP_RATE=%~1"
+set "LAUNCH_ARGS="
+if "%~1"=="--help" goto usage
 
 if exist "%ROOT_DIR%world\world-server.jar" if exist "%ROOT_DIR%client.jar" (
   set "WORLD_DIR=%ROOT_DIR%world"
@@ -21,6 +23,8 @@ if exist "%ROOT_DIR%world\world-server.jar" if exist "%ROOT_DIR%client.jar" (
 )
 rem With no rate given, the server uses the rate saved in game via ::xprate (default 1x).
 set "XP_RATE_ARG="
+if "%~1"=="--host" goto multiplayer
+if "%~1"=="--join" goto multiplayer
 if "%XP_RATE%"=="" goto valid_rate
 set "INVALID_RATE="
 for /f "delims=0123456789" %%A in ("%XP_RATE%") do set "INVALID_RATE=1"
@@ -30,8 +34,16 @@ set "XP_RATE_ARG=-Ddarkan.xpRate=%XP_RATE%"
 goto valid_rate
 
 :invalid_rate
-  echo Usage: run.bat [xp rate]   e.g. run.bat ^(1x^), run.bat 25, run.bat 50
+  call :usage
   exit /b 2
+
+:usage
+  echo Usage: run.bat [xp rate] or run.bat --host ^<friend IPv4^> or run.bat --join ^<host IPv4^> [port]
+  echo Run without options to host or join from the title screen.
+  exit /b 0
+
+:multiplayer
+  set "LAUNCH_ARGS=%*"
 
 :valid_rate
 
@@ -50,4 +62,4 @@ if not exist "%CACHE_DIR%\main_file_cache.dat2" (
 
 if not exist "%SAVE_DIR%" mkdir "%SAVE_DIR%"
 cd /d "%WORLD_DIR%"
-"%JAVA_BIN%" -Xmx3g -Ddarkan.singlePlayer=true -Ddarkan.cache.path="%CACHE_DIR%" -Ddarkan.save.path="%SAVE_DIR%" %XP_RATE_ARG% -cp "%WORLD_JAR%;%CLIENT_JAR%" com.rs.SinglePlayerLauncher
+"%JAVA_BIN%" -Xmx3g -Ddarkan.singlePlayer=true -Ddarkan.cache.path="%CACHE_DIR%" -Ddarkan.save.path="%SAVE_DIR%" %XP_RATE_ARG% -cp "%WORLD_JAR%;%CLIENT_JAR%" com.rs.SinglePlayerLauncher %LAUNCH_ARGS%

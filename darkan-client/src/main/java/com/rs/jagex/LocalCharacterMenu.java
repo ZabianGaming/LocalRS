@@ -138,24 +138,28 @@ public final class LocalCharacterMenu {
 	}
 
 	private void update() {
-		int height = creating ? 194 : Math.max(160, 94 + Math.min(ROWS, characters.size()) * 53);
-		if (!creating && pageCount() > 1)
+		boolean guest = LocalMultiplayerMenu.guestTarget() != null;
+		boolean enteringName = creating || guest;
+		int height = enteringName ? 194 : Math.max(160, 94 + Math.min(ROWS, characters.size()) * 53);
+		if (!enteringName && pageCount() > 1)
 			height += 20;
 		widgets[1].baseHeight = height + 22;
 		widgets[3].baseHeight = height;
 		widgets[4].baseHeight = height;
-		widgets[35].text = creating ? "Create character" : "Select character";
+		widgets[35].text = guest ? "Join " + LocalMultiplayerMenu.guestTarget().getHostString()
+				: creating ? "Create character" : "Select character";
 		for (int id : NAME_FIELD)
-			widgets[id].hidden = !creating;
-		widgets[44].basePositionY = creating ? 103 : height - 38;
-		widgets[44].hidden = loadFailed && !creating;
-		widgets[44].anObjectArray1386 = new Object[]{creating ? LocalLogin.LOGIN_CLICK_SCRIPT : OPEN_CREATE};
-		widgets[57].text = widgets[58].text = creating ? "Create" : "Create new character";
-		back.hidden = !creating;
+			widgets[id].hidden = !enteringName;
+		widgets[44].basePositionY = enteringName ? 103 : height - 38;
+		widgets[44].hidden = loadFailed && !enteringName;
+		widgets[44].anObjectArray1386 = new Object[]{enteringName ? LocalLogin.LOGIN_CLICK_SCRIPT : OPEN_CREATE};
+		widgets[57].text = widgets[58].text = playLabel(guest, creating);
+		back.hidden = !enteringName;
+		back.text = guest ? "Back to local" : "Back";
 		widgets[52].hidden = true;
 		for (int row = 0; row < ROWS; row++) {
 			int index = page * ROWS + row;
-			boolean visible = !creating && index < characters.size();
+			boolean visible = !enteringName && index < characters.size();
 			rowButtons[row].hidden = rowNames[row].hidden = !visible;
 			rowButtons[row].color = 0x181512;
 			portraits[row].localCharacterHead = null;
@@ -168,11 +172,11 @@ public final class LocalCharacterMenu {
 			}
 			portraits[row].hidden = portraits[row].localCharacterHead == null;
 		}
-		previous.hidden = creating || page == 0;
-		next.hidden = creating || page + 1 >= pageCount();
-		pageNumber.hidden = creating || pageCount() == 1;
+		previous.hidden = enteringName || page == 0;
+		next.hidden = enteringName || page + 1 >= pageCount();
+		pageNumber.hidden = enteringName || pageCount() == 1;
 		pageNumber.text = (page + 1) + " / " + pageCount();
-		status.hidden = creating || !characters.isEmpty();
+		status.hidden = enteringName || !characters.isEmpty();
 		status.text = loadFailed ? "Could not read local characters." : "No characters yet.";
 	}
 
@@ -181,7 +185,8 @@ public final class LocalCharacterMenu {
 	}
 
 	static boolean rosterVisible() {
-		return isCurrent() && !current.creating && !current.widgets[4].hidden && !current.widgets[5].hidden;
+		return isCurrent() && !current.creating && LocalMultiplayerMenu.guestTarget() == null
+				&& !current.widgets[4].hidden && !current.widgets[5].hidden;
 	}
 
 	private static boolean isCurrent() {
@@ -201,6 +206,7 @@ public final class LocalCharacterMenu {
 				current.widgets[70].text = "";
 			}
 			case BACK -> {
+				LocalMultiplayerMenu.returnToLocal();
 				current.creating = false;
 				current.refresh();
 			}
@@ -221,10 +227,24 @@ public final class LocalCharacterMenu {
 			}
 			default -> { return null; }
 		}
-		current.update();
-		Class516.method8867(false);
-		IComponentDefinitions.redrawComponent(current.widgets[5]);
+		current.relayout();
 		return null;
+	}
+
+	static void showGuestSignIn() {
+		if (!isCurrent())
+			return;
+		current.creating = false;
+		LocalLogin.setUsername("");
+		current.widgets[70].text = "";
+		current.widgets[5].hidden = false;
+		current.relayout();
+	}
+
+	private void relayout() {
+		update();
+		Class516.method8867(false);
+		IComponentDefinitions.redrawComponent(widgets[5]);
 	}
 
 	static String creationError(String name) {
@@ -243,7 +263,11 @@ public final class LocalCharacterMenu {
 	static String playLabel() {
 		if (!isCurrent())
 			return "Play";
-		return current.creating ? "Create" : "Create new character";
+		return playLabel(LocalMultiplayerMenu.guestTarget() != null, current.creating);
+	}
+
+	private static String playLabel(boolean guest, boolean creating) {
+		return guest ? "Play" : creating ? "Create" : "Create new character";
 	}
 
 	private static PlayerModel decodeHead(byte[] data) {

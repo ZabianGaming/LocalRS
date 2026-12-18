@@ -33,6 +33,7 @@ import com.rs.lib.net.packets.encoders.WorldLoginDetails;
 import com.rs.lib.util.Logger;
 import com.rs.lib.util.Utils;
 import com.rs.net.LobbyCommunicator;
+import com.rs.net.LocalPeerAccess;
 import com.rs.net.encoders.WorldEncoder;
 import com.rs.utils.AccountLimiter;
 import com.rs.utils.MachineInformation;
@@ -41,6 +42,7 @@ import java.io.IOException;
 import java.util.concurrent.ExecutionException;
 
 public final class WorldLoginDecoder extends Decoder {
+	private static final Object LOCAL_LOGIN_LOCK = new Object();
 
 	public WorldLoginDecoder(Session session) {
 		super(session);
@@ -150,6 +152,18 @@ public final class WorldLoginDecoder extends Decoder {
 			}
 		}
 
+		if (Settings.getConfig().isSinglePlayer()) {
+			// The local player loader completes synchronously. Keep the active-name check
+			// and registration together so concurrent logins can't open the same save.
+			synchronized (LOCAL_LOGIN_LOCK) {
+				return login(username, password, displayMode, screenWidth, screenHeight, mInformation, isaacKeys, stream.getOffset());
+			}
+		}
+		return login(username, password, displayMode, screenWidth, screenHeight, mInformation, isaacKeys, stream.getOffset());
+	}
+
+	private int login(String username, String password, int displayMode, int screenWidth, int screenHeight,
+			MachineInformation mInformation, int[] isaacKeys, int consumedBytes) {
 		if (World.getPlayers().size() >= Settings.PLAYERS_LIMIT - 10) {
 			session.sendClientPacket(7);
 			return -1;
@@ -162,6 +176,10 @@ public final class WorldLoginDecoder extends Decoder {
 
 		Account a = null;
 		if (Settings.getConfig().isSinglePlayer()) {
+			if (!LocalPeerAccess.isLocal(session) && LocalAccountStore.isOwnerName(username)) {
+				session.sendClientPacket(3);
+				return -1;
+			}
 			a = LocalAccountStore.authenticate(username, password);
 		} else try {
 			a = LobbyCommunicator.authWorldLogin(username, password);
@@ -207,7 +225,7 @@ public final class WorldLoginDecoder extends Decoder {
 				session.sendClientPacket(13); // COULD_NOT_COMPLETE_LOGIN
 			}
 		});
-		return stream.getOffset();
+		return consumedBytes;
 	}
 
 }

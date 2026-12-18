@@ -2444,6 +2444,7 @@ public class client extends Engine {
 				IndexLoaders.MAP_REGION_DECODER.method4461();
 
 			if (GameState.loggedOut(GAME_STATE) && !GameState.method7742(GAME_STATE)) {
+				LocalMultiplayerMenu.updateTitle();
 				pulseLobbyConnection();
 				Login.handleAccountCreationLogin();
 				Login.pulseLogin();
