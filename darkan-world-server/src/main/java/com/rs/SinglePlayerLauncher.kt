@@ -6,7 +6,10 @@ import com.rs.game.content.world.npcs.simulatedPlayerAccount
 import com.rs.net.LocalPeerAccess
 import java.io.File
 import java.net.InetSocketAddress
+import java.net.InetAddress
 import java.net.Socket
+import java.util.function.Consumer
+import java.util.function.Function
 import java.util.function.Predicate
 import java.util.function.Supplier
 import kotlin.system.exitProcess
@@ -70,6 +73,14 @@ object SinglePlayerLauncher {
             }, "single-player-final-save"))
 
             report("Loading the game client")
+            Class.forName("com.rs.jagex.LocalMultiplayerMenu")
+                .getMethod("configure", Supplier::class.java, Consumer::class.java, Function::class.java)
+                .invoke(
+                    null,
+                    Supplier { LocalPeerAccess.invitedAddress() },
+                    Consumer<String?> { LocalPeerAccess.invite(it?.let(LocalPeerAccess::privateIpv4)) },
+                    Function<String, InetAddress>(LocalPeerAccess::privateIpv4)
+                )
             Class.forName("com.rs.jagex.LocalCharacterMenu")
                 .getMethod("configure", Supplier::class.java, Predicate::class.java)
                 .invoke(null, Supplier { LocalCharacters.list() }, Predicate<String> { LocalAccountStore.reserve(it) })

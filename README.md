@@ -47,19 +47,26 @@ The **Animate background** choice in the login settings is remembered across lau
 
 ### Private multiplayer pilot
 
-Use matching builds of LocalRS on both machines. On Windows, the host runs
-`run.bat --host <friend IPv4>` and the guest runs
-`run.bat --join <host IPv4>`. From a Unix source checkout, use the same
-options with `./run.sh`. Use both machines' LAN addresses on the same
-network, or their Tailscale IPv4 addresses when playing remotely.
+Use matching builds of LocalRS on both machines and launch normally. On the
+character selection screen, the host clicks **Host a Game**, enters their
+friend's IPv4 address, and clicks **Start Hosting**. The guest clicks
+**Join a Game**, enters the host's IPv4 address and game port, and then signs
+in with a character name. Use LAN addresses on the same network or Tailscale
+IPv4 addresses when playing remotely.
 
 The guest enters a username on the title screen. The host keeps all player
 saves and world progress. The pilot allows the invited friend to select any
 ordinary character on the host, so use a separate installation and save
 folder when testing. Owner accounts can only sign in from the host itself.
 The host needs to allow inbound TCP on the game port (43595 by default) for
-the friend's address. For a custom game port, pass it after the host address
-in the guest command. The shared world closes when the host exits the game.
+the friend's address. Select **Hosting** and **Stop Hosting** on the title
+screen to disconnect the guest and revoke the invite. Guests can use **Back to
+local** on the title screen to return to their own character list. The shared
+world closes when the host exits the game.
+
+The command-line forms `run.bat --host <friend IPv4>` and `run.bat --join
+<host IPv4> [port]` are still available. Use the same options with `./run.sh`
+on Unix.
 
 The startup window shows which part of the game is loading before the client
 opens. If startup stops, the launcher output includes the failing stage and its

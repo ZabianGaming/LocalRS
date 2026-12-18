@@ -42,6 +42,7 @@ public class ConnectionInfo {
 	}
 	public String host;
 	public int worldId;
+	int gamePortOverride;
 	public int anInt5437 = 1;
 	public int anInt5434 = -190419398;
 	boolean alternate = true;
@@ -49,7 +50,7 @@ public class ConnectionInfo {
 	boolean proxied;
 
 	public Socket createSocket() throws IOException {
-		int port = Loader.getPort(worldId);
+		int port = gamePortOverride == 0 ? Loader.getPort(worldId) : gamePortOverride;
 		if (Loader.DEBUG)
 			System.out.println("Creating socket for world: " + worldId + " at " + host + ":" + port);
 		return new Socket(host, port);

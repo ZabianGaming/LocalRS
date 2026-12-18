@@ -5,6 +5,10 @@ ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 SAVE_DIR="$ROOT_DIR/saves"
 XP_RATE=
 case "${1-}" in
+    --help)
+        echo "Usage: ./run.sh [xp rate] or ./run.sh --host <friend IPv4> or ./run.sh --join <host IPv4> [port]"
+        echo "Run without options to host or join from the title screen."
+        exit 0 ;;
     --host|--join) ;;
     *) XP_RATE=${1-}; set -- ;;
 esac

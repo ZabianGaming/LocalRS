@@ -49,8 +49,11 @@ public class ParticleArchive1Def {
 	}
 	static void worldLogin(String string_0, String string_1) {
 		if (Boolean.getBoolean("darkan.singlePlayer")) {
+			var guest = LocalMultiplayerMenu.guestTarget();
 			ConnectionInfo.GAME_CONNECTION_INFO = new ConnectionInfo();
-			ConnectionInfo.GAME_CONNECTION_INFO.host = Loader.IP_ADDRESS;
+			ConnectionInfo.GAME_CONNECTION_INFO.host = guest == null ? Loader.IP_ADDRESS : guest.getHostString();
+			if (guest != null)
+				ConnectionInfo.GAME_CONNECTION_INFO.gamePortOverride = guest.getPort();
 			ConnectionInfo.GAME_CONNECTION_INFO.worldId = Loader.DEFAULT_WORLD;
 		}
 		Login.setLobbyStage(LobbyStage.LOBBY_TO_WORLD);

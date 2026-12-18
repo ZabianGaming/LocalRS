@@ -4,6 +4,7 @@ set "ROOT_DIR=%~dp0"
 set "SAVE_DIR=%ROOT_DIR%saves"
 set "XP_RATE=%~1"
 set "LAUNCH_ARGS="
+if "%~1"=="--help" goto usage
 
 if exist "%ROOT_DIR%world\world-server.jar" if exist "%ROOT_DIR%client.jar" (
   set "WORLD_DIR=%ROOT_DIR%world"
@@ -33,8 +34,13 @@ set "XP_RATE_ARG=-Ddarkan.xpRate=%XP_RATE%"
 goto valid_rate
 
 :invalid_rate
-  echo Usage: run.bat [xp rate] or run.bat --host ^<friend IPv4^> or run.bat --join ^<host IPv4^> [port]
+  call :usage
   exit /b 2
+
+:usage
+  echo Usage: run.bat [xp rate] or run.bat --host ^<friend IPv4^> or run.bat --join ^<host IPv4^> [port]
+  echo Run without options to host or join from the title screen.
+  exit /b 0
 
 :multiplayer
   set "LAUNCH_ARGS=%*"

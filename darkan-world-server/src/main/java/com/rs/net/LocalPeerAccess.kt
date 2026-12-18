@@ -1,21 +1,40 @@
 package com.rs.net
 
 import com.rs.lib.net.Session
+import io.netty.channel.Channel
 import java.net.InetAddress
 import java.net.InetSocketAddress
 
 /** The offline world accepts localhost by default and one explicitly invited address when hosted. */
 object LocalPeerAccess {
     private var invitedPeer: InetAddress? = null
+    private val peerChannels = mutableSetOf<Channel>()
 
-    fun invite(address: InetAddress) {
+    @Synchronized
+    fun invite(address: InetAddress?) {
+        if (address == invitedPeer) return
+        val previousChannels = peerChannels.toList()
+        peerChannels.clear()
         invitedPeer = address
+        previousChannels.forEach { it.close() }
     }
 
+    @Synchronized
+    fun invitedAddress(): String = invitedPeer?.hostAddress.orEmpty()
+
     @JvmStatic
+    @Synchronized
     fun allows(session: Session): Boolean {
         val address = remoteAddress(session) ?: return false
-        return address.isLoopbackAddress || address == invitedPeer
+        if (address.isLoopbackAddress) return true
+        if (address != invitedPeer) return false
+        val channel = session.channel
+        if (peerChannels.add(channel)) {
+            channel.closeFuture().addListener {
+                synchronized(this) { peerChannels.remove(channel) }
+            }
+        }
+        return true
     }
 
     @JvmStatic
