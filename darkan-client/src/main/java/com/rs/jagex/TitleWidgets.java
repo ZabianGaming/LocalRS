@@ -9,6 +9,10 @@ final class TitleWidgets {
 	/** Shared size of the title buttons LocalRS adds, slightly larger than the cache's 25 px buttons. */
 	static final int BUTTON_HEIGHT = 30;
 	static final int BUTTON_WIDTH = 160;
+	private static final int END = 4044;
+	private static final int HOVER_END = 4045;
+	private static final int MIDDLE = 4046;
+	private static final int HOVER_MIDDLE = 4047;
 	private final Interface title;
 	private final List<IComponentDefinitions> widgets = new ArrayList<>();
 
@@ -89,8 +93,18 @@ final class TitleWidgets {
 		middle.baseHeight = height;
 		middle.hidden = width <= end * 2;
 		return new Frame(container,
-				new Object[]{2924, left.idHash, 4045, middle.idHash, 4047, right.idHash, 4045},
-				new Object[]{2924, left.idHash, 4044, middle.idHash, 4046, right.idHash, 4044});
+				new Object[]{2924, left.idHash, HOVER_END, middle.idHash, HOVER_MIDDLE, right.idHash, HOVER_END},
+				new Object[]{2924, left.idHash, END, middle.idHash, MIDDLE, right.idHash, END},
+				new IComponentDefinitions[]{left, middle, right});
+	}
+
+	/** Lights a frame up or back down without its hover script, for widgets that hover on their own. */
+	static void highlight(Frame frame, boolean lit) {
+		IComponentDefinitions[] pieces = frame.pieces();
+		pieces[0].spriteId = pieces[2].spriteId = lit ? HOVER_END : END;
+		pieces[1].spriteId = lit ? HOVER_MIDDLE : MIDDLE;
+		for (IComponentDefinitions piece : pieces)
+			IComponentDefinitions.redrawComponent(piece);
 	}
 
 	boolean contains(IComponentDefinitions widget) {
@@ -108,6 +122,6 @@ final class TitleWidgets {
 
 	record Button(IComponentDefinitions frame, IComponentDefinitions label) { }
 
-	/** A frame container and the hover scripts that light up its sprites. */
-	record Frame(IComponentDefinitions container, Object[] hover, Object[] leave) { }
+	/** A frame container, the hover scripts that light up its sprites, and its left, middle and right sprites. */
+	record Frame(IComponentDefinitions container, Object[] hover, Object[] leave, IComponentDefinitions[] pieces) { }
 }
