@@ -266,6 +266,11 @@ public class GE {
         }
         if (!item.getDefinitions().isStackable() && item.getAmount() > player.getInventory().getFreeSlots())
             item.setAmount(player.getInventory().getFreeSlots());
+        if (item.getId() == 995 && !player.getInventory().canAcceptCoins(item.getAmount())) {
+            player.sendMessage("Your coin pouch is full.");
+            player.soundEffect(2277, false);
+            return;
+        }
         if (item.getAmount() <= 0 || !player.getInventory().hasRoomFor(item)) {
             player.sendMessage("Not enough space in your inventory.");
             player.soundEffect(2277, false);
@@ -276,13 +281,19 @@ public class GE {
         if (offer.getProcessedItems().isEmpty() && offer.getState() != State.STABLE) {
             WorldDB.getGE().remove(offer.getOwner(), box, () -> {
                 player.getGEOffers().remove(box);
-                player.getInventory().addItemDrop(item);
+                if (item.getId() == 995)
+                    player.getInventory().addCoins(item.getAmount());
+                else
+                    player.getInventory().addItemDrop(item);
                 player.getTempAttribs().setB("geLocked", false);
                 updateGE(player);
             });
         } else {
             WorldDB.getGE().save(offer, () -> {
-                player.getInventory().addItemDrop(item);
+                if (item.getId() == 995)
+                    player.getInventory().addCoins(item.getAmount());
+                else
+                    player.getInventory().addItemDrop(item);
                 player.getTempAttribs().setB("geLocked", false);
                 updateGE(player);
             });

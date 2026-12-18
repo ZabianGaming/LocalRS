@@ -572,7 +572,13 @@ object World {
             player.sendMessage("You may not pick up other players items as an ironman.")
             return false
         }
-        if (add && !player.inventory.hasRoomFor(groundItem)) {
+        if (add && groundItem.id == 995) {
+            if (!player.controllerManager.canAddInventoryItem(995, groundItem.amount)) return false
+            if (!player.inventory.canAcceptCoins(groundItem.amount)) {
+                player.sendMessage("Your coin pouch is full.")
+                return false
+            }
+        } else if (add && !player.inventory.hasRoomFor(groundItem)) {
             player.sendMessage("Not enough space in your inventory.")
             return false
         }

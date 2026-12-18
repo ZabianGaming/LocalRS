@@ -724,6 +724,17 @@ public class Bank {
 			item = new Item(item.getId(), item.getAmount(), item.getMetaData());
 		else
 			item = new Item(item.getId(), quantity, item.getMetaData());
+		if (item.getId() == 995) {
+			if (!player.getInventory().canAcceptCoins(item.getAmount())) {
+				player.sendMessage("Your coin pouch is full.");
+				return;
+			}
+			if (player.getInventory().addItem(item)) {
+				removeItem(bankSlot, item.getAmount(), true, false);
+				refreshOpVars();
+			}
+			return;
+		}
 		boolean noted = false;
 		ItemDefinitions defs = item.getDefinitions();
 		if (withdrawNotes)
