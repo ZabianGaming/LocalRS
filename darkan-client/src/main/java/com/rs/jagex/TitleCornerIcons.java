@@ -20,8 +20,11 @@ final class TitleCornerIcons {
 	private static final int LAST_GLYPH = 4126;
 	/** The icons' black background tops out at this brightness; anything brighter is the white symbol. */
 	private static final int BACKGROUND_BRIGHTNESS = 84;
-	private static final int SIZE = TitleWidgets.BUTTON_HEIGHT;
-	private static final int GAP = 6;
+	private static final int SIZE = TitleWidgets.BUTTON_HEIGHT * 2;
+	private static final int GAP = 8;
+	/** The cache draws each icon at 18 by 14; the larger buttons draw it at twice that. */
+	private static final int ICON_WIDTH = 36;
+	private static final int ICON_HEIGHT = 28;
 	private static final int MARGIN = 12;
 	/** The cache's sound script widens the 63 px strip to reveal the volume slider beside it. */
 	private static final int ORIGINAL_WIDTH = 63;
@@ -79,6 +82,8 @@ final class TitleCornerIcons {
 	private static TitleWidgets.Frame place(TitleWidgets ui, IComponentDefinitions background, IComponentDefinitions icon, int index) {
 		TitleWidgets.Frame frame = ui.frame(background.idHash, slot(index), 0, SIZE, SIZE);
 		frame.container().aspectXType = 2;
+		icon.baseWidth = ICON_WIDTH;
+		icon.baseHeight = ICON_HEIGHT;
 		icon.basePositionX = slot(index) + (SIZE - icon.baseWidth) / 2;
 		icon.basePositionY = (SIZE - icon.baseHeight) / 2;
 		return frame;
