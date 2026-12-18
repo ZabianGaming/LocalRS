@@ -26,6 +26,8 @@ import com.rs.lib.net.decoders.GrabDecoder;
 import com.rs.lib.net.encoders.GrabEncoder;
 import com.rs.lib.util.Logger;
 import com.rs.net.LocalPeerAccess;
+import com.rs.net.guest.GuestSaveLinkDecoder;
+import com.rs.net.guest.GuestSaveWire;
 
 public final class BaseWorldDecoder extends Decoder {
 
@@ -52,6 +54,12 @@ public final class BaseWorldDecoder extends Decoder {
 			return decodeLogin(stream);
 		case 15:
 			return decodeGrab(stream);
+		case GuestSaveWire.TYPE:
+			if (!Settings.getConfig().isSinglePlayer() || LocalPeerAccess.isLocal(session)) {
+				session.getChannel().close();
+				return -1;
+			}
+			return GuestSaveLinkDecoder.decode(session, stream);
 		default:
 			session.setDecoder(null);
 			Logger.debug(BaseWorldDecoder.class, "decode", "Connection type: " + packetId + " Remaining: " + stream.getRemaining());

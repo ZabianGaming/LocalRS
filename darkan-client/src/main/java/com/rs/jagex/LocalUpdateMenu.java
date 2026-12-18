@@ -6,9 +6,6 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
@@ -35,12 +32,12 @@ public final class LocalUpdateMenu {
 	private enum State { CHECKING, OFFER, CURRENT, DOWNLOADING, READY, ERROR, RESTARTING }
 
 	private final Interface title;
-	private final List<IComponentDefinitions> widgets = new ArrayList<>();
+	private final TitleWidgets ui;
 	private final IComponentDefinitions overlay;
 	private final IComponentDefinitions message;
 	private final IComponentDefinitions notes;
-	private final Button primary;
-	private final Button close;
+	private final TitleWidgets.Button primary;
+	private final TitleWidgets.Button close;
 	private boolean reportedTitle;
 	private State state;
 	private Job job;
@@ -59,83 +56,23 @@ public final class LocalUpdateMenu {
 
 	private LocalUpdateMenu(Interface title) {
 		this.title = title;
-		IComponentDefinitions entry = button(TITLE_ROOT, 12, 12, 147, "Check for Updates", OPEN).frame;
+		ui = new TitleWidgets(title);
+		IComponentDefinitions entry = ui.button(TITLE_ROOT, 12, 12, TitleWidgets.BUTTON_WIDTH, "Check for Updates", OPEN).frame();
 		entry.aspectYType = 2;
-		overlay = component(TITLE_ROOT, ComponentType.CONTAINER, 0, 0, 0, 0);
+		overlay = ui.component(TITLE_ROOT, ComponentType.CONTAINER, 0, 0, 0, 0);
 		overlay.aspectWidthType = overlay.aspectHeightType = 1;
 		overlay.noClickThrough = true;
 		overlay.hidden = true;
-		IComponentDefinitions panel = component(overlay.idHash, ComponentType.CONTAINER, 0, 0, 370, 212);
+		IComponentDefinitions panel = ui.component(overlay.idHash, ComponentType.CONTAINER, 0, 0, 370, 212);
 		panel.aspectXType = panel.aspectYType = 1;
 		for (int id = 67; id <= 75; id++)
-			sprite(panel.idHash, id);
-		text(panel.idHash, 79, 20, 12, 330, 23, "Game Updates");
-		message = text(panel.idHash, 76, 24, 47, 322, 56, "");
-		notes = text(panel.idHash, 76, 24, 106, 322, 54, "");
-		close = button(panel.idHash, 26, 170, 110, "Back", CLOSE);
-		primary = button(panel.idHash, 194, 170, 150, "", PRIMARY);
-		int start = title.components.length;
-		title.components = Arrays.copyOf(title.components, start + widgets.size());
-		for (int index = 0; index < widgets.size(); index++)
-			title.components[start + index] = widgets.get(index);
-		title.iComponentDefinitions = null;
-	}
-
-	private IComponentDefinitions component(int parent, ComponentType type, int x, int y, int width, int height) {
-		IComponentDefinitions component = new IComponentDefinitions();
-		component.type = type;
-		component.idHash = GROUP << 16 | (title.components.length + widgets.size());
-		component.parent = parent;
-		component.basePositionX = x;
-		component.basePositionY = y;
-		component.baseWidth = width;
-		component.baseHeight = height;
-		widgets.add(component);
-		return component;
-	}
-
-	private IComponentDefinitions sprite(int parent, int template) {
-		IComponentDefinitions from = title.components[template];
-		IComponentDefinitions sprite = component(parent, ComponentType.SPRITE,
-				from.basePositionX, from.basePositionY, from.baseWidth, from.baseHeight);
-		sprite.spriteId = from.spriteId;
-		sprite.aspectXType = from.aspectXType;
-		sprite.aspectYType = from.aspectYType;
-		sprite.aspectWidthType = from.aspectWidthType;
-		sprite.aspectHeightType = from.aspectHeightType;
-		sprite.alpha = from.alpha;
-		sprite.tiling = from.tiling;
-		sprite.transparency = from.transparency;
-		sprite.hFlip = from.hFlip;
-		sprite.vFlip = from.vFlip;
-		sprite.angle2d = from.angle2d;
-		sprite.borderThickness = from.borderThickness;
-		sprite.spriteShadow = from.spriteShadow;
-		return sprite;
-	}
-
-	private IComponentDefinitions text(int parent, int template, int x, int y, int width, int height, String value) {
-		IComponentDefinitions from = title.components[template];
-		IComponentDefinitions text = component(parent, ComponentType.TEXT, x, y, width, height);
-		text.fontId = from.fontId;
-		text.color = from.color;
-		text.shadow = from.shadow;
-		text.textVerticalAli = text.textHorizontalAli = 1;
-		text.text = value;
-		return text;
-	}
-
-	private Button button(int parent, int x, int y, int width, String label, int action) {
-		IComponentDefinitions frame = component(parent, ComponentType.CONTAINER, x, y, width, 25);
-		IComponentDefinitions left = sprite(frame.idHash, 58);
-		IComponentDefinitions middle = sprite(frame.idHash, 59);
-		IComponentDefinitions right = sprite(frame.idHash, 60);
-		IComponentDefinitions text = text(frame.idHash, 61, 0, 0, width, 25, label);
-		text.usesScripts = true;
-		text.anObjectArray1386 = new Object[]{action};
-		text.onMouseHoverScript = new Object[]{2924, left.idHash, 4045, middle.idHash, 4047, right.idHash, 4045};
-		text.onMouseLeaveScript = new Object[]{2924, left.idHash, 4044, middle.idHash, 4046, right.idHash, 4044};
-		return new Button(frame, text);
+			ui.sprite(panel.idHash, id);
+		ui.text(panel.idHash, 79, 20, 12, 330, 23, "Game Updates");
+		message = ui.text(panel.idHash, 76, 24, 47, 322, 56, "");
+		notes = ui.text(panel.idHash, 76, 24, 106, 322, 54, "");
+		close = ui.button(panel.idHash, 22, 168, 120, "Back", CLOSE);
+		primary = ui.button(panel.idHash, 188, 168, 160, "", PRIMARY);
+		ui.install();
 	}
 
 	static boolean handles(int script) {
@@ -152,7 +89,7 @@ public final class LocalUpdateMenu {
 	}
 
 	static void handle(HookRequest hook, int script) {
-		if (current == null || hook.source == null || !current.widgets.contains(hook.source)
+		if (current == null || hook.source == null || !current.ui.contains(hook.source)
 				|| client.BASE_WINDOW_ID != GROUP || Login.getLoginStage() != LoginStage.NONE_2)
 			return;
 		if (script == OPEN && !open()) {
@@ -184,10 +121,10 @@ public final class LocalUpdateMenu {
 		this.state = state;
 		message.text = messageText;
 		notes.text = details;
-		primary.label.text = action;
-		primary.frame.hidden = action.isEmpty();
-		close.frame.hidden = state == State.RESTARTING;
-		close.label.text = state == State.DOWNLOADING || state == State.CHECKING ? "Cancel" : "Back";
+		primary.label().text = action;
+		primary.frame().hidden = action.isEmpty();
+		close.frame().hidden = state == State.RESTARTING;
+		close.label().text = state == State.DOWNLOADING || state == State.CHECKING ? "Cancel" : "Back";
 		IComponentDefinitions.redrawComponent(overlay);
 	}
 
@@ -262,7 +199,6 @@ public final class LocalUpdateMenu {
 		return String.format(Locale.ROOT, "%.1f MiB", bytes / (1024.0 * 1024));
 	}
 
-	private record Button(IComponentDefinitions frame, IComponentDefinitions label) { }
 
 	private static final class Job implements Runnable {
 		final AtomicReference<String> reply = new AtomicReference<>();

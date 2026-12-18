@@ -117,6 +117,7 @@ import com.rs.lib.util.MapUtils.Structure;
 import com.rs.lib.util.Utils;
 import com.rs.lib.web.dto.FCData;
 import com.rs.net.LobbyCommunicator;
+import com.rs.net.guest.GuestSaves;
 import com.rs.net.decoders.handlers.PacketHandlers;
 import com.rs.net.encoders.WorldEncoder;
 import com.rs.plugin.PluginManager;
@@ -154,6 +155,7 @@ import static com.rs.engine.variables.VarPlayer.option_run;
 public class Player extends Entity {
 
 	private String username;
+	private transient boolean guestSave;
 	private Date dateJoined;
 
 	private Map<String, Object> dailyAttributes;
@@ -1725,6 +1727,8 @@ public class Player extends Entity {
 			World.removePlayer(this);
 			ChunkManager.updateChunks(this);
 			WorldDB.getHighscores().save(this);
+			if (Settings.getConfig().isSinglePlayer())
+				GuestSaves.get().finish(getUsername());
 			Logger.info(Player.class, "realFinish", "Finished Player: " + getUsername());
 		});
 		ChunkManager.updateChunks(this);
@@ -4049,6 +4053,15 @@ public class Player extends Entity {
 
 	public void setUsername(String username) {
 		this.username = username;
+	}
+
+	/** True for a joining player whose save lives on their own computer, never on this host. */
+	public boolean isGuestSave() {
+		return guestSave;
+	}
+
+	public void setGuestSave(boolean guestSave) {
+		this.guestSave = guestSave;
 	}
 
 	public int getInvisibleSkillBoost(int skill) {
