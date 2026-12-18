@@ -50,7 +50,9 @@ jobs:
           $fixture = Join-Path $env:RUNNER_TEMP 'LocalRS packaged smoke'
           $base = Join-Path $fixture 'base'
           New-Item -ItemType Directory -Path "$base\world", "$base\cache" -Force | Out-Null
-          Copy-Item run.bat "$base\run.bat"
+          # Match the Unix checkout that the release packager reads.
+          $launcher = [IO.File]::ReadAllText((Resolve-Path run.bat).Path).Replace("`r`n", "`n")
+          [IO.File]::WriteAllText("$base\run.bat", $launcher)
           Copy-Item smoke-cache/main_file_cache.dat2 "$base\cache\main_file_cache.dat2"
           Copy-Item darkan-world-server/data "$base\world\data" -Recurse
           New-Item -ItemType File -Path "$base\client.jar", "$base\world\world-server.jar" | Out-Null

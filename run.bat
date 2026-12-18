@@ -24,8 +24,9 @@ if exist "%ROOT_DIR%world\world-server.jar" if exist "%ROOT_DIR%client.jar" (
 )
 rem With no rate given, the server uses the rate saved in game via ::xprate (default 1x).
 set "XP_RATE_ARG="
-if "%~1"=="--host" goto multiplayer
-if "%~1"=="--join" goto multiplayer
+if "%~1"=="--host" goto launcher_args
+if "%~1"=="--join" goto launcher_args
+if "%~1"=="--smoke-test" goto launcher_args
 if "%XP_RATE%"=="" goto valid_rate
 set "INVALID_RATE="
 for /f "delims=0123456789" %%A in ("%XP_RATE%") do set "INVALID_RATE=1"
@@ -43,7 +44,7 @@ goto valid_rate
   echo Run without options to host or join from the title screen.
   exit /b 0
 
-:multiplayer
+:launcher_args
   set "LAUNCH_ARGS=%*"
 
 :valid_rate
