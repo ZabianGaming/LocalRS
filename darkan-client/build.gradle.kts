@@ -78,6 +78,12 @@ val chatCameraControlsTest by tasks.registering(JavaExec::class) {
     mainClass.set("com.rs.jagex.ChatCameraControlsTest")
 }
 
+val cameraZoomControlsTest by tasks.registering(JavaExec::class) {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.rs.jagex.CameraZoomControlsTest")
+}
+
 tasks.test {
-    dependsOn(chatCameraControlsTest)
+    dependsOn(chatCameraControlsTest, cameraZoomControlsTest)
 }

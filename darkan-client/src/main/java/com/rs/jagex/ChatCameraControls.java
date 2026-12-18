@@ -66,7 +66,7 @@ final class ChatCameraControls {
 				|| client.OPEN_INTERFACES.get(CHAT_TOP << 16 | 13) != null;
 	}
 
-	private static boolean centralInterfaceOpen() {
+	static boolean centralInterfaceOpen() {
 		return client.OPEN_INTERFACES.get(548 << 16 | 29) != null
 				|| client.OPEN_INTERFACES.get(746 << 16 | 44) != null;
 	}

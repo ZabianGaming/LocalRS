@@ -1,0 +1,138 @@
+package com.rs.jagex;
+
+import java.awt.Canvas;
+import java.awt.event.MouseWheelEvent;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+
+public final class CameraZoomControlsTest {
+	private static void check(boolean condition, String message) {
+		if (!condition)
+			throw new AssertionError(message);
+	}
+
+	public static void main(String[] args) throws Exception {
+		Path preferencesDirectory = Files.createTempDirectory("camera-zoom-settings");
+		try {
+			Engine.aFile3264 = preferencesDirectory.toFile();
+			Files.createFile(preferencesDirectory.resolve("preferences.dat"));
+			Engine.MAX_MEMORY = 512;
+			Engine.AVAILABLE_PROCESSORS = 4;
+			Class402.aString4828 = "amd64";
+			client.CURRENT_GAME = Game.darkan;
+			Class393.preferences = new GamePreferences(Game.darkan);
+			checkPreferences();
+			checkWheelRouting();
+			checkSlider(preferencesDirectory);
+			System.out.println("Camera wheel zoom and sensitivity settings passed");
+		} finally {
+			client.LOBBY_CONNECTION_CONTEXT.pinger.finishPingRequest();
+			client.GAME_CONNECTION_CONTEXT.pinger.finishPingRequest();
+			Files.deleteIfExists(preferencesDirectory.resolve("preferences.dat"));
+			Files.deleteIfExists(preferencesDirectory);
+		}
+	}
+
+	private static void checkPreferences() {
+		GamePreferences preferences = Class393.preferences;
+		check(preferences.getZoomSensitivity() == 5, "Default sensitivity");
+		preferences.setZoomSensitivity(8);
+		preferences.loginBackground = 1;
+		ByteBuf encoded = preferences.encode();
+		byte[] saved = Arrays.copyOf(encoded.buffer, encoded.index);
+		GamePreferences restored = new GamePreferences(new ByteBuf(saved), Game.darkan);
+		check(restored.getZoomSensitivity() == 8 && restored.loginBackground == 1, "Saved sensitivity and login background round-trip");
+		GamePreferences legacy = new GamePreferences(new ByteBuf(Arrays.copyOf(saved, 37)), Game.darkan);
+		check(legacy.getZoomSensitivity() == 5 && legacy.loginBackground == 1, "Older preferences retain their values and use default sensitivity");
+		saved[37] = 0;
+		check(new GamePreferences(new ByteBuf(saved), Game.darkan).getZoomSensitivity() == 5, "Invalid saved sensitivity uses the default");
+		preferences.setZoomSensitivity(-1);
+		check(preferences.getZoomSensitivity() == 1, "Minimum sensitivity clamp");
+		preferences.setZoomSensitivity(99);
+		check(preferences.getZoomSensitivity() == 10, "Maximum sensitivity clamp");
+		preferences.setZoomSensitivity(5);
+	}
+
+	private static void checkWheelRouting() {
+		check(CameraZoomControls.adjustedZoom(600, -1, 5) == 540, "Scroll up zooms in");
+		check(CameraZoomControls.adjustedZoom(600, 2, 5) == 720, "Multiple wheel notches zoom out");
+		check(CameraZoomControls.adjustedZoom(600, 1, 1) == 612, "Low sensitivity");
+		check(CameraZoomControls.adjustedZoom(600, 1, 10) == 720, "High sensitivity");
+		check(CameraZoomControls.adjustedZoom(600, Integer.MIN_VALUE, 10) == -50, "Minimum zoom clamp");
+		check(CameraZoomControls.adjustedZoom(600, Integer.MAX_VALUE, 10) == 1700, "Maximum zoom clamp");
+
+		Canvas canvas = new Canvas();
+		Class209_Sub1 recorder = new Class209_Sub1(canvas);
+		recorder.mouseWheelMoved(new MouseWheelEvent(canvas, MouseWheelEvent.MOUSE_WHEEL,
+				System.currentTimeMillis(), 0, 20, 20, 0, false, MouseWheelEvent.WHEEL_UNIT_SCROLL, 3, -2));
+		recorder.method3578();
+		MouseRecord record = recorder.nextSubmission();
+		check(record != null && record.getClickType() == 6 && record.getMeta() == -2, "Plain wheel events reach the client input queue");
+		record.cache();
+		recorder.method12907();
+
+		client.GAME_STATE = GameState.LOGGED_INGAME;
+		client.OPEN_INTERFACES = new IterableNodeMap(8);
+		Camera.STATE = Camera.CamState.FOLLOW_PLAYER;
+		client.PLAYER_RIGHTS = 0;
+		client.anInt7191 = -2;
+		HitbarDefinitions.CAMERA_ZOOM = 600;
+		CameraZoomControls.beginFrame();
+		CameraZoomControls.hoverScene();
+		CameraZoomControls.finishFrame();
+		check(HitbarDefinitions.CAMERA_ZOOM == 480, "Scene receives normal wheel zoom");
+		CameraZoomControls.beginFrame();
+		CameraZoomControls.hoverScene();
+		CameraZoomControls.hoverInterface();
+		CameraZoomControls.finishFrame();
+		check(HitbarDefinitions.CAMERA_ZOOM == 480, "An overlapping interface owns the wheel");
+		CameraZoomControls.beginFrame();
+		CameraZoomControls.hoverInterface();
+		CameraZoomControls.hoverScene();
+		CameraZoomControls.finishFrame();
+		check(HitbarDefinitions.CAMERA_ZOOM == 480, "Interface priority is independent of visitation order");
+		CameraZoomControls.beginFrame();
+		CameraZoomControls.hoverScene();
+		client.OPEN_INTERFACES.put(new SubInterface(275, 0), 548 << 16 | 29);
+		CameraZoomControls.finishFrame();
+		check(HitbarDefinitions.CAMERA_ZOOM == 480, "Modal interfaces block zoom");
+		client.OPEN_INTERFACES = new IterableNodeMap(8);
+		client.GAME_STATE = GameState.UNK_5;
+		CameraZoomControls.finishFrame();
+		check(HitbarDefinitions.CAMERA_ZOOM == 480, "Zoom is disabled outside gameplay");
+	}
+
+	private static void checkSlider(Path preferencesDirectory) throws Exception {
+		check(CameraZoomSettings.sensitivityAt(-100) == 1, "Slider left clamp");
+		check(CameraZoomSettings.sensitivityAt(100) == 10, "Slider right clamp");
+		IComponentDefinitions[] original = new IComponentDefinitions[32];
+		for (int i = 0; i < original.length; i++) {
+			original[i] = new IComponentDefinitions();
+			original[i].idHash = 261 << 16 | i;
+		}
+		original[8].width = 190;
+		original[8].height = 261;
+		original[9].fontId = 3793;
+		Interface settings = new Interface(false, original);
+		CameraZoomSettings.attach(settings);
+		check(settings.components.length == 37 && settings.components[32].text.equals("Zoom sensitivity"), "Native Options tab gains the labelled slider");
+		check(settings.components[35].text.equals("5"), "Slider reflects current preference");
+		IComponentDefinitions hitArea = settings.components[36];
+		HookRequest click = new HookRequest();
+		click.source = hitArea;
+		click.params = hitArea.anObjectArray1386;
+		click.mouseX = 72;
+		check(CameraZoomSettings.handleHook(click) && Class393.preferences.getZoomSensitivity() == 10, "Slider click changes sensitivity");
+		check(settings.components[35].text.equals("10"), "Slider value updates immediately");
+		HookRequest wheel = new HookRequest();
+		wheel.source = hitArea;
+		wheel.params = hitArea.anObjectArray1412;
+		wheel.mouseY = 3;
+		check(CameraZoomSettings.handleHook(wheel) && Class393.preferences.getZoomSensitivity() == 7, "Wheel over slider changes the preference instead of the camera");
+		byte[] saved = Files.readAllBytes(preferencesDirectory.resolve("preferences.dat"));
+		check(new GamePreferences(new ByteBuf(saved), Game.darkan).getZoomSensitivity() == 7, "Slider writes the persisted preference");
+		CameraZoomSettings.attach(settings);
+		check(settings.components.length == 37, "Reopening Settings does not duplicate the slider");
+	}
+}

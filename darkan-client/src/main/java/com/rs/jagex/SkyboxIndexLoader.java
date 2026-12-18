@@ -35,6 +35,8 @@ public class SkyboxIndexLoader {
 			}
 		if (interfaceId == LocalCharacterMenu.GROUP)
 			LocalCharacterMenu.attach(interface_21);
+		if (interfaceId == CameraZoomSettings.GROUP)
+			CameraZoomSettings.attach(interface_21);
 		if (interfaceId == LocalMultiplayerMenu.TITLE_GROUP) {
 			LocalMultiplayerMenu.attach(interface_21);
 			LocalUpdateMenu.attach(interface_21);

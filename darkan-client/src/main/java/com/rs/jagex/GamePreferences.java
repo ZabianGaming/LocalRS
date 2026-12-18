@@ -3,8 +3,10 @@ package com.rs.jagex;
 public class GamePreferences extends Node {
 
 	private static final int LOGIN_BACKGROUND_OFFSET = 36;
+	private static final int ZOOM_SENSITIVITY_OFFSET = 37;
 	// The login script uses 0 for animation, 1 for still art, and -1 for no saved choice.
 	int loginBackground = -1;
+	private int zoomSensitivity = CameraZoomControls.DEFAULT_SENSITIVITY;
 	public GraphicsToolkitPreference currentToolkit;
 	public Preference_Sub4 antiAliasingDefault;
 	public Preference_Sub4 aPreference_Sub4_8223;
@@ -129,6 +131,11 @@ public class GamePreferences extends Node {
 					if (savedBackground <= 1)
 						loginBackground = savedBackground;
 				}
+				if (i_3 == 27 && rsbytebuffer_1.buffer.length > ZOOM_SENSITIVITY_OFFSET) {
+					int savedSensitivity = rsbytebuffer_1.buffer[ZOOM_SENSITIVITY_OFFSET] & 0xff;
+					if (savedSensitivity >= CameraZoomControls.MIN_SENSITIVITY && savedSensitivity <= CameraZoomControls.MAX_SENSITIVITY)
+						zoomSensitivity = savedSensitivity;
+				}
 				method13497(false);
 			}
 		} else
@@ -213,7 +220,16 @@ public class GamePreferences extends Node {
 		rsbytebuffer_2.writeByte(monoStereo.method12691());
 		// Optional trailer keeps the original version-27 fields and their offsets intact.
 		rsbytebuffer_2.writeByte(loginBackground);
+		rsbytebuffer_2.writeByte(zoomSensitivity);
 		return rsbytebuffer_2;
+	}
+
+	public int getZoomSensitivity() {
+		return zoomSensitivity;
+	}
+
+	public void setZoomSensitivity(int sensitivity) {
+		zoomSensitivity = CameraZoomControls.clampSensitivity(sensitivity);
 	}
 
 	public Game getGame() {
