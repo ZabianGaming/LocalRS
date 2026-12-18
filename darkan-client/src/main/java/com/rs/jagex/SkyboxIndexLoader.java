@@ -37,6 +37,8 @@ public class SkyboxIndexLoader {
 			LocalCharacterMenu.attach(interface_21);
 		if (interfaceId == LocalMultiplayerMenu.TITLE_GROUP) {
 			LocalMultiplayerMenu.attach(interface_21);
+			// After the multiplayer buttons, which expect the cache's original component count.
+			TitleCornerIcons.attach(interface_21);
 			LocalUpdateMenu.attach(interface_21);
 		}
 		return interface_21;

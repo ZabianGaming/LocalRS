@@ -4,12 +4,14 @@ import com.rs.db.local.LocalAccountStore
 import com.rs.db.local.LocalCharacters
 import com.rs.game.content.world.npcs.simulatedPlayerAccount
 import com.rs.net.LocalPeerAccess
+import com.rs.net.guest.GuestSaveLinks
 import java.io.File
 import java.net.InetSocketAddress
 import java.net.InetAddress
 import java.net.Socket
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.function.BiFunction
 import java.util.function.BooleanSupplier
 import java.util.function.Consumer
 import java.util.function.Function
@@ -58,6 +60,11 @@ object SinglePlayerLauncher {
             exitProcess(2)
         }
         if (joinTarget != null) {
+            configureCharacterMenu()
+            configureGuestSaves()
+            Class.forName("com.rs.jagex.LocalMultiplayerMenu")
+                .getMethod("presetGuest", InetSocketAddress::class.java)
+                .invoke(null, joinTarget)
             launchClient(joinTarget.address.hostAddress, joinTarget.port)
             return
         }
@@ -102,9 +109,8 @@ object SinglePlayerLauncher {
                     Consumer<String?> { LocalPeerAccess.invite(it?.let(LocalPeerAccess::privateIpv4)) },
                     Function<String, InetAddress>(LocalPeerAccess::privateIpv4)
                 )
-            Class.forName("com.rs.jagex.LocalCharacterMenu")
-                .getMethod("configure", Supplier::class.java, Predicate::class.java)
-                .invoke(null, Supplier { LocalCharacters.list() }, Predicate<String> { LocalAccountStore.reserve(it) })
+            configureGuestSaves()
+            configureCharacterMenu()
             launchClient("127.0.0.1", Settings.getConfig().worldInfo.port())
             println("Startup [${elapsedMs()} ms] Game window opened")
         } catch (error: Throwable) {
@@ -113,6 +119,21 @@ object SinglePlayerLauncher {
             runCatching { startup.getMethod("showFailure", String::class.java).invoke(null, stage) }
             exitProcess(1)
         }
+    }
+
+    private fun configureCharacterMenu() {
+        Class.forName("com.rs.jagex.LocalCharacterMenu")
+            .getMethod("configure", Supplier::class.java, Predicate::class.java)
+            .invoke(null, Supplier { LocalCharacters.list() }, Predicate<String> { LocalAccountStore.reserve(it) })
+    }
+
+    /** Lets the title screen send a chosen character's local save to the host being joined. */
+    private fun configureGuestSaves() {
+        Class.forName("com.rs.jagex.LocalMultiplayerMenu")
+            .getMethod("configureGuestSaves", BiFunction::class.java)
+            .invoke(null, BiFunction<InetSocketAddress, String, String?> { target, name ->
+                GuestSaveLinks.local().open(target, name)
+            })
     }
 
     private fun awaitUpdateWindow() {
