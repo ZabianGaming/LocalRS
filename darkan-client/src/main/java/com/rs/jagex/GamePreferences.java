@@ -4,9 +4,11 @@ public class GamePreferences extends Node {
 
 	private static final int LOGIN_BACKGROUND_OFFSET = 36;
 	private static final int ZOOM_SENSITIVITY_OFFSET = 37;
+	private static final int MINIMAP_ZOOM_OFFSET = 38;
 	// The login script uses 0 for animation, 1 for still art, and -1 for no saved choice.
 	int loginBackground = -1;
 	private int zoomSensitivity = CameraZoomControls.DEFAULT_SENSITIVITY;
+	private int minimapZoomDistance = MinimapZoomControls.DEFAULT_DISTANCE;
 	public GraphicsToolkitPreference currentToolkit;
 	public Preference_Sub4 antiAliasingDefault;
 	public Preference_Sub4 aPreference_Sub4_8223;
@@ -136,6 +138,12 @@ public class GamePreferences extends Node {
 					if (savedSensitivity >= CameraZoomControls.MIN_SENSITIVITY && savedSensitivity <= CameraZoomControls.MAX_SENSITIVITY)
 						zoomSensitivity = savedSensitivity;
 				}
+				if (i_3 == 27 && rsbytebuffer_1.buffer.length > MINIMAP_ZOOM_OFFSET + 1) {
+					int savedDistance = (rsbytebuffer_1.buffer[MINIMAP_ZOOM_OFFSET] & 0xff) << 8
+							| (rsbytebuffer_1.buffer[MINIMAP_ZOOM_OFFSET + 1] & 0xff);
+					if (savedDistance >= MinimapZoomControls.MIN_DISTANCE && savedDistance <= MinimapZoomControls.MAX_DISTANCE)
+						minimapZoomDistance = savedDistance;
+				}
 				method13497(false);
 			}
 		} else
@@ -221,6 +229,7 @@ public class GamePreferences extends Node {
 		// Optional trailer keeps the original version-27 fields and their offsets intact.
 		rsbytebuffer_2.writeByte(loginBackground);
 		rsbytebuffer_2.writeByte(zoomSensitivity);
+		rsbytebuffer_2.writeShort(minimapZoomDistance);
 		return rsbytebuffer_2;
 	}
 
@@ -230,6 +239,14 @@ public class GamePreferences extends Node {
 
 	public void setZoomSensitivity(int sensitivity) {
 		zoomSensitivity = CameraZoomControls.clampSensitivity(sensitivity);
+	}
+
+	public int getMinimapZoomDistance() {
+		return minimapZoomDistance;
+	}
+
+	public void setMinimapZoomDistance(int distance) {
+		minimapZoomDistance = MinimapZoomControls.clampDistance(distance);
 	}
 
 	public Game getGame() {

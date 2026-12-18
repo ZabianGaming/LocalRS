@@ -1,7 +1,5 @@
 package com.rs.jagex;
 
-import com.rs.jagex.Camera.CamState;
-
 public abstract class Class158 {
 
 	public static boolean justBecameFullscreen = false;
@@ -20,16 +18,9 @@ public abstract class Class158 {
 				int i_13;
 				int i_14;
 				for (i_11 = 0; i_11 < ints_10.length / 2; i_11++) {
-					if (Camera.STATE == CamState.IDK_4)
-						i_12 = (int) Camera.camAngleY & 0x3fff;
-					else
-						i_12 = (int) Camera.camAngleY + client.anInt7255 & 0x3fff;
-					i_13 = Trig.SINE[i_12];
-					i_14 = Trig.COSINE[i_12];
-					if (Camera.STATE != CamState.IDK_4) {
-						i_13 = i_13 * 256 / (client.anInt7203 + 256);
-						i_14 = i_14 * 256 / (client.anInt7203 + 256);
-					}
+					i_12 = MinimapZoomControls.angle();
+					i_13 = MinimapZoomControls.scaleForDisplay(Trig.SINE[i_12]);
+					i_14 = MinimapZoomControls.scaleForDisplay(Trig.COSINE[i_12]);
 					ints_10[i_11 * 2] = i_3 + icomponentdefinitions_2.width / 2 + ((worldmapareadefs_9.anIntArray2717[i_11 * 2 + 1] * 4 + i_6) * i_13 + i_14 * (i_5 + worldmapareadefs_9.anIntArray2717[i_11 * 2] * 4) >> 14);
 					ints_10[i_11 * 2 + 1] = icomponentdefinitions_2.height / 2 + i_4 - ((worldmapareadefs_9.anIntArray2717[i_11 * 2 + 1] * 4 + i_6) * i_14 - i_13 * (i_5 + worldmapareadefs_9.anIntArray2717[i_11 * 2] * 4) >> 14);
 				}

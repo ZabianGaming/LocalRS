@@ -1166,20 +1166,14 @@ public class client extends Engine {
 									i_27 = class119_40.anIntArray1457[i_26];
 									if (i_25 < i_27 || i_25 > i_27 + class119_40.anIntArray1455[i_26])
 										continue;
+									if (anInt7341 == 1)
+										CameraZoomControls.hoverMinimap();
 
 									i_25 -= iCompDef.width / 2;
 									i_26 -= iCompDef.height / 2;
-									if (Camera.STATE == CamState.IDK_4)
-										i_52 = (int) Camera.camAngleY & 0x3fff;
-									else
-										i_52 = (int) Camera.camAngleY + anInt7255 & 0x3fff;
-
-									int i_29 = Trig.SINE[i_52];
-									int i_30 = Trig.COSINE[i_52];
-									if (Camera.STATE != CamState.IDK_4) {
-										i_29 = (anInt7203 + 256) * i_29 >> 8;
-									i_30 = i_30 * (anInt7203 + 256) >> 8;
-									}
+									i_52 = MinimapZoomControls.angle();
+									int i_29 = MinimapZoomControls.scaleForWorld(Trig.SINE[i_52]);
+									int i_30 = MinimapZoomControls.scaleForWorld(Trig.COSINE[i_52]);
 
 									int i_31 = i_29 * i_26 + i_25 * i_30 >> 14;
 										int i_32 = i_26 * i_30 - i_29 * i_25 >> 14;
