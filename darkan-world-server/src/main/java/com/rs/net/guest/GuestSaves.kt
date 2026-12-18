@@ -12,7 +12,8 @@ object GuestSaves {
         },
         isOwnerName = LocalAccountStore::isOwnerName,
         isOnline = World::containsPlayer,
-        disconnectPlayer = { name -> World.getPlayerByUsername(name)?.forceLogout() },
+        // Closing the game connection lets the world thread log the player out as usual.
+        disconnectPlayer = { name -> World.getPlayerByUsername(name)?.session?.channel?.close() },
     )
 
     @JvmStatic

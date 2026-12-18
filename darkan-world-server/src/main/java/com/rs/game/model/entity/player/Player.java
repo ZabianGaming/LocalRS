@@ -155,6 +155,7 @@ import static com.rs.engine.variables.VarPlayer.option_run;
 public class Player extends Entity {
 
 	private String username;
+	private transient boolean guestSave;
 	private Date dateJoined;
 
 	private Map<String, Object> dailyAttributes;
@@ -4037,6 +4038,15 @@ public class Player extends Entity {
 
 	public void setUsername(String username) {
 		this.username = username;
+	}
+
+	/** True for a joining player whose save lives on their own computer, never on this host. */
+	public boolean isGuestSave() {
+		return guestSave;
+	}
+
+	public void setGuestSave(boolean guestSave) {
+		this.guestSave = guestSave;
 	}
 
 	public int getInvisibleSkillBoost(int skill) {

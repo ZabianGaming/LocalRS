@@ -241,6 +241,11 @@ public final class WorldLoginDecoder extends Decoder {
 				return;
 			}
 			final Player player = pRes.player() == null ? new Player(account) : pRes.player();
+			if (guest) {
+				// The uploaded save's own name is not trusted; the guest plays under the linked name.
+				player.setUsername(account.getUsername());
+				player.setGuestSave(true);
+			}
 
 			if (account.isBanned()) {
 				rejectLogin(account, guest, 4);

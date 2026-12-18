@@ -8,8 +8,12 @@ class LocalSaveRouter(
     private val registry: GuestSaveRegistry,
     private val disk: (String, String) -> Unit,
 ) {
-    fun write(username: String, json: String) {
-        if (registry.isGuest(username))
+    /**
+     * A guest player's save never reaches this installation's disk, even after its link is
+     * finished or if its name no longer matches the link it joined through.
+     */
+    fun write(username: String, guest: Boolean, json: String) {
+        if (guest || registry.isGuest(username))
             registry.send(username, json)
         else
             disk("players/$username.json", json)

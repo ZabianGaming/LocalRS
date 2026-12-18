@@ -19,14 +19,14 @@ class LocalSaveRouterTest {
     fun guestSaveGoesToLinkNotDisk() {
         val link = FakeGuestLink()
         registry.register("guest", peer, link, "{}")
-        router.write("guest", "{}")
+        router.write("guest", true, "{}")
         assertArrayEquals(GuestSaveWire.encodeFrame("{}"), link.sent.single())
         assertTrue(diskWrites.isEmpty())
     }
 
     @Test
     fun hostSaveGoesToDisk() {
-        router.write("host", "{}")
+        router.write("host", false, "{}")
         assertEquals(listOf("players/host.json" to "{}"), diskWrites)
     }
 
@@ -36,7 +36,32 @@ class LocalSaveRouterTest {
         registry.register("guest", peer, link, "{}")
         registry.claim("guest", peer)
         link.fireClose()
-        router.write("guest", "{\"late\":true}")
+        router.write("guest", true, "{\"late\":true}")
+        assertTrue(diskWrites.isEmpty())
+    }
+
+    @Test
+    fun finishedGuestSaveNeverFallsBackToDisk() {
+        val link = FakeGuestLink()
+        registry.register("guest", peer, link, "{}")
+        registry.claim("guest", peer)
+        registry.finish("guest")
+        router.write("guest", true, "{\"afterFinish\":true}")
+        assertTrue(diskWrites.isEmpty())
+    }
+
+    @Test
+    fun guestPlayerWithUnlinkedNameNeverWritesDisk() {
+        router.write("someone_else", true, "{}")
+        assertTrue(diskWrites.isEmpty())
+    }
+
+    @Test
+    fun linkedNameStillRoutesToLinkWithoutFlag() {
+        val link = FakeGuestLink()
+        registry.register("guest", peer, link, "{}")
+        router.write("guest", false, "{}")
+        assertEquals(1, link.sent.size)
         assertTrue(diskWrites.isEmpty())
     }
 }

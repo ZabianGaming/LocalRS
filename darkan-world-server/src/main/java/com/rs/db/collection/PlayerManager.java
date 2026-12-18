@@ -110,7 +110,7 @@ public class PlayerManager extends DBItemManager {
 	public void saveSync(Player account) {
 		try {
 			if (Settings.getConfig().isSinglePlayer()) {
-				LocalSaves.router().write(account.getUsername(), JsonFileManager.toJson(account));
+				LocalSaves.router().write(account.getUsername(), account.isGuestSave(), JsonFileManager.toJson(account));
 				return;
 			}
 			getDocs().findOneAndReplace(eq("username", account.getUsername()), Document.parse(JsonFileManager.toJson(account)), new FindOneAndReplaceOptions().upsert(true));
