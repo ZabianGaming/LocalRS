@@ -2,6 +2,10 @@
 
 The release workflow builds the full platform archives as before. It also publishes a Windows manifest and independently downloadable compiled files that changed from the Windows base archive. An unchanged file keeps a standalone payload published by an earlier release when one exists. When a file has never had a standalone payload and must be repaired, the planner selects the target's full archive. GitHub provides the tagged source archive, and the workflow adds a source patch against the previous stable release. [Release workflow](../.github/workflows/release.yml)
 
+The standalone Windows archive bundles the updater scripts and an embedded Python runtime. Its root `run.bat` starts the updater supervisor using the installed manifest shipped in the archive. The published update manifest is generated afterward and includes the full archive checksum. This keeps the installed manifest independent of the ZIP that contains it. The packager verifies the bundled runtime against the upstream SHA-256 checksum. [Python distribution](https://www.python.org/downloads/release/python-31317/#files)
+
+Extract the complete updater-enabled Windows package and use its own `run.bat`. If upgrading from an earlier release, copy the existing `saves/` folder across once. Use **Check for Updates** on the title screen for subsequent upgrades. The same batch file can run `run.bat --rollback` after an update to open the previous version on the next launch, using the same saves.
+
 To preview downloads for an extracted Windows installation, download `localrs-update-windows-x64.json` from the target release and run the command below from a source checkout with Python 3.12 or newer. It reports changed file paths, the release and hash of each required asset, and the total transfer size in bytes. It reads the game files without changing the installation.
 
 ```powershell
@@ -38,4 +42,4 @@ python -B tools/install-update.py launch --install "C:\Lab\Local RS" --installed
 
 **Check for Updates** opens the game's update panel. It checks the official GitHub stable release when requested, shows the version and planned transfer size, and verifies downloads before enabling **Restart & Install**. Stop hosting before restarting. The client saves the local world and waits briefly for the supervisor to open the launcher's animated progress window before exiting. That window shows file preparation, world verification, and relaunch until the game reaches its title screen. If the restarted game exits with an error before reaching the title screen, the supervisor restores the previous version and relaunches it.
 
-For a release rehearsal, add `--update-fixture <folder>` with the target manifest and its payloads. The local lab script accepts the same options through `-UpdaterInstall`, `-InstalledManifest`, and `-UpdateFixture`. The lab tool uses Python and the standard `saves/` layout. The packaged standalone launcher still starts the game directly.
+For a release rehearsal, add `--update-fixture <folder>` with the target manifest and its payloads. The local lab script accepts the same options through `-UpdaterInstall`, `-InstalledManifest`, and `-UpdateFixture`. The lab launcher uses the local Python installation. The Windows archive supplies its own Python runtime.

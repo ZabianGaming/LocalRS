@@ -83,7 +83,7 @@ def latest_manifest(session, fixture):
 def check(session, settings, fixture):
     (session / "ready").unlink(missing_ok=True)
     (session / "plan.json").unlink(missing_ok=True)
-    current = read_manifest(Path(settings["installed_manifest"]))["version"]
+    current = read_manifest(Path(settings["installed_manifest"]), installed=True)["version"]
     target, notes = latest_manifest(session, fixture)
     if version_parts(target["version"]) <= version_parts(current):
         print(f"CURRENT\t{current}", flush=True)

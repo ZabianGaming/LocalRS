@@ -79,12 +79,20 @@ jobs:
         run: |
           client_jar=darkan-client/build/libs/darkan-client-shaded-1.0.1-all.jar
           world_jar=darkan-world-server/build/libs/world-server-2.0.12-all.jar
+          curl --fail --silent --show-error --location --retry 3 \
+            --output base/windows-python.zip https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip
           for platform in linux-x64.tar.gz windows-x64.zip macos-x64.zip; do
+            python_options=()
+            if [ "$platform" = windows-x64.zip ]; then
+              python_options=(--windows-python base/windows-python.zip)
+            fi
             python3 tools/repack-release.py \
               "base/Single-RS-2012-$BASE-$platform" \
               "out/Single-RS-2012-$VERSION-$platform" \
-              "$client_jar" "$world_jar"
+              "$client_jar" "$world_jar" "${python_options[@]}"
           done
+          python3 tools/release-update.py stamp --version "$VERSION" --commit "$GITHUB_SHA" \
+            --archive "out/Single-RS-2012-$VERSION-windows-x64.zip"
           (cd out && sha256sum Single-RS-2012-* > "Single-RS-2012-$VERSION-SHA256SUMS.txt")
           ls -l out
           cat out/*SHA256SUMS.txt

@@ -15,6 +15,7 @@ from pathlib import Path
 PLATFORM = "windows-x64"
 SCHEMA_VERSION = 1
 BOOTSTRAP_VERSION = 1
+INSTALLED_MANIFEST = ".release-manifest.json"
 TAG = r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 DIGEST = r"[0-9a-f]{64}"
 COMMIT = r"[0-9a-f]{40}"
@@ -39,7 +40,7 @@ def managed_path(path):
         return len(segments) == 2 and bool(
             re.fullmatch(r"main_file_cache\.(?:dat2|idx[0-9]+)", segments[-1])
         )
-    return path in TOP_FILES or path.startswith(("world/data/", "runtime/"))
+    return path in TOP_FILES or path.startswith(("world/data/", "runtime/", "updater/"))
 
 
 def validate_path(path):
@@ -109,7 +110,7 @@ def matched(data, pattern):
     return isinstance(data, str) and re.fullmatch(pattern, data) is not None
 
 
-def read_manifest(path):
+def read_manifest(path, *, installed=False):
     manifest = json.loads(path.read_text(encoding="utf-8"))
     if (manifest["schemaVersion"] != SCHEMA_VERSION or manifest["platform"] != PLATFORM
             or manifest["minimumBootstrapVersion"] != BOOTSTRAP_VERSION):
@@ -117,11 +118,12 @@ def read_manifest(path):
     version = manifest["version"]
     if not matched(version, TAG) or not matched(manifest["commit"], COMMIT):
         raise ValueError("Invalid release version or commit.")
-    archive = manifest["fullArchive"]
-    if (archive["asset"] != archive_name(version)
-            or not matched(archive["sha256"], DIGEST)
-            or type(archive["bytes"]) is not int or archive["bytes"] <= 0):
-        raise ValueError("Invalid full archive reference.")
+    if not installed or "fullArchive" in manifest:
+        archive = manifest["fullArchive"]
+        if (archive["asset"] != archive_name(version)
+                or not matched(archive["sha256"], DIGEST)
+                or type(archive["bytes"]) is not int or archive["bytes"] <= 0):
+            raise ValueError("Invalid full archive reference.")
     entries = manifest["files"]
     check_layout(entry["path"] for entry in entries)
     if not REQUIRED <= {entry["path"] for entry in entries}:
@@ -138,6 +140,30 @@ def read_manifest(path):
         ):
             raise ValueError(f"Invalid payload: {entry['path']!r}")
     return manifest
+
+
+def stamp(args):
+    if not matched(args.version, TAG) or not matched(args.commit, COMMIT):
+        raise ValueError("Expected a stable v<major>.<minor>.<patch> tag and a commit SHA.")
+    if args.archive.name != archive_name(args.version):
+        raise ValueError("Unexpected Windows release archive name.")
+    with zipfile.ZipFile(args.archive, "a") as archive:
+        members = zip_members(archive)
+        if not {"updater/python.exe", "updater/install-update.py", "updater/title_update.py"} <= members.keys():
+            raise ValueError("The packaged Windows updater is missing.")
+        root, _, _ = members["run.bat"].filename.partition("/")
+        name = f"{root}/{INSTALLED_MANIFEST}"
+        if name in archive.namelist():
+            raise ValueError("The archive already has an installed manifest.")
+        manifest = {
+            "schemaVersion": SCHEMA_VERSION,
+            "minimumBootstrapVersion": BOOTSTRAP_VERSION,
+            "platform": PLATFORM,
+            "version": args.version,
+            "commit": args.commit,
+            "files": [{"path": path, **metadata(archive, member)} for path, member in sorted(members.items())],
+        }
+        archive.writestr(name, json.dumps(manifest, indent=2) + "\n")
 
 
 def version_parts(version):
@@ -265,13 +291,17 @@ def main():
     generator.add_argument("--version", required=True)
     generator.add_argument("--commit", required=True)
     generator.add_argument("--previous-manifest", type=Path)
+    stamper = commands.add_parser("stamp")
+    stamper.add_argument("--archive", type=Path, required=True)
+    stamper.add_argument("--version", required=True)
+    stamper.add_argument("--commit", required=True)
     planner = commands.add_parser("plan")
     planner.add_argument("--manifest", type=Path, required=True)
     planner.add_argument("--install", type=Path, required=True)
     planner.add_argument("--installed-version")
     args = parser.parse_args()
     try:
-        (build if args.command == "build" else plan)(args)
+        {"build": build, "plan": plan, "stamp": stamp}[args.command](args)
     except (KeyError, AttributeError, TypeError, ValueError, OSError, zipfile.BadZipFile) as error:
         parser.exit(1, f"Update manifest: {error}\n")
 

@@ -120,6 +120,24 @@ class ReleaseUpdateTests(unittest.TestCase):
         path.write_text(json.dumps(manifest), encoding="utf-8")
         self.invoke("plan", "--manifest", path, "--install", self.install, success=False)
 
+    def test_packaged_baseline_stamp_keeps_archive_digest_out_of_itself(self):
+        target = self.archive("v0.19.1", {
+            **self.base_files,
+            "updater/python.exe": b"embedded Python",
+            "updater/install-update.py": b"supervisor",
+            "updater/title_update.py": b"update helper",
+        })
+        self.invoke("stamp", "--archive", target, "--version", "v0.19.1", "--commit", COMMIT)
+        with zipfile.ZipFile(target) as archive:
+            name = f"{target.stem}/.release-manifest.json"
+            installed = json.loads(archive.read(name))
+        self.assertNotIn("fullArchive", installed)
+        self.assertIn("updater/python.exe", {entry["path"] for entry in installed["files"]})
+        _, published = self.build("v0.19.1", target, self.base)
+        self.assertEqual(published["fullArchive"]["sha256"], hashlib.sha256(target.read_bytes()).hexdigest())
+        for file in published["files"]:
+            self.assertNotEqual(file["path"], ".release-manifest.json")
+
 
 if __name__ == "__main__":
     unittest.main()

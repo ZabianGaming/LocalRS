@@ -15,8 +15,10 @@ its top folder to the new version, and updates these files:
 The two scripts now built into the server are removed from the base archive.
 Other files keep their bytes, permissions, and symlinks.
 
-Usage: repack-release.py OLD_ARCHIVE NEW_ARCHIVE CLIENT_JAR WORLD_JAR
+Usage: repack-release.py OLD_ARCHIVE NEW_ARCHIVE CLIENT_JAR WORLD_JAR [--windows-python ZIP]
 """
+import argparse
+import hashlib
 import io
 import os
 import re
@@ -26,6 +28,7 @@ import time
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WINDOWS_PYTHON_SHA256 = "9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38"
 
 MIGRATED_PLUGINS = {
     "world/plugins/generic-dialogues/man-dialogue.plugin.kts",
@@ -118,13 +121,30 @@ def repack_tar(old, new, replace):
     return replaced
 
 
-def repack_zip(old, new, replace):
+def windows_updater_files(python_zip):
+    with open(python_zip, "rb") as archive:
+        if hashlib.file_digest(archive, "sha256").hexdigest() != WINDOWS_PYTHON_SHA256:
+            raise ValueError("Windows CPython download does not match the pinned SHA-256.")
+    with zipfile.ZipFile(python_zip) as archive:
+        files = {f"updater/{entry.filename}": archive.read(entry) for entry in archive.infolist()
+                 if not entry.is_dir()}
+    for tool in ("install-update.py", "release_update.py", "title_update.py"):
+        with open(os.path.join(ROOT, "tools", tool), "rb") as source:
+            files[f"updater/{tool}"] = source.read()
+    return files
+
+
+def repack_zip(old, new, replace, updater_files=None):
     replaced = []
     new_top = os.path.basename(new)[: -len(".zip")]
     with zipfile.ZipFile(old) as src, zipfile.ZipFile(new, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as dst:
         for info in src.infolist():
             top, rel = split(info.filename)
             if rel in MIGRATED_PLUGINS:
+                continue
+            if rel == ".release-manifest.json" or rel.startswith("updater/"):
+                if updater_files is None:
+                    raise ValueError("Repack updater-enabled Windows archives with --windows-python.")
                 continue
             data = src.read(info)
             date_time = info.date_time
@@ -139,18 +159,28 @@ def repack_zip(old, new, replace):
             out.create_system = info.create_system
             out.compress_type = info.compress_type
             dst.writestr(out, data)
+        for path, data in (updater_files or {}).items():
+            dst.writestr(f"{new_top}/{path}", data)
     return replaced
 
 
 def main():
-    if len(sys.argv) != 5:
-        sys.exit(__doc__)
-    old, new, client_jar, world_jar = sys.argv[1:]
-    replace = make_replacer(client_jar, world_jar)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("old")
+    parser.add_argument("new")
+    parser.add_argument("client_jar")
+    parser.add_argument("world_jar")
+    parser.add_argument("--windows-python")
+    args = parser.parse_args()
+    old, new = args.old, args.new
+    if args.windows_python and not new.endswith("-windows-x64.zip"):
+        parser.error("--windows-python is for the Windows x64 release archive.")
+    replace = make_replacer(args.client_jar, args.world_jar)
     if old.endswith(".tar.gz"):
         replaced = repack_tar(old, new, replace)
     elif old.endswith(".zip"):
-        replaced = repack_zip(old, new, replace)
+        updater = windows_updater_files(args.windows_python) if args.windows_python else None
+        replaced = repack_zip(old, new, replace, updater)
     else:
         sys.exit(f"Unsupported archive: {old}")
     if replace.missing_jars:

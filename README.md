@@ -33,6 +33,10 @@ extract the entire archive, and use its launcher:
 Release archives already contain the game cache, prebuilt jars, and Java 24.
 You do not need to install Java or build the source to play.
 
+Updater-enabled Windows archives include **Check for Updates** at the bottom left
+of the title screen. Launch with the `run.bat` supplied in the archive. Your
+character saves stay in the same `saves/` folder during an in-game update.
+
 You can also change the XP rate while playing. Type `::xprate` to see the
 current rate or `::xprate 25` to switch to 25x; it applies from your next XP
 drop and is saved to `saves/xp-rate.txt`. Starting the launcher without a number

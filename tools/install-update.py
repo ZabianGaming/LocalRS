@@ -15,7 +15,7 @@ from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 from release_update import (
-    TAG, identity, installed_matches, is_link, read_manifest, validate_path,
+    INSTALLED_MANIFEST, TAG, identity, installed_matches, is_link, read_manifest, validate_path,
     version_parts, zip_members,
 )
 from title_update import MANIFEST, RESTART_FOR_UPDATE
@@ -187,10 +187,10 @@ def probe_version(candidate, saves, log):
 def apply(args, root, state_dir, record, report=print):
     active = record["active"]
     current = version_directory(root, state_dir, active)
-    manifest_path = checked_path(current, ".release-manifest.json") if active else args.legacy_manifest
+    manifest_path = installed_manifest(current, None if active else args.legacy_manifest)
     if manifest_path is None:
         raise ValueError("First installation requires the current release's manifest via --legacy-manifest.")
-    previous = read_manifest(manifest_path)
+    previous = read_manifest(manifest_path, installed=True)
     manifest = read_manifest(args.manifest)
     if version_parts(previous["version"]) > version_parts(manifest["version"]):
         raise ValueError("The requested release is older than the active release.")
@@ -217,7 +217,7 @@ def apply(args, root, state_dir, record, report=print):
         snapshot.mkdir()
         for path, source in saves:
             copy_file(source, checked_path(staging, path))
-        checked_path(candidate, ".release-manifest.json").write_text(
+        checked_path(candidate, INSTALLED_MANIFEST).write_text(
             json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
         )
         report("Checking the updated world...")
@@ -298,21 +298,40 @@ def launch_game(args, root, state_dir, record):
         progress.close()
 
 
+def installed_manifest(version, override):
+    path = checked_path(version, INSTALLED_MANIFEST)
+    return override or (path if path.is_file() else None)
+
+
+def game_options(arguments):
+    if arguments and arguments[0] == "--":
+        arguments = arguments[1:]
+    if not arguments or arguments == ["--smoke-test"]:
+        return (), tuple(arguments)
+    if ((arguments[0] == "--host" and len(arguments) == 2)
+            or (arguments[0] == "--join" and len(arguments) in (2, 3))):
+        return (), tuple(arguments)
+    if len(arguments) == 1 and re.fullmatch(r"[0-9]+", arguments[0]) and int(arguments[0]) > 0:
+        return (f"-Ddarkan.xpRate={arguments[0]}",), ()
+    raise ValueError("Use run.bat [xp rate], --host <friend IPv4>, or --join <host IPv4> [port].")
+
+
 def supervise_game(args, root, state_dir, record, progress):
     saves = checked_path(root, "saves")
     notice = ""
     last_working = None
+    extra_jvm, game_args = game_options(getattr(args, "game_args", ()))
+    smoke = args.smoke_test or game_args == ("--smoke-test",)
     while True:
         version = version_directory(root, state_dir, record["active"])
         world = checked_path(version, "world")
-        if args.smoke_test:
+        if smoke:
             return subprocess.call(java_command(version, saves, "--smoke-test"), cwd=world)
-        installed = (checked_path(version, ".release-manifest.json")
-                     if record["active"] else args.installed_manifest)
+        installed = installed_manifest(version, None if record["active"] else args.installed_manifest)
         if installed is None:
-            return subprocess.call(java_command(version, saves), cwd=world)
+            return subprocess.call(java_command(version, saves, *game_args, jvm_options=extra_jvm), cwd=world)
         installed = installed.resolve(strict=True)
-        read_manifest(installed)
+        read_manifest(installed, installed=True)
         with tempfile.TemporaryDirectory(prefix="title-", dir=state_dir) as directory:
             session = Path(directory)
             (session / "session.json").write_text(json.dumps({
@@ -320,9 +339,11 @@ def supervise_game(args, root, state_dir, record, progress):
                 "active": str(version),
                 "fixture": str(args.update_fixture.resolve(strict=True)) if args.update_fixture else None,
             }), encoding="utf-8")
-            options = (
-                f"-Ddarkan.updater.python={sys.executable}",
-                f"-Ddarkan.updater.script={Path(__file__).with_name('title_update.py').resolve()}",
+            bundled_python = checked_path(version, "updater/python.exe")
+            bundled_script = checked_path(version, "updater/title_update.py")
+            options = (*extra_jvm,
+                f"-Ddarkan.updater.python={bundled_python if bundled_python.is_file() else sys.executable}",
+                f"-Ddarkan.updater.script={bundled_script if bundled_script.is_file() else Path(__file__).with_name('title_update.py').resolve()}",
                 f"-Ddarkan.updater.session={session}",
                 f"-Ddarkan.updater.notice={notice}",
                 f"-Ddarkan.updater.progress={str(progress.visible).lower()}",
@@ -330,11 +351,13 @@ def supervise_game(args, root, state_dir, record, progress):
             if progress.visible:
                 progress.report("Opening the title screen...")
             try:
-                code = wait_for_client(java_command(version, saves, jvm_options=options), world, session, progress)
+                code = wait_for_client(java_command(version, saves, *game_args, jvm_options=options),
+                                       world, session, progress)
             except OSError:
                 if last_working is None:
                     raise
                 code = 1
+            game_args = ()
             if last_working is not None and not (session / "title-ready").is_file():
                 write_active(state_dir, last_working)
                 record = last_working
@@ -374,6 +397,7 @@ def main():
     launch.add_argument("--smoke-test", action="store_true")
     launch.add_argument("--installed-manifest", type=Path)
     launch.add_argument("--update-fixture", type=Path)
+    launch.add_argument("game_args", nargs=argparse.REMAINDER)
     rollback = stages.add_parser("rollback")
     for command in (install, launch, rollback):
         command.add_argument("--install", type=Path, required=True)

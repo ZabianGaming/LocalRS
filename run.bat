@@ -5,6 +5,7 @@ set "SAVE_DIR=%ROOT_DIR%saves"
 set "XP_RATE=%~1"
 set "LAUNCH_ARGS="
 if "%~1"=="--help" goto usage
+if exist "%ROOT_DIR%.release-manifest.json" goto packaged_updater
 
 if exist "%ROOT_DIR%world\world-server.jar" if exist "%ROOT_DIR%client.jar" (
   set "WORLD_DIR=%ROOT_DIR%world"
@@ -63,3 +64,17 @@ if not exist "%CACHE_DIR%\main_file_cache.dat2" (
 if not exist "%SAVE_DIR%" mkdir "%SAVE_DIR%"
 cd /d "%WORLD_DIR%"
 "%JAVA_BIN%" -Xmx3g -Ddarkan.singlePlayer=true -Ddarkan.cache.path="%CACHE_DIR%" -Ddarkan.save.path="%SAVE_DIR%" %XP_RATE_ARG% -cp "%WORLD_JAR%;%CLIENT_JAR%" com.rs.SinglePlayerLauncher %LAUNCH_ARGS%
+exit /b %ERRORLEVEL%
+
+:packaged_updater
+if not exist "%ROOT_DIR%updater\python.exe" (
+  echo The bundled updater is missing. Extract the complete Windows release.
+  exit /b 1
+)
+if "%~1"=="--rollback" goto packaged_rollback
+"%ROOT_DIR%updater\python.exe" -B "%ROOT_DIR%updater\install-update.py" launch --install "%ROOT_DIR%." -- %*
+exit /b %ERRORLEVEL%
+
+:packaged_rollback
+"%ROOT_DIR%updater\python.exe" -B "%ROOT_DIR%updater\install-update.py" rollback --install "%ROOT_DIR%."
+exit /b %ERRORLEVEL%

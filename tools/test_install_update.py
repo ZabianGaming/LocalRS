@@ -123,6 +123,17 @@ class InstallUpdateTests(unittest.TestCase):
                 with installer.lock_installation(self.state):
                     self.fail("Second lock acquired")
 
+    def test_packaged_launcher_uses_embedded_baseline_and_forwards_arguments(self):
+        path = self.root / installer.INSTALLED_MANIFEST
+        manifest = json.loads(self.args.legacy_manifest.read_text())
+        del manifest["fullArchive"]
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        self.assertEqual(installer.installed_manifest(self.root, None), path)
+        self.assertEqual(release_update.read_manifest(path, installed=True)["version"], "v0.19.0")
+        self.assertEqual(installer.game_options(["--", "25"]), (("-Ddarkan.xpRate=25",), ()))
+        self.assertEqual(installer.game_options(["--", "--join", "100.64.0.12", "43595"]),
+                         ((), ("--join", "100.64.0.12", "43595")))
+
     def test_launch_restores_previous_version_when_new_title_fails(self):
         version = "v0.19.1-" + "0" * 32
         candidate = self.state / "versions" / version
