@@ -37,6 +37,7 @@ public final class LocalCharacterMenu {
 	private List<Map.Entry<String, byte[]>> characters = List.of();
 	private boolean loadFailed;
 	private boolean creating;
+	private String guestError;
 	private int page;
 	private int nextComponent = FIRST_COMPONENT;
 
@@ -139,10 +140,13 @@ public final class LocalCharacterMenu {
 
 	private void update() {
 		boolean guest = LocalMultiplayerMenu.guestTarget() != null;
-		boolean enteringName = creating || guest;
+		boolean enteringName = creating;
 		int height = enteringName ? 194 : Math.max(160, 94 + Math.min(ROWS, characters.size()) * 53);
 		if (!enteringName && pageCount() > 1)
 			height += 20;
+		boolean showGuestError = guest && guestError != null;
+		if (showGuestError)
+			height += 34;
 		widgets[1].baseHeight = height + 22;
 		widgets[3].baseHeight = height;
 		widgets[4].baseHeight = height;
@@ -151,10 +155,12 @@ public final class LocalCharacterMenu {
 		for (int id : NAME_FIELD)
 			widgets[id].hidden = !enteringName;
 		widgets[44].basePositionY = enteringName ? 103 : height - 38;
-		widgets[44].hidden = loadFailed && !enteringName;
+		// Guests join with an existing character; new characters are created from the local list.
+		widgets[44].hidden = (loadFailed && !enteringName) || guest;
 		widgets[44].anObjectArray1386 = new Object[]{enteringName ? LocalLogin.LOGIN_CLICK_SCRIPT : OPEN_CREATE};
 		widgets[57].text = widgets[58].text = playLabel(guest, creating);
-		back.hidden = !enteringName;
+		back.hidden = !enteringName && !guest;
+		back.basePositionY = enteringName ? 160 : height - 38;
 		back.text = guest ? "Back to local" : "Back";
 		widgets[52].hidden = true;
 		for (int row = 0; row < ROWS; row++) {
@@ -176,8 +182,11 @@ public final class LocalCharacterMenu {
 		next.hidden = enteringName || page + 1 >= pageCount();
 		pageNumber.hidden = enteringName || pageCount() == 1;
 		pageNumber.text = (page + 1) + " / " + pageCount();
-		status.hidden = enteringName || !characters.isEmpty();
-		status.text = loadFailed ? "Could not read local characters." : "No characters yet.";
+		status.hidden = enteringName || (!characters.isEmpty() && !showGuestError);
+		status.text = showGuestError ? guestError
+				: loadFailed ? "Could not read local characters." : "No characters yet.";
+		status.basePositionY = showGuestError ? height - 80 : 54;
+		status.baseHeight = showGuestError ? 40 : 50;
 	}
 
 	static boolean handles(int script) {
@@ -185,8 +194,7 @@ public final class LocalCharacterMenu {
 	}
 
 	static boolean rosterVisible() {
-		return isCurrent() && !current.creating && LocalMultiplayerMenu.guestTarget() == null
-				&& !current.widgets[4].hidden && !current.widgets[5].hidden;
+		return isCurrent() && !current.creating && !current.widgets[4].hidden && !current.widgets[5].hidden;
 	}
 
 	private static boolean isCurrent() {
@@ -207,6 +215,7 @@ public final class LocalCharacterMenu {
 			}
 			case BACK -> {
 				LocalMultiplayerMenu.returnToLocal();
+				current.guestError = null;
 				current.creating = false;
 				current.refresh();
 			}
@@ -214,11 +223,15 @@ public final class LocalCharacterMenu {
 			case NEXT -> current.page++;
 			case SELECT -> {
 				int index = current.page * ROWS + (Integer) hook.params[1];
-				if (!current.creating && index < current.characters.size()) {
-					LocalLogin.setUsername(current.characters.get(index).getKey());
-					return new Object[]{LocalLogin.LOGIN_CLICK_SCRIPT};
-				}
-				return null;
+				if (current.creating || index >= current.characters.size())
+					return null;
+				String name = current.characters.get(index).getKey();
+				// A guest's save must reach the host before the game connection signs in with it.
+				current.guestError = LocalMultiplayerMenu.openGuestLink(name);
+				if (current.guestError != null)
+					break;
+				LocalLogin.setUsername(name);
+				return new Object[]{LocalLogin.LOGIN_CLICK_SCRIPT};
 			}
 			case SET_COLOR -> {
 				hook.source.color = (Integer) hook.params[1];
@@ -235,9 +248,11 @@ public final class LocalCharacterMenu {
 		if (!isCurrent())
 			return;
 		current.creating = false;
+		current.guestError = null;
 		LocalLogin.setUsername("");
 		current.widgets[70].text = "";
 		current.widgets[5].hidden = false;
+		current.refresh();
 		current.relayout();
 	}
 

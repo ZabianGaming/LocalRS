@@ -22,6 +22,7 @@ import com.mongodb.client.model.Indexes;
 import com.rs.game.World;
 import com.rs.Settings;
 import com.rs.db.local.LocalFileStore;
+import com.rs.db.local.LocalSaves;
 import com.rs.game.model.entity.player.Player;
 import com.rs.lib.db.DBItemManager;
 import com.rs.lib.file.JsonFileManager;
@@ -109,7 +110,7 @@ public class PlayerManager extends DBItemManager {
 	public void saveSync(Player account) {
 		try {
 			if (Settings.getConfig().isSinglePlayer()) {
-				LocalFileStore.writeAtomic("players/" + account.getUsername() + ".json", JsonFileManager.toJson(account));
+				LocalSaves.router().write(account.getUsername(), account.isGuestSave(), JsonFileManager.toJson(account));
 				return;
 			}
 			getDocs().findOneAndReplace(eq("username", account.getUsername()), Document.parse(JsonFileManager.toJson(account)), new FindOneAndReplaceOptions().upsert(true));
