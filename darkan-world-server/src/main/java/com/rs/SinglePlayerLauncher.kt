@@ -8,6 +8,9 @@ import java.io.File
 import java.net.InetSocketAddress
 import java.net.InetAddress
 import java.net.Socket
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.function.BooleanSupplier
 import java.util.function.Consumer
 import java.util.function.Function
 import java.util.function.Predicate
@@ -17,6 +20,7 @@ import kotlin.system.exitProcess
 /** Starts the local world and matching client in one JVM. */
 object SinglePlayerLauncher {
     private const val DEFAULT_WORLD_PORT = 43595
+    private const val RESTART_FOR_UPDATE = 42
 
     @JvmStatic
     fun main(args: Array<String>) {
@@ -25,6 +29,13 @@ object SinglePlayerLauncher {
             return
         }
         System.setProperty("darkan.singlePlayer", "true")
+        if (args.contentEquals(arrayOf("--verify-update"))) {
+            smokeTest()
+            Launcher.startWorld { println(it) }
+            waitForWorld(Settings.getConfig().worldInfo.port())
+            println("UPDATE PROBE PASSED: world ready, ${LocalCharacters.list().size} local character entries")
+            exitProcess(0)
+        }
         val joinTarget = try {
             when {
                 args.isEmpty() -> null
@@ -73,6 +84,16 @@ object SinglePlayerLauncher {
             }, "single-player-final-save"))
 
             report("Loading the game client")
+            if (System.getProperty("darkan.updater.session") != null) {
+                Class.forName("com.rs.jagex.LocalUpdateMenu")
+                    .getMethod("configure", BooleanSupplier::class.java, Runnable::class.java)
+                    .invoke(null, BooleanSupplier { LocalPeerAccess.invitedAddress().isNotEmpty() }, Runnable {
+                        check(LocalPeerAccess.invitedAddress().isEmpty()) { "Stop hosting before restarting." }
+                        Launcher.saveFilesSync()
+                        awaitUpdateWindow()
+                        exitProcess(RESTART_FOR_UPDATE)
+                    })
+            }
             Class.forName("com.rs.jagex.LocalMultiplayerMenu")
                 .getMethod("configure", Supplier::class.java, Consumer::class.java, Function::class.java)
                 .invoke(
@@ -91,6 +112,18 @@ object SinglePlayerLauncher {
             error.printStackTrace()
             runCatching { startup.getMethod("showFailure", String::class.java).invoke(null, stage) }
             exitProcess(1)
+        }
+    }
+
+    private fun awaitUpdateWindow() {
+        val session = Path.of(System.getProperty("darkan.updater.session"))
+        runCatching {
+            Files.writeString(session.resolve("restart-requested"), "ready")
+            val ready = session.resolve("progress-ready")
+            repeat(40) {
+                if (Files.exists(ready)) return
+                Thread.sleep(50)
+            }
         }
     }
 

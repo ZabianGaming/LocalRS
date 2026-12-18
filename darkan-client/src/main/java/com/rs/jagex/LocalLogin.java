@@ -90,6 +90,19 @@ final class LocalLogin {
 
 	static Object[] loginHookParams(HookRequest hook) {
 		int script = (Integer) hook.params[0];
+		if (LocalUpdateMenu.handles(script) && enabled()) {
+			LocalUpdateMenu.handle(hook, script);
+			return null;
+		}
+		if (LocalUpdateMenu.open() && enabled()) {
+			if (script == LOGIN_KEY_SCRIPT) {
+				LocalUpdateMenu.key(hook.typedKeyCode);
+				return null;
+			}
+			if (script == LOGIN_CLICK_SCRIPT || LocalCharacterMenu.handles(script)
+					|| LocalMultiplayerMenu.handles(script))
+				return null;
+		}
 		if (LocalMultiplayerMenu.handles(script) && enabled()) {
 			LocalMultiplayerMenu.handle(hook, script);
 			return null;
