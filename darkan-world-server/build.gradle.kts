@@ -29,6 +29,9 @@ repositories {
 dependencies {
 	implementation("rs.darkan:core:2.0.6")
 
+	testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
 	implementation("org.jetbrains.kotlin:kotlin-stdlib:$ktVer")
 	implementation("org.jetbrains.kotlin:kotlin-stdlib-common:$ktVer")
 	implementation("org.jetbrains.kotlin:kotlin-scripting-common:$ktVer")
@@ -83,4 +86,8 @@ publishing {
 		}
 		authentication.create("header", HttpHeaderAuthentication::class)
 	}
+}
+
+tasks.test {
+	useJUnitPlatform()
 }

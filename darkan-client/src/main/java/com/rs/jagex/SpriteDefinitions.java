@@ -92,8 +92,15 @@ public class SpriteDefinitions {
 		return sprites;
 	}
 	public static SpriteDefinitions getSprite(Index index, int archiveId, int fileId) {
-		byte[] data = index.getFile(archiveId, fileId);
-		return data == null ? null : decode(data)[0];
+		boolean sprites = index != null && (index == ProcessorSpecs.SPRITES_INDEX || index == IndexLoaders.SPRITES_INDEX);
+		int source = sprites ? TitleCornerIcons.glyphSource(archiveId) : archiveId;
+		byte[] data = index.getFile(source, fileId);
+		if (data == null)
+			return null;
+		SpriteDefinitions sprite = decode(data)[0];
+		if (sprites && TitleCornerIcons.isGlyph(archiveId))
+			TitleCornerIcons.cutOutGlyph(sprite);
+		return sprite;
 	}
 	public static SpriteDefinitions[] method1514(Index index_0, int i_1) {
 		byte[] bytes_3 = index_0.getFile(i_1, 0);
