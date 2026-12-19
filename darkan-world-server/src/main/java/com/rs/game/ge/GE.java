@@ -32,6 +32,7 @@ import com.rs.plugin.annotations.PluginEventHandler;
 import com.rs.plugin.handlers.ButtonClickHandler;
 import com.rs.plugin.handlers.NPCClickHandler;
 import com.rs.plugin.handlers.NPCInteractionDistanceHandler;
+import com.rs.utils.EconomyPrices;
 import com.rs.utils.ItemConfig;
 
 import java.util.HashSet;
@@ -159,7 +160,8 @@ public class GE {
                 e.getPlayer().soundEffect(4041, false);
             }
             case 171 -> {
-                e.getPlayer().getVars().setVar(VAR_FOR_PRICE_TEXT, Utils.clampI(e.getPlayer().getVars().getVar(VAR_FOR_PRICE_TEXT) + 1, 0, Integer.MAX_VALUE));
+                int price = e.getPlayer().getVars().getVar(VAR_FOR_PRICE_TEXT);
+                e.getPlayer().getVars().setVar(VAR_FOR_PRICE_TEXT, (int) Math.min(Integer.MAX_VALUE, (long) price + 1));
                 e.getPlayer().soundEffect(4041, false);
             }
             case 175 -> {
@@ -356,8 +358,9 @@ public class GE {
         }
         player.getVars().setVar(VAR_ITEM, itemId);
         player.getVars().setVar(VAR_ITEM_AMOUNT, amount);
-        player.getVars().setVar(VAR_FOR_PRICE_TEXT, ItemDefinitions.getDefs(itemId).getHighAlchPrice());
-        player.getVars().setVar(VAR_MEDIAN_PRICE, ItemDefinitions.getDefs(itemId).getHighAlchPrice());
+        int guidePrice = EconomyPrices.getPrice(itemId);
+        player.getVars().setVar(VAR_FOR_PRICE_TEXT, guidePrice);
+        player.getVars().setVar(VAR_MEDIAN_PRICE, guidePrice);
         player.getPackets().setIFText(OFFER_SELECTION, 143, ItemConfig.get(itemId).getExamine(new Item(itemId)));
         WorldDB.getGE().getBestOffer(itemId, player.getVars().getVar(VAR_IS_SELLING) == 1, offer -> player.getPackets().setIFText(OFFER_SELECTION, 143, ItemConfig.get(itemId).getExamine(new Item(itemId)) + "<br>" + "Best offer: " + (offer == null ? "None" : Utils.formatNumber(offer.getPrice()))));
     }
@@ -370,7 +373,7 @@ public class GE {
         int itemId = player.getVars().getVar(VAR_ITEM);
         int amount = player.getVars().getVar(VAR_ITEM_AMOUNT);
         int price = player.getVars().getVar(VAR_FOR_PRICE_TEXT);
-        int totalPrice = price * amount;
+        long totalPrice = (long) price * amount;
         if (player.getVars().getVar(VAR_IS_SELLING) == -1)
             return;
         if (box < 0 || box > 5) {
@@ -379,8 +382,8 @@ public class GE {
         }
         if (itemId <= 0)
             return;
-        if (totalPrice <= 0 || totalPrice > Integer.MAX_VALUE) {
-            player.sendMessage("Invalid total price.");
+        if (price <= 0 || totalPrice <= 0 || totalPrice > Integer.MAX_VALUE) {
+            player.sendMessage("The total offer price must be between 1 and 2,147,483,647 coins.");
             return;
         }
         if (amount <= 0) {

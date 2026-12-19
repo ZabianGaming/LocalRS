@@ -32,7 +32,7 @@ public class Offer {
 	private final int amount;
 	private final int price;
 	private int completedAmount;
-	private int totalGold;
+	private long totalGold;
 	private GE.GrandExchangeType currentType;
 	private final GE.OfferType offerType;
 	private boolean aborted = false;
@@ -149,7 +149,19 @@ public class Offer {
 			return false;
 		if ((!selling && price < other.getPrice()) || (itemId != other.getItemId()))
 			return false;
+		if (selling == other.selling || price <= 0 || other.price <= 0)
+			return false;
 		int numTransact = Math.min(amountLeft(), other.amountLeft());
+		// An offer's collection box contains one coin stack. Collect it before further sales would exceed the stack limit.
+		Offer seller = selling ? this : other;
+		int sellerCoinCapacity = Integer.MAX_VALUE - seller.processedItems.getNumberOf(995);
+		numTransact = Math.min(numTransact, sellerCoinCapacity / other.price);
+		if (!selling && price > other.price) {
+			int refundCapacity = Integer.MAX_VALUE - processedItems.getNumberOf(995);
+			numTransact = Math.min(numTransact, refundCapacity / (price - other.price));
+		}
+		if (numTransact <= 0)
+			return false;
 		int finalPrice = numTransact * other.price;
 
 		WorldDB.getLogs().logGE(this, other, numTransact, price);
@@ -164,7 +176,7 @@ public class Offer {
 			processedItems.add(new Item(995, finalPrice));
 			other.processedItems.add(new Item(itemId, numTransact));
 		} else {
-			int diff = (price * numTransact) - finalPrice;
+			int diff = (price - other.price) * numTransact;
 			if (diff > 0)
 				processedItems.add(new Item(995, diff));
 			processedItems.add(new Item(itemId, numTransact));
@@ -181,7 +193,8 @@ public class Offer {
 	}
 
 	public int getTotalGold() {
-		return totalGold;
+		// The original client displays a signed 32-bit total, while cumulative sale proceeds may be larger.
+		return (int) Math.min(Integer.MAX_VALUE, totalGold);
 	}
 
 	public GE.GrandExchangeType getCurrentType() {

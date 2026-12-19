@@ -98,13 +98,13 @@ public class PriceChecker {
 		ItemsContainer<Item> inv = player.getTempAttribs().getO("pcInvContainer");
 		if (pc == null || inv == null)
 			return;
-		int totalPrice = 0;
+		long totalPrice = 0;
 		int[] changedSlots = new int[itemsBefore.length];
 		int count = 0;
 		for (int index = 0; index < itemsBefore.length; index++) {
 			Item item = pc.array()[index];
 			if (item != null)
-				totalPrice += EconomyPrices.getPrice(item.getId()) * item.getAmount();
+				totalPrice = Math.min(Integer.MAX_VALUE, totalPrice + (long) EconomyPrices.getPrice(item.getId()) * item.getAmount());
 			if (itemsBefore[index] != item) {
 				changedSlots[count++] = index;
 				player.getPackets().sendVarc(700 + index, item == null ? 0 : EconomyPrices.getPrice(item.getId()));
@@ -114,7 +114,7 @@ public class PriceChecker {
 		int[] finalChangedSlots = new int[count];
 		System.arraycopy(changedSlots, 0, finalChangedSlots, 0, count);
 		refresh(player, finalChangedSlots);
-		player.getPackets().sendVarc(728, totalPrice);
+		player.getPackets().sendVarc(728, (int) totalPrice);
 	}
 
 	public static void refresh(Player player, int... slots) {

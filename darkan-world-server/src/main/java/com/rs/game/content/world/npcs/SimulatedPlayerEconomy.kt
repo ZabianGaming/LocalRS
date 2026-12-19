@@ -8,7 +8,6 @@ import com.rs.lib.util.Logger
 import com.rs.plugin.annotations.ServerStartupEvent
 import com.rs.utils.EconomyPrices
 import com.rs.utils.Ticks
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.random.Random
 
@@ -70,7 +69,7 @@ object SimulatedPlayerEconomy {
     private fun safePriceRange(guidePrice: Int, settings: SimulatedPlayerEconomySettings): IntRange {
         val lowPercent = settings.minimumGuidePricePercent.coerceIn(1, 10_000)
         val highPercent = settings.maximumGuidePricePercent.coerceIn(lowPercent, 10_000)
-        val low = max(1, (guidePrice.toLong() * lowPercent / 100L).toInt())
+        val low = (guidePrice.toLong() * lowPercent / 100L).coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
         val high = min(Int.MAX_VALUE.toLong(), guidePrice.toLong() * highPercent / 100L).toInt()
         return low..high
     }
