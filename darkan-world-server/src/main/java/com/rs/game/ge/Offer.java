@@ -31,6 +31,9 @@ public class Offer {
 	private final int itemId;
 	private final int amount;
 	private final int price;
+	private long placedAt;
+	private long deliveryAt;
+	private int deliveryPrice;
 	private int completedAmount;
 	private long totalGold;
 	private GE.GrandExchangeType currentType;
@@ -104,6 +107,36 @@ public class Offer {
 
 	public int getPrice() {
 		return price;
+	}
+
+	public boolean initializeDelivery(long now, int guidePrice) {
+		if (placedAt != 0)
+			return false;
+		placedAt = now;
+		if (!selling) {
+			GEDeliveryPricing.Quote quote = GEDeliveryPricing.quote(guidePrice, amount, price);
+			if (quote != null) {
+				deliveryAt = now + quote.delayMillis();
+				deliveryPrice = quote.price();
+			}
+		}
+		return true;
+	}
+
+	public long getPlacedAt() {
+		return placedAt;
+	}
+
+	public long getDeliveryAt() {
+		return deliveryAt;
+	}
+
+	public boolean fulfillDelivery(long now) {
+		if (selling || state != State.STABLE || deliveryPrice <= 0 || deliveryAt > now || amountLeft() <= 0)
+			return false;
+		Offer supplier = new Offer("ge_market", 0, true, itemId, amountLeft(), deliveryPrice, GE.OfferType.SELL);
+		supplier.setState(State.STABLE);
+		return process(supplier);
 	}
 
 	public int getBox() {

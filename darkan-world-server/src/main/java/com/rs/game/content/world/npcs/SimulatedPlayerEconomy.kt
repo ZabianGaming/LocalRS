@@ -30,6 +30,10 @@ data class SimulatedPlayerEconomySettings(
 object SimulatedPlayerEconomy {
     @Synchronized
     fun runCycle() {
+        WorldDB.getGE().execute(::runCycleLocked)
+    }
+
+    private fun runCycleLocked() {
         val settings = SimulatedPlayerPopulationManager.economySettings
         if (!settings.enabled) return
         val offers = WorldDB.getGE().getAllStableOffersSync()
@@ -38,10 +42,12 @@ object SimulatedPlayerEconomy {
         val ownersToUpdate = HashSet<String>()
         offers.shuffled().forEach { playerOffer ->
             if (playerOffer.owner.startsWith(BOT_OWNER_PREFIX) || playerOffer.amountLeft() <= 0) return@forEach
+            // Buy offers are handled by the GE's persistent delivery schedule.
+            if (!playerOffer.isSelling) return@forEach
             if (Random.nextInt(100) >= settings.fillChancePercent.coerceIn(0, 100)) return@forEach
 
             val guidePrice = EconomyPrices.getPrice(playerOffer.itemId)
-            if (guidePrice <= 0 || playerOffer.price !in safePriceRange(guidePrice, settings)) return@forEach
+            if (guidePrice <= 0 || playerOffer.price > guidePrice || playerOffer.price !in safePriceRange(guidePrice, settings)) return@forEach
 
             val amount = min(playerOffer.amountLeft(), settings.maxUnitsPerOffer.coerceIn(1, 100_000))
             val botOffer = Offer(
@@ -61,7 +67,7 @@ object SimulatedPlayerEconomy {
             }
         }
 
-        ownersToUpdate.forEach(GE::updateOffers)
+        ownersToUpdate.forEach(GE::notifyOffersChanged)
         if (ownersToUpdate.isNotEmpty())
             Logger.info(javaClass, "runCycle", "Bot economy updated ${ownersToUpdate.size} player GE offers")
     }

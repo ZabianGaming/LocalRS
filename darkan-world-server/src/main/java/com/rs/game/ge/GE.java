@@ -16,9 +16,11 @@
 //
 package com.rs.game.ge;
 
+import com.rs.Settings;
 import com.rs.cache.loaders.ItemDefinitions;
 import com.rs.cache.loaders.interfaces.IFEvents;
 import com.rs.db.WorldDB;
+import com.rs.engine.thread.AsyncTaskExecutor;
 import com.rs.game.World;
 import com.rs.game.content.interfacehandlers.ItemSelectInventory;
 import com.rs.game.content.skills.summoning.Familiar;
@@ -29,11 +31,13 @@ import com.rs.lib.net.ClientPacket;
 import com.rs.lib.util.Logger;
 import com.rs.lib.util.Utils;
 import com.rs.plugin.annotations.PluginEventHandler;
+import com.rs.plugin.annotations.ServerStartupEvent;
 import com.rs.plugin.handlers.ButtonClickHandler;
 import com.rs.plugin.handlers.NPCClickHandler;
 import com.rs.plugin.handlers.NPCInteractionDistanceHandler;
 import com.rs.utils.EconomyPrices;
 import com.rs.utils.ItemConfig;
+import com.rs.utils.Ticks;
 
 import java.util.HashSet;
 import java.util.List;
@@ -152,7 +156,10 @@ public class GE {
                 e.getPlayer().getVars().setVar(VAR_ITEM_AMOUNT, e.getPlayer().getVars().getVar(VAR_IS_SELLING) == 1 ? e.getPlayer().getInventory().getAmountOf(e.getPlayer().getVars().getVar(VAR_ITEM)) : Utils.clampI(e.getPlayer().getVars().getVar(VAR_ITEM_AMOUNT) + 1000, 0, Integer.MAX_VALUE));
                 e.getPlayer().soundEffect(4041, false);
             }
-            case 168 -> e.getPlayer().sendInputInteger("Enter amount", amount -> e.getPlayer().getVars().setVar(VAR_ITEM_AMOUNT, Utils.clampI(amount, 0, Integer.MAX_VALUE)));
+            case 168 -> e.getPlayer().sendInputInteger("Enter amount", amount -> {
+                e.getPlayer().getVars().setVar(VAR_ITEM_AMOUNT, Utils.clampI(amount, 0, Integer.MAX_VALUE));
+                refreshOfferDescription(e.getPlayer());
+            });
 
             //Price adjustments
             case 169 -> {
@@ -176,8 +183,10 @@ public class GE {
                 e.getPlayer().getVars().setVar(VAR_FOR_PRICE_TEXT, Utils.clampI((int) (e.getPlayer().getVars().getVar(VAR_FOR_PRICE_TEXT) * 0.95), 0, Integer.MAX_VALUE));
                 e.getPlayer().soundEffect(4041, false);
             }
-            case 177 ->
-                    e.getPlayer().sendInputInteger("Enter desired price", price -> e.getPlayer().getVars().setVar(VAR_FOR_PRICE_TEXT, Utils.clampI(price, 0, Integer.MAX_VALUE)));
+            case 177 -> e.getPlayer().sendInputInteger("Enter desired price", price -> {
+                e.getPlayer().getVars().setVar(VAR_FOR_PRICE_TEXT, Utils.clampI(price, 0, Integer.MAX_VALUE));
+                refreshOfferDescription(e.getPlayer());
+            });
 
             //Confirm offer
             case 186 -> {
@@ -194,6 +203,9 @@ public class GE {
             default ->
                     Logger.debug(GE.class, "mainInterface", "Unhandled GE button: " + e.getComponentId() + ", " + e.getSlotId());
 
+        }
+        switch (e.getComponentId()) {
+            case 155, 157, 160, 162, 164, 166, 169, 171, 175, 179, 181 -> refreshOfferDescription(e.getPlayer());
         }
     });
 
@@ -247,9 +259,14 @@ public class GE {
             player.abortDialogue();
             Familiar.sendLeftClickOption(player);
         });
+        updateOffers(player.getUsername());
     }
 
     public static void collectItems(Player player, int box, int slot, boolean noted) {
+        WorldDB.getGE().withMarketLock(() -> collectItemsLocked(player, box, slot, noted));
+    }
+
+    private static void collectItemsLocked(Player player, int box, int slot, boolean noted) {
         Offer offer = player.getGEOffers().get(box);
         player.soundEffect(4040, true);
         if (offer == null)
@@ -278,6 +295,18 @@ public class GE {
             player.soundEffect(2277, false);
             return;
         }
+        // Keep the inventory credit and collection-box change in the same character save.
+        if (Settings.getConfig().isSinglePlayer()) {
+            boolean credited = item.getId() == 995 ? player.getInventory().tryAddCoins(item.getAmount()) : player.getInventory().addItem(item);
+            if (!credited)
+                return;
+            offer.getProcessedItems().remove(new Item(orig.getId(), item.getAmount()));
+            if (offer.getProcessedItems().isEmpty() && offer.getState() != State.STABLE)
+                player.getGEOffers().remove(box);
+            WorldDB.getPlayers().saveSync(player);
+            updateGE(player);
+            return;
+        }
         player.getTempAttribs().setB("geLocked", true);
         offer.getProcessedItems().remove(new Item(orig.getId(), item.getAmount()));
         if (offer.getProcessedItems().isEmpty() && offer.getState() != State.STABLE) {
@@ -303,6 +332,10 @@ public class GE {
     }
 
     public static void clickBox(Player player, int box, boolean abort) {
+        WorldDB.getGE().withMarketLock(() -> clickBoxLocked(player, box, abort));
+    }
+
+    private static void clickBoxLocked(Player player, int box, boolean abort) {
         Offer offer = player.getGEOffers().get(box);
         if (offer == null)
             return;
@@ -310,15 +343,22 @@ public class GE {
             if (offer.getState() == State.FINISHED)
                 return;
             player.getTempAttribs().setB("geLocked", true);
-            WorldDB.getGE().remove(player.getUsername(), offer.getBox(), () -> {
+            offer.abort();
+            WorldDB.getGE().save(offer, () -> {
                 player.getTempAttribs().setB("geLocked", false);
-                offer.abort();
                 updateGE(player);
             });
             return;
         }
         player.getVars().setVar(VAR_CURR_BOX, box);
-        player.getPackets().setIFText(OFFER_SELECTION, 143, ItemConfig.get(offer.getItemId()).getExamine(new Item(offer.getItemId())));
+        String description = ItemConfig.get(offer.getItemId()).getExamine(new Item(offer.getItemId()));
+        if (!offer.isSelling() && offer.getState() == State.STABLE) {
+            String delivery = offer.getDeliveryAt() > 0
+                    ? GEDeliveryPricing.formatWait(offer.getDeliveryAt() - System.currentTimeMillis())
+                    : "Waiting for player trades";
+            description += "<br>Estimated delivery: " + delivery;
+        }
+        player.getPackets().setIFText(OFFER_SELECTION, 143, description);
         player.getPackets().setIFEvents(new IFEvents(OFFER_SELECTION, 206, -1, 0).enableRightClickOptions(0, 1));
         player.getPackets().setIFEvents(new IFEvents(OFFER_SELECTION, 208, -1, 0).enableRightClickOptions(0, 1));
     }
@@ -361,11 +401,43 @@ public class GE {
         int guidePrice = EconomyPrices.getPrice(itemId);
         player.getVars().setVar(VAR_FOR_PRICE_TEXT, guidePrice);
         player.getVars().setVar(VAR_MEDIAN_PRICE, guidePrice);
-        player.getPackets().setIFText(OFFER_SELECTION, 143, ItemConfig.get(itemId).getExamine(new Item(itemId)));
-        WorldDB.getGE().getBestOffer(itemId, player.getVars().getVar(VAR_IS_SELLING) == 1, offer -> player.getPackets().setIFText(OFFER_SELECTION, 143, ItemConfig.get(itemId).getExamine(new Item(itemId)) + "<br>" + "Best offer: " + (offer == null ? "None" : Utils.formatNumber(offer.getPrice()))));
+        player.getTempAttribs().setI("geBestOffer", 0);
+        refreshOfferDescription(player);
+        int selling = player.getVars().getVar(VAR_IS_SELLING);
+        WorldDB.getGE().getBestOffer(itemId, selling == 1, offer -> {
+            if (player.getVars().getVar(VAR_ITEM) == itemId && player.getVars().getVar(VAR_IS_SELLING) == selling) {
+                player.getTempAttribs().setI("geBestOffer", offer == null ? 0 : offer.getPrice());
+                refreshOfferDescription(player);
+            }
+        });
+    }
+
+    private static void refreshOfferDescription(Player player) {
+        int itemId = player.getVars().getVar(VAR_ITEM);
+        int selling = player.getVars().getVar(VAR_IS_SELLING);
+        if (itemId <= 0 || selling < 0)
+            return;
+        int bestPrice = player.getTempAttribs().getI("geBestOffer");
+        String description = ItemConfig.get(itemId).getExamine(new Item(itemId)) + "<br>Best offer: "
+                + (bestPrice <= 0 ? "None" : Utils.formatNumber(bestPrice));
+        if (selling == 0) {
+            int guide = EconomyPrices.getPrice(itemId);
+            int amount = player.getVars().getVar(VAR_ITEM_AMOUNT);
+            int bid = player.getVars().getVar(VAR_FOR_PRICE_TEXT);
+            GEDeliveryPricing.Quote quote = GEDeliveryPricing.quote(guide, amount, bid);
+            if (guide > 0) {
+                description += "<br>Instant buy: " + Utils.formatNumber(GEDeliveryPricing.instantPrice(guide)) + " each";
+                description += "<br>Estimated delivery: " + (quote == null ? "Waiting for player trades" : GEDeliveryPricing.formatWait(quote.delayMillis()));
+            }
+        }
+        player.getPackets().setIFText(OFFER_SELECTION, 143, description);
     }
 
     public static void confirmOffer(Player player) {
+        WorldDB.getGE().withMarketLock(() -> confirmOfferLocked(player));
+    }
+
+    private static void confirmOfferLocked(Player player) {
         if (player.getVars().getVar(VAR_IS_SELLING) == -1)
             return;
         int box = player.getVars().getVar(VAR_CURR_BOX);
@@ -378,6 +450,12 @@ public class GE {
             return;
         if (box < 0 || box > 5) {
             player.sendMessage("Invalid box selection " + box + ".");
+            return;
+        }
+        if (Settings.getConfig().isSinglePlayer())
+            WorldDB.getGE().getSync(player.getUsername());
+        if (player.getGEOffers().containsKey(box)) {
+            player.sendMessage("Collect or cancel your existing offer first.");
             return;
         }
         if (itemId <= 0)
@@ -395,7 +473,7 @@ public class GE {
             offer = new Offer(player.getUsername(), box, selling, itemId, amount, price, OfferType.SELL);
         else
             offer = new Offer(player.getUsername(), box, selling, itemId, amount, price, OfferType.BUY);
-
+        offer.initializeDelivery(System.currentTimeMillis(), EconomyPrices.getPrice(itemId));
 
         if (!deleteItems(player, offer)) {
             player.sendMessage("You don't have the items to cover the offer.");
@@ -407,27 +485,34 @@ public class GE {
         player.getTempAttribs().setB("geLocked", true);
         WorldDB.getGE().execute(() -> {
             Set<String> ownersNeedUpdate = new HashSet<>();
-            List<Offer> offers = WorldDB.getGE().getBestOffersSync(offer);
             offer.setState(State.STABLE);
-            if (offers == null || offers.isEmpty()) {
-                WorldDB.getGE().saveSync(offer);
-                updateGE(player);
-                player.getTempAttribs().setB("geLocked", false);
-                return;
-            }
-            for (Offer other : offers)
-                if (offer.process(other)) {
-                    WorldDB.getGE().saveSync(other);
-                    ownersNeedUpdate.add(other.getOwner());
-                }
-            if (offer.getState() == State.STABLE)
-                WorldDB.getGE().saveSync(offer);
+            matchPlayerOffers(offer, ownersNeedUpdate);
+            long now = System.currentTimeMillis();
+            offer.fulfillDelivery(now);
+            WorldDB.getGE().saveSync(offer);
+            if (!offer.isSelling() && offer.getState() == State.STABLE && offer.getDeliveryAt() > 0)
+                player.sendMessage("Estimated GE delivery: " + GEDeliveryPricing.formatWait(offer.getDeliveryAt() - now) + ".");
             updateGE(player);
             player.getTempAttribs().setB("geLocked", false);
             if (!ownersNeedUpdate.isEmpty())
                 for (String username : ownersNeedUpdate)
-                    GE.updateOffers(username);
+                    GE.notifyOffersChanged(username);
         });
+    }
+
+    private static boolean matchPlayerOffers(Offer offer, Set<String> updatedOwners) {
+        List<Offer> matches = WorldDB.getGE().getBestOffersSync(offer);
+        if (matches == null)
+            return false;
+        boolean matched = false;
+        for (Offer other : matches) {
+            if (!offer.getOwner().equals(other.getOwner()) && offer.process(other)) {
+                WorldDB.getGE().saveSync(other);
+                updatedOwners.add(other.getOwner());
+                matched = true;
+            }
+        }
+        return matched;
     }
 
     private static boolean deleteItems(Player player, Offer offer) {
@@ -470,16 +555,37 @@ public class GE {
     }
 
     public static void updateOffers(String username) {
+        refreshOffers(username, false);
+    }
+
+    public static void notifyOffersChanged(String username) {
+        refreshOffers(username, true);
+    }
+
+    private static void refreshOffers(String username, boolean notify) {
         Player player = World.getPlayerByUsername(username);
         if (player != null)
             WorldDB.getGE().get(username, offers -> {
-                boolean diff = false;
+                if (offers == null)
+                    return;
+                boolean diff = notify;
+                Set<String> updatedOwners = new HashSet<>();
                 Map<Integer, Offer> prev = player.getGEOffers();
                 for (Offer offer : offers) {
                     if (offer == null)
                         continue;
-                    if (prev.get(offer.getBox()) != null && offer.amountLeft() != prev.get(offer.getBox()).amountLeft() || offer.getState() != prev.get(offer.getBox()).getState())
+                    Offer previous = prev.get(offer.getBox());
+                    if (previous == null || offer.amountLeft() != previous.amountLeft() || offer.getState() != previous.getState())
                         diff = true;
+                    if (offer.getState() == State.STABLE) {
+                        long now = System.currentTimeMillis();
+                        boolean scheduled = offer.initializeDelivery(now, EconomyPrices.getPrice(offer.getItemId()));
+                        boolean matched = !notify && matchPlayerOffers(offer, updatedOwners);
+                        boolean fulfilled = offer.fulfillDelivery(now);
+                        if (scheduled || fulfilled || matched)
+                            WorldDB.getGE().saveSync(offer);
+                        diff |= fulfilled || matched;
+                    }
                 }
                 player.setGEOffers(offers);
                 updateGE(player);
@@ -495,7 +601,38 @@ public class GE {
                         player.soundEffect(4042, false);
                         player.sendMessage("One or more of your grand exchange offers has been updated.");
                     }
+                updatedOwners.forEach(GE::notifyOffersChanged);
             });
+    }
+
+    public static void processDeliveries(long now) {
+        WorldDB.getGE().execute(() -> {
+            Set<String> updatedOwners = new HashSet<>();
+            for (Offer snapshot : WorldDB.getGE().getAllStableOffersSync()) {
+                // Another offer in this cycle can already have traded with this one.
+                List<Offer> ownerOffers = WorldDB.getGE().getSync(snapshot.getOwner());
+                if (ownerOffers == null)
+                    continue;
+                Offer offer = ownerOffers.stream()
+                        .filter(candidate -> candidate.getBox() == snapshot.getBox()).findFirst().orElse(null);
+                if (offer == null || offer.getState() != State.STABLE)
+                    continue;
+                boolean scheduled = offer.initializeDelivery(now, EconomyPrices.getPrice(offer.getItemId()));
+                boolean matched = !offer.isSelling() && offer.getDeliveryAt() > 0 && offer.getDeliveryAt() <= now
+                        && matchPlayerOffers(offer, updatedOwners);
+                boolean fulfilled = offer.fulfillDelivery(now);
+                if (scheduled || fulfilled || matched)
+                    WorldDB.getGE().saveSync(offer);
+                if (fulfilled || matched)
+                    updatedOwners.add(offer.getOwner());
+            }
+            updatedOwners.forEach(GE::notifyOffersChanged);
+        });
+    }
+
+    @ServerStartupEvent(ServerStartupEvent.Priority.POST_PROCESS)
+    public static void startDeliveryChecks() {
+        AsyncTaskExecutor.schedule(() -> processDeliveries(System.currentTimeMillis()), Ticks.fromSeconds(10), Ticks.fromSeconds(30));
     }
 
     private static void updateGE(Player player) {

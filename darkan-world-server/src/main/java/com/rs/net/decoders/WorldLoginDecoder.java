@@ -222,7 +222,8 @@ public final class WorldLoginDecoder extends Decoder {
 				Logger.handle(WorldLoginDecoder.class, "login", "Could not decode guest save for " + account.getUsername(), e);
 				guestResult = PlayerManager.PlayerResult.error();
 			}
-			completeLogin(account, true, guestResult, displayMode, screenWidth, screenHeight, mInformation, isaacKeys);
+			PlayerManager.PlayerResult linkedGuest = guestResult;
+			WorldDB.getGE().withMarketLock(() -> completeLogin(account, true, linkedGuest, displayMode, screenWidth, screenHeight, mInformation, isaacKeys));
 			return consumedBytes;
 		}
 
