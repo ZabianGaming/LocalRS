@@ -43,10 +43,12 @@ jobs:
 
       - name: Check inputs
         run: |
-          if gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "::error::Release $VERSION already exists."
-            exit 1
-          fi
+          for tag in "$VERSION" "updates-$VERSION"; do
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "::error::Release $tag already exists."
+              exit 1
+            fi
+          done
           if [ ! -f "docs/releases/$VERSION.md" ]; then
             echo "::error::Release notes docs/releases/$VERSION.md are missing."
             exit 1
@@ -67,7 +69,7 @@ jobs:
 
       - name: Download ${{ inputs.base }} archives
         run: |
-          mkdir -p base out
+          mkdir -p base out updates
           gh release download "$BASE" --repo "$BASE_REPOSITORY" --dir base \
             --pattern "Single-RS-2012-$BASE-linux-x64.tar.gz" \
             --pattern "Single-RS-2012-$BASE-windows-x64.zip" \
@@ -111,17 +113,32 @@ jobs:
           python3 tools/release-update.py build \
             --base "base/Single-RS-2012-$BASE-windows-x64.zip" \
             --archive "out/Single-RS-2012-$VERSION-windows-x64.zip" \
-            --version "$VERSION" --commit "$GITHUB_SHA" --out out "${args[@]}"
+            --version "$VERSION" --commit "$GITHUB_SHA" --out out --payload-out updates "${args[@]}"
           previous=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts \
             --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')
           if [ -n "$previous" ]; then
             git diff --binary "$previous" "$GITHUB_SHA" -- > "out/localrs-$VERSION-source.patch"
           fi
-          test "$(find out -maxdepth 1 -type f | wc -l)" -le 1000
-          test -z "$(find out -maxdepth 1 -type f -size +2147483647c -print -quit)"
+          # GitHub allows 1000 assets per release, each under 2 GiB.
+          for folder in out updates; do
+            test "$(find "$folder" -maxdepth 1 -type f | wc -l)" -le 1000
+            test -z "$(find "$folder" -maxdepth 1 -type f -size +2147483647c -print -quit)"
+          done
+          test -z "$(find out -maxdepth 1 -name '*.bin' -print -quit)"
 
       - name: Publish ${{ inputs.version }}
         run: |
+          # The incremental payloads go on their own pre-release, published first so the version
+          # release's manifest never points at payloads that are not uploaded yet. A pre-release is
+          # never the latest release the in-game updater reads, and its assets stay downloadable.
+          if [ -n "$(find updates -maxdepth 1 -type f -print -quit)" ]; then
+            gh release create "updates-$VERSION" updates/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --prerelease --latest=false \
+              --title "Single RS 2012 $VERSION update files" \
+              --notes "Incremental files for the in-game updater. Download the $VERSION release to install or play."
+          fi
           gh release create "$VERSION" out/* \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \

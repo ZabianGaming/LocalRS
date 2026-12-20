@@ -19,6 +19,11 @@ INSTALLED_MANIFEST = ".release-manifest.json"
 TAG = r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 DIGEST = r"[0-9a-f]{64}"
 COMMIT = r"[0-9a-f]{40}"
+# Payloads live on a pre-release per version, updates-vX.Y.Z, apart from the player-facing release.
+# Releases up to v0.19.2 hosted them on the version release itself, and later manifests still
+# carry those references forward.
+UPDATES_PREFIX = "updates-"
+PAYLOAD_RELEASE = rf"(?:{UPDATES_PREFIX})?{TAG}"
 REQUIRED = {"client.jar", "world/world-server.jar", "run.bat"}
 TOP_FILES = REQUIRED | {"README.md", "README-WINDOWS.txt", "LICENSE"}
 PRIVATE_NAMES = {"worldconfig.json", "uid.dat", "random.dat"}
@@ -134,8 +139,8 @@ def read_manifest(path, *, installed=False):
             raise ValueError(f"Invalid manifest entry: {entry['path']!r}")
         payload = entry.get("payload")
         if payload is not None and (
-            not matched(payload["release"], TAG)
-            or version_parts(payload["release"]) > version_parts(version)
+            not matched(payload["release"], PAYLOAD_RELEASE)
+            or version_parts(payload["release"].removeprefix(UPDATES_PREFIX)) > version_parts(version)
             or payload["asset"] != f"localrs-{entry['sha256']}.bin"
         ):
             raise ValueError(f"Invalid payload: {entry['path']!r}")
@@ -191,6 +196,8 @@ def build(args):
 
     entries = []
     args.out.mkdir(parents=True, exist_ok=True)
+    args.payload_out.mkdir(parents=True, exist_ok=True)
+    payload_release = f"{UPDATES_PREFIX}{args.version}"
     with zipfile.ZipFile(args.archive) as target, zipfile.ZipFile(args.base) as base:
         base_members = zip_members(base)
         for path, member in sorted(zip_members(target).items()):
@@ -205,8 +212,8 @@ def build(args):
                     and metadata(base, old)["sha256"] == entry["sha256"]):
                 continue
             asset = f"localrs-{entry['sha256']}.bin"
-            entry["payload"] = {"release": args.version, "asset": asset}
-            with target.open(member) as source, (args.out / asset).open("xb") as output:
+            entry["payload"] = {"release": payload_release, "asset": asset}
+            with target.open(member) as source, (args.payload_out / asset).open("xb") as output:
                 shutil.copyfileobj(source, output)
             previous_payloads[key] = entry["payload"]
 
@@ -286,7 +293,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     generator = commands.add_parser("build")
-    for option in ("archive", "base", "out"):
+    for option in ("archive", "base", "out", "payload-out"):
         generator.add_argument(f"--{option}", type=Path, required=True)
     generator.add_argument("--version", required=True)
     generator.add_argument("--commit", required=True)

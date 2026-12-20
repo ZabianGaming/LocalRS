@@ -70,6 +70,25 @@ class TitleUpdateTests(unittest.TestCase):
         self.assertFalse((self.session / "ready").exists())
         self.assertFalse((self.session / "assets" / self.asset).exists())
 
+    def test_downloads_payloads_from_their_updates_release(self):
+        manifest = json.loads(self.target.read_text())
+        manifest["files"][0]["payload"]["release"] = "updates-v0.19.1"
+        self.target.write_text(json.dumps(manifest))
+        with contextlib.redirect_stdout(io.StringIO()):
+            title_update.check(self.session, self.settings, self.fixture)
+        urls = []
+
+        def github(url):
+            urls.append(url)
+            return io.BytesIO(self.content)
+
+        with patch.object(title_update, "github_open", side_effect=github):
+            with contextlib.redirect_stdout(io.StringIO()):
+                title_update.download(self.session, None)
+        self.assertEqual(urls, [f"https://github.com/{title_update.REPOSITORY}/releases/download/"
+                                f"updates-v0.19.1/{self.asset}"])
+        self.assertEqual((self.session / "assets" / self.asset).read_bytes(), self.content)
+
     def test_github_manifest_digest_is_checked(self):
         manifest = self.target.read_bytes()
         release = {"tag_name": "v0.19.1", "body": "- <em>Release notes</em>",
