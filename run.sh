@@ -56,6 +56,8 @@ fi
 mkdir -p "$SAVE_DIR"
 cd "$WORLD_DIR"
 exec "$JAVA_BIN" -Xmx3g \
+    --enable-native-access=ALL-UNNAMED \
+    -Dio.netty.noUnsafe=true \
     -Ddarkan.singlePlayer=true \
     -Ddarkan.cache.path="$CACHE_DIR" \
     -Ddarkan.save.path="$SAVE_DIR" \

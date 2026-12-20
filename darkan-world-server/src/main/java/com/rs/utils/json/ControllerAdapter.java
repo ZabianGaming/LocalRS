@@ -20,7 +20,6 @@ import com.rs.utils.ClassScanner;
 import com.google.gson.*;
 import com.rs.game.model.entity.player.Controller;
 import com.rs.lib.util.Logger;
-import com.rs.lib.util.Utils;
 import com.rs.plugin.annotations.PluginEventHandler;
 import com.rs.plugin.annotations.ServerStartupEvent;
 import com.rs.plugin.annotations.ServerStartupEvent.Priority;
@@ -41,6 +40,8 @@ public class ControllerAdapter implements JsonSerializer<Controller>, JsonDeseri
 		try {
 			List<Class<?>> classes = ClassScanner.getSubClasses("com.rs", Controller.class);
 			for (Class<?> clazz : classes) {
+				if (clazz.isAnonymousClass() || clazz.isLocalClass())
+					continue;
 				if (CONTROLLER_CLASSES.put(clazz.getSimpleName(), clazz) != null)
 					Logger.error(ControllerAdapter.class, "init", "Duplicate controller class: " + clazz.getName());
 			}
@@ -52,6 +53,8 @@ public class ControllerAdapter implements JsonSerializer<Controller>, JsonDeseri
 
 	@Override
 	public JsonElement serialize(Controller controller, Type type, JsonSerializationContext context) {
+		if (controller.getClass().isAnonymousClass() || controller.getClass().isLocalClass())
+			return JsonNull.INSTANCE;
 		JsonObject result = new JsonObject();
 		result.add("type", new JsonPrimitive(controller.getClass().getSimpleName()));
 		result.add("properties", context.serialize(controller, controller.getClass()));
@@ -62,6 +65,9 @@ public class ControllerAdapter implements JsonSerializer<Controller>, JsonDeseri
 	public Controller deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
 		JsonObject jsonObject = json.getAsJsonObject();
 		String type = jsonObject.get("type").getAsString();
+		// Older saves wrote an empty type and no usable properties for anonymous controllers.
+		if (type.isEmpty())
+			return null;
 		JsonElement element = jsonObject.get("properties");
 		Class<?> clazz = CONTROLLER_CLASSES.get(type);
 		if (clazz == null) {

@@ -64,7 +64,7 @@ if not exist "%CACHE_DIR%\main_file_cache.dat2" (
 
 if not exist "%SAVE_DIR%" mkdir "%SAVE_DIR%"
 cd /d "%WORLD_DIR%"
-"%JAVA_BIN%" -Xmx3g -Ddarkan.singlePlayer=true -Ddarkan.cache.path="%CACHE_DIR%" -Ddarkan.save.path="%SAVE_DIR%" %XP_RATE_ARG% -cp "%WORLD_JAR%;%CLIENT_JAR%" com.rs.SinglePlayerLauncher %LAUNCH_ARGS%
+"%JAVA_BIN%" -Xmx3g --enable-native-access=ALL-UNNAMED -Dio.netty.noUnsafe=true -Ddarkan.singlePlayer=true -Ddarkan.cache.path="%CACHE_DIR%" -Ddarkan.save.path="%SAVE_DIR%" %XP_RATE_ARG% -cp "%WORLD_JAR%;%CLIENT_JAR%" com.rs.SinglePlayerLauncher %LAUNCH_ARGS%
 exit /b %ERRORLEVEL%
 
 :packaged_updater
