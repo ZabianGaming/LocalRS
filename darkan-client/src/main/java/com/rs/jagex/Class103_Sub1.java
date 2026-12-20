@@ -1,33 +1,7 @@
 package com.rs.jagex;
 
-import java.awt.*;
-import java.awt.image.PixelGrabber;
-
 public class Class103_Sub1 extends Class103 {
 
-	static NativeSprite method14490(byte[] bytes_0) {
-		if (bytes_0 == null)
-			throw new RuntimeException("");
-		while (true)
-			try {
-				Image image_3 = Toolkit.getDefaultToolkit().createImage(bytes_0);
-				MediaTracker mediatracker_4 = new MediaTracker(SubInterface.suppliedApplet);
-				mediatracker_4.addImage(image_3, 0);
-				mediatracker_4.waitForAll();
-				int i_5 = image_3.getWidth(SubInterface.suppliedApplet);
-				int i_6 = image_3.getHeight(SubInterface.suppliedApplet);
-				if (!mediatracker_4.isErrorAny() && i_5 >= 0 && i_6 >= 0) {
-					int[] ints_7 = new int[i_5 * i_6];
-					PixelGrabber pixelgrabber_8 = new PixelGrabber(image_3, 0, 0, i_5, i_6, ints_7, 0, i_5);
-					pixelgrabber_8.grabPixels();
-					NativeSprite nativesprite_2 = Renderers.CURRENT_RENDERER.createNativeSprite(ints_7, i_5, i_5, i_6);
-					return nativesprite_2;
-				}
-
-				throw new RuntimeException("");
-			} catch (InterruptedException ignored) {
-			}
-	}
 	Shader aClass101_9148;
 	Node_Sub21_Sub1 aNode_Sub21_Sub1_9144;
 	Node_Sub21_Sub1 aNode_Sub21_Sub1_9145;

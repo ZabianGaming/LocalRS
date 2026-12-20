@@ -168,7 +168,8 @@ def java_command(version, saves, *options, jvm_options=()):
     client = checked_path(version, "client.jar")
     server = checked_path(version, "world/world-server.jar")
     return [
-        str(java), "-Xmx3g", "-Ddarkan.singlePlayer=true",
+        str(java), "-Xmx3g", "--enable-native-access=ALL-UNNAMED", "-Dio.netty.noUnsafe=true",
+        "-Ddarkan.singlePlayer=true",
         f"-Ddarkan.cache.path={cache}", f"-Ddarkan.save.path={saves}", *jvm_options,
         "-cp", os.pathsep.join((str(server), str(client))),
         "com.rs.SinglePlayerLauncher", *options,

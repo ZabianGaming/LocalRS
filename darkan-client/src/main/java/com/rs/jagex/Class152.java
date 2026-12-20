@@ -121,10 +121,7 @@ public abstract class Class152 {
 	public static NativeSprite method2600(Index index_0, int i_1) {
 		NativeSprite nativesprite_3 = (NativeSprite) Class299.aClass229_3545.get(i_1);
 		if (nativesprite_3 == null) {
-			if (IndexLoaders.USING_JAGEX_IMAGE_FORMAT)
-				nativesprite_3 = Renderers.CURRENT_RENDERER.method8444(SpriteDefinitions.method1515(index_0, i_1), true);
-			else
-				nativesprite_3 = Class103_Sub1.method14490(index_0.getFile(i_1));
+			nativesprite_3 = Renderers.CURRENT_RENDERER.method8444(SpriteDefinitions.method1515(index_0, i_1), true);
 			Class299.aClass229_3545.put(nativesprite_3, i_1);
 		}
 		return nativesprite_3;

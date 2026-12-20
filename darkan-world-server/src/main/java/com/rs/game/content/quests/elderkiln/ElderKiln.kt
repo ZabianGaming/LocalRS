@@ -80,7 +80,5 @@ fun mapElderKiln() {
     onLogin {
         if (!Quest.ELDER_KILN.isImplemented)
             it.player.vars.setVarBit(tzhaar2_jeh_showing, 1)
-        else
-            it.player.setQuestStage(Quest.ELDER_KILN, STAGE_ESCORT_GAAL_KILN)
     }
 }

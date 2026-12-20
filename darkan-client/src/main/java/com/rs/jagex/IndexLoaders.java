@@ -77,7 +77,6 @@ public class IndexLoaders {
 	public static QuickchatCategoryLoader QUICK_CHAT_CATEGORY_LOADER;
 	public static QuickchatMessageLoader QUICK_CHAT_MESSAGE_LOADER;
 	static LoadingStage LOADING_STAGE;
-	static boolean USING_JAGEX_IMAGE_FORMAT;
 
 	public static int initializeGame() {
 		int i;
@@ -97,8 +96,8 @@ public class IndexLoaders {
 				return 0;
 
 			Node_Sub17_Sub1.method15402(0, null, true);
-			USING_JAGEX_IMAGE_FORMAT = !NodeCollection.method8145();
-			LOADING_FONT_INDEX = loadIndex(USING_JAGEX_IMAGE_FORMAT ? IndexReference.INDEX_34 : IndexReference.INDEX_32, false, 1);
+			// Use the game's native loading sprites to preserve their colors and transparency.
+			LOADING_FONT_INDEX = loadIndex(IndexReference.INDEX_34, false, 1);
 			GAME_TIPS_INDEX = loadIndex(IndexReference.INDEX_33, false, 1);
 			FONT_METRICS_INDEX = loadIndex(IndexReference.INDEX_13, false, 1);
 		}
@@ -108,7 +107,7 @@ public class IndexLoaders {
 		if (LoadingStage.aClass387_4695 == LOADING_STAGE) {
 			bool_10 = GAME_TIPS_INDEX.isValid();
 			i_2 = Class492.aClass327_Sub1Array5777[IndexReference.INDEX_33.method1781()].method12543();
-			i_2 += Class492.aClass327_Sub1Array5777[USING_JAGEX_IMAGE_FORMAT ? IndexReference.INDEX_34.method1781() : IndexReference.INDEX_32.method1781()].method12543();
+			i_2 += Class492.aClass327_Sub1Array5777[IndexReference.INDEX_34.method1781()].method12543();
 			i_2 += Class492.aClass327_Sub1Array5777[IndexReference.INDEX_13.method1781()].method12543();
 			i_2 += bool_10 ? 100 : GAME_TIPS_INDEX.getCompletion();
 			if (i_2 != 400)

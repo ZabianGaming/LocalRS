@@ -31,7 +31,10 @@ class CutscenePresenter {
     }
 
     fun stop() {
+        val cutscene = currentCutscene
         currentCutscene = null
+        if (cutscene?.started == true)
+            cutscene.stop()
     }
 }
 
