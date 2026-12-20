@@ -41,7 +41,7 @@ public class MaxD extends Conversation {
 		addOptions("startOps", "What would you like to say?", ops -> {
 			ops.add("Who are you?", new Dialogue()
 					.addPlayer(HeadE.CONFUSED, "Who are you?")
-					.addNPC(max, HeadE.CHEERFUL_EXPOSITION, "Oh, sorry - I'm "+max.getCurrName()+". Some say I'm a bit obsessed with skilling.")
+					.addNPC(max, HeadE.CHEERFUL_EXPOSITION, "Oh, sorry - I'm Max. Some say I'm a bit obsessed with skilling.")
 					.addPlayer(HeadE.CHEERFUL, "And I'm " + player.getDisplayName() + ", nice to meet you.")
 					.addNPC(max, HeadE.CONFUSED, "Indeed, so can I help you with anything?")
 					.addGotoStage("startOps", this));

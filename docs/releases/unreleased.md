@@ -1,5 +1,8 @@
 # Unreleased changes
 
+- Give Max his own NPC name and combat level without looking up player highscores (#26).
+- Decode loading sprites with ImageIO to avoid the legacy JPEG decoder error, allow the game's native libraries to load, and run Netty without deprecated Unsafe memory access (#26).
+
 - Accept `run.bat --smoke-test` in source checkouts and Windows installations without the updater.
 - Use the built game JARs when starting `run.bat` from a Windows source checkout.
 - Document post-release cleanup for the Windows development lab.
