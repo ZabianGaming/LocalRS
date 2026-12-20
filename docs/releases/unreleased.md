@@ -1,6 +1,7 @@
 # Unreleased changes
 
 - Give Max his own NPC name and combat level without looking up player highscores (#26).
+- Preserve progress when leaving and rejoining the Elder Kiln egg-hatching scene, and remove its duplicate controller warning at startup (#26).
 - Use the game's native loading artwork without probing the legacy JPEG decoder. Allow the game's native libraries to load and run Netty without deprecated Unsafe memory access (#26).
 
 - Accept `run.bat --smoke-test` in source checkouts and Windows installations without the updater.
