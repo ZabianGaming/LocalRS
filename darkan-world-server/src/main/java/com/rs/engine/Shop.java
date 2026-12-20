@@ -29,6 +29,7 @@ import com.rs.lib.util.Utils;
 import com.rs.plugin.annotations.PluginEventHandler;
 import com.rs.plugin.handlers.ButtonClickHandler;
 import com.rs.utils.ItemConfig;
+import com.rs.utils.EconomyPrices;
 import com.rs.utils.shop.ShopItem;
 
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -247,14 +248,21 @@ public class Shop {
 	}
 
 	public void sendCustomPrices(Player player) {
-		if (player.getTempAttribs().<Shop>getO("Shop") != this || !player.getTempAttribs().getB("shop_buying"))
+		if (player.getTempAttribs().<Shop>getO("Shop") != this)
 			return;
-		for (int i = 0;i < mainStock.length;i++) {
-			if (mainStock[i] == null)
-				continue;
-			//player.getPackets().setIFSprite(1265, 24, i, 592);
-			if (mainStock[i].getCustomPrice() > 0)
-				player.getPackets().setIFText(1265, 23, i, Utils.kmify(mainStock[i].getCustomPrice()));
+		if (player.getTempAttribs().getB("shop_buying")) {
+			for (int i = 0; i < getStoreSize(); i++) {
+				ShopItem item = i < mainStock.length ? mainStock[i] : generalStock[i - mainStock.length];
+				if (item != null && (item.getCustomPrice() > 0 || (isGeneralStore() && currency == 995)))
+					player.getPackets().setIFText(1265, 23, i, Utils.kmify(getBuyPrice(item)));
+			}
+		} else if (isGeneralStore() && currency == 995) {
+			Item[] inventory = player.getInventory().getItems().array();
+			for (int i = 0; i < inventory.length; i++) {
+				Item item = inventory[i];
+				if (item != null && item.getId() != currency && ItemConstants.isTradeable(item))
+					player.getPackets().setIFText(1265, 23, i, Utils.kmify(getSellPrice(item)));
+			}
 		}
 	}
 
@@ -358,6 +366,8 @@ public class Shop {
 	private boolean addItem(int itemId, int quantity) {
 		for (ShopItem item : mainStock)
 			if (item != null && item.getItem().getId() == itemId) {
+				if ((long) item.getItem().getAmount() + quantity > Integer.MAX_VALUE)
+					return false;
 				item.getItem().setAmount(item.getItem().getAmount() + quantity);
 				refreshShop();
 				return true;
@@ -367,6 +377,8 @@ public class Shop {
 				if (item == null)
 					continue;
 				if (item.getItem().getId() == itemId) {
+					if ((long) item.getItem().getAmount() + quantity > Integer.MAX_VALUE)
+						return false;
 					item.getItem().setAmount(item.getItem().getAmount() + quantity);
 					refreshShop();
 					return true;
@@ -388,7 +400,7 @@ public class Shop {
 			player.sendMessage("You cannot sell items to this shop.");
 			return;
 		}
-		if (player.getInventory().getItemsContainerSize() < slotId)
+		if (slotId < 0 || slotId >= player.getInventory().getItemsContainerSize() || quantity <= 0)
 			return;
 		Item item = player.getInventory().getItem(slotId);
 		if (item == null)
@@ -406,21 +418,26 @@ public class Shop {
 			return;
 		}
 		int numberOff = player.getInventory().getItems().getNumberOf(originalId);
-		if (quantity > numberOff)
-			quantity = numberOff;
+		quantity = Math.min(quantity, numberOff);
+		if (quantity <= 0 || !player.getControllerManager().canDeleteInventoryItem(originalId, quantity))
+			return;
+		long total = (long) getSellPrice(item) * quantity;
+		if (total <= 0 || total > Integer.MAX_VALUE || (currency == 995
+				? !player.getInventory().canAcceptCoins((int) total)
+				: (long) player.getInventory().getNumberOf(currency) + total > Integer.MAX_VALUE)) {
+			player.sendMessage("The sale proceeds are too large. Try selling fewer items.");
+			return;
+		}
 		if (!addItem(item.getId(), quantity)) {
 			player.sendMessage("Shop is currently full.");
 			return;
 		}
-		if ((player.getInventory().getNumberOf(currency) + (getSellPrice(item)*quantity)) < 0 || (player.getInventory().getNumberOf(currency)+(getSellPrice(item)*quantity)) > Integer.MAX_VALUE)
-			player.sendMessage("Looks like we need an eco reset..");
-		else {
-			player.getInventory().deleteItem(originalId, quantity);
-			if (currency == 995)
-				player.getInventory().addCoins(getSellPrice(item) * quantity);
-			else
-				player.getInventory().addItem(currency, getSellPrice(item) * quantity);
-		}
+		player.getInventory().deleteItem(originalId, quantity);
+		if (currency == 995)
+			player.getInventory().addCoins((int) total);
+		else
+			player.getInventory().addItem(currency, (int) total);
+		sendCustomPrices(player);
 	}
 
 	public void sendValue(Player player, int slotId) {
@@ -472,6 +489,8 @@ public class Shop {
 	}
 
 	public int getSellPrice(Item item) {
+		if (currency == 995)
+			return isGeneralStore() ? EconomyPrices.getGeneralStorePrice(item.getId()) : EconomyPrices.getCoinShopSellPrice(item.getId());
 		int price = item.getDefinitions().getSellPrice();
 		if (price == 0)
 			price = 1;
@@ -479,15 +498,21 @@ public class Shop {
 			EnumDefinitions defs = EnumDefinitions.getEnum(732);
 			if (defs.getIntValue(item.getId()) != -1)
 				return defs.getIntValue(item.getId());
-		} else if (currency == 995) {
-			EnumDefinitions defs = EnumDefinitions.getEnum(1441);
-			if (defs.getIntValue(item.getId()) != -1)
-				return defs.getIntValue(item.getId());
 		}
 		return price;
 	}
 
 	public int getBuyPrice(ShopItem item) {
+		int price = getRegularBuyPrice(item);
+		if (isGeneralStore() && currency == 995) {
+			int marketPrice = EconomyPrices.getGeneralStoreMarketPrice(item.getItem().getId());
+			if (marketPrice > 0)
+				price = Math.max(price, marketPrice == Integer.MAX_VALUE ? marketPrice : marketPrice + 1);
+		}
+		return price;
+	}
+
+	private int getRegularBuyPrice(ShopItem item) {
 		if (item.getCustomPrice() > 0)
 			return item.getCustomPrice();
 		int price = item.getItem().getDefinitions().getValue();

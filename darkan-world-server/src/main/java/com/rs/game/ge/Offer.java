@@ -34,6 +34,7 @@ public class Offer {
 	private long placedAt;
 	private long deliveryAt;
 	private int deliveryPrice;
+	private boolean saleDeliveryInitialized;
 	private int completedAmount;
 	private long totalGold;
 	private GE.GrandExchangeType currentType;
@@ -110,15 +111,17 @@ public class Offer {
 	}
 
 	public boolean initializeDelivery(long now, int guidePrice) {
-		if (placedAt != 0)
+		if (selling ? saleDeliveryInitialized : placedAt != 0)
 			return false;
-		placedAt = now;
-		if (!selling) {
-			GEDeliveryPricing.Quote quote = GEDeliveryPricing.quote(guidePrice, amount, price);
-			if (quote != null) {
-				deliveryAt = now + quote.delayMillis();
-				deliveryPrice = quote.price();
-			}
+		if (placedAt == 0)
+			placedAt = now;
+		if (selling)
+			saleDeliveryInitialized = true;
+		GEDeliveryPricing.Quote quote = selling ? GEDeliveryPricing.quoteSale(guidePrice, amount, price)
+				: GEDeliveryPricing.quote(guidePrice, amount, price);
+		if (quote != null) {
+			deliveryAt = placedAt + quote.delayMillis();
+			deliveryPrice = quote.price();
 		}
 		return true;
 	}
@@ -132,11 +135,12 @@ public class Offer {
 	}
 
 	public boolean fulfillDelivery(long now) {
-		if (selling || state != State.STABLE || deliveryPrice <= 0 || deliveryAt > now || amountLeft() <= 0)
+		if (state != State.STABLE || deliveryPrice <= 0 || deliveryAt > now || amountLeft() <= 0)
 			return false;
-		Offer supplier = new Offer("ge_market", 0, true, itemId, amountLeft(), deliveryPrice, GE.OfferType.SELL);
-		supplier.setState(State.STABLE);
-		return process(supplier);
+		Offer marketOffer = new Offer("ge_market", 0, !selling, itemId, amountLeft(), deliveryPrice,
+				selling ? GE.OfferType.BUY : GE.OfferType.SELL);
+		marketOffer.setState(State.STABLE);
+		return process(marketOffer);
 	}
 
 	public int getBox() {
@@ -197,7 +201,7 @@ public class Offer {
 			return false;
 		int finalPrice = numTransact * other.price;
 
-		WorldDB.getLogs().logGE(this, other, numTransact, price);
+		WorldDB.getLogs().logGE(this, other, numTransact, other.price);
 
 		addCompleted(numTransact);
 		totalGold += finalPrice;

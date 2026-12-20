@@ -42,6 +42,7 @@ import com.rs.plugin.events.ItemOnPlayerEvent;
 import com.rs.plugin.events.NPCInteractionDistanceEvent;
 import com.rs.plugin.handlers.*;
 import com.rs.utils.ItemConfig;
+import com.rs.utils.EconomyPrices;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -505,7 +506,7 @@ public final class Inventory {
 		if(Settings.getConfig().isDebug())
 			player.sendMessage("ID: " + item.getId());
 		ItemDefinitions def = ItemDefinitions.getDefs(item.getId());
-		player.getPackets().sendInventoryMessage(0, slotId, ItemConfig.get(item.getId()).getExamine(item) + (ItemConstants.isTradeable(item) ? (" General store: " + Utils.formatTypicalInteger(item.getDefinitions().getSellPrice()) + " High Alchemy: " + Utils.formatTypicalInteger(def.getHighAlchPrice())) : ""));
+		player.getPackets().sendInventoryMessage(0, slotId, ItemConfig.get(item.getId()).getExamine(item) + (ItemConstants.isTradeable(item) ? (" General store: " + Utils.formatTypicalInteger(EconomyPrices.getGeneralStorePrice(item.getId())) + " High Alchemy: " + Utils.formatTypicalInteger(def.getHighAlchPrice())) : ""));
 		if (item.getMetaData("combatCharges") != null)
 			player.sendMessage("<col=FF0000>It looks like it will last another " + Utils.ticksToTime(item.getMetaDataI("combatCharges")));
 		else if (item.getMetaData("brawlerCharges") != null)

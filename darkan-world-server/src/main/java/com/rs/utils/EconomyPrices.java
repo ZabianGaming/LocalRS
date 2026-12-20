@@ -17,7 +17,9 @@
 package com.rs.utils;
 
 import com.rs.cache.loaders.ItemDefinitions;
+import com.rs.cache.loaders.EnumDefinitions;
 import com.rs.game.content.ItemConstants;
+import com.rs.game.ge.GEDeliveryPricing;
 import com.rs.lib.game.Item;
 
 import java.io.BufferedReader;
@@ -49,6 +51,33 @@ public final class EconomyPrices {
 		if (historicalPrice != null)
 			return historicalPrice;
 		return Math.max(defs.canExchange() ? 1 : 0, defs.getHighAlchPrice());
+	}
+
+	public static int getCoinShopSellPrice(int itemId) {
+		ItemDefinitions defs = ItemDefinitions.getDefs(itemId);
+		if (defs.isNoted())
+			itemId = defs.getCertId();
+		int override = EnumDefinitions.getEnum(1441).getIntValue(itemId);
+		return override != -1 ? override : Math.max(1, ItemDefinitions.getDefs(itemId).getSellPrice());
+	}
+
+	public static int getGeneralStoreMarketPrice(int itemId) {
+		ItemDefinitions defs = ItemDefinitions.getDefs(itemId);
+		if (defs.isNoted()) {
+			itemId = defs.getCertId();
+			defs = ItemDefinitions.getDefs(itemId);
+		}
+		if (!defs.canExchange() || !ItemConstants.isTradeable(new Item(itemId)))
+			return 0;
+		int guide = getPrice(itemId);
+		if (guide <= defs.getHighAlchPrice() || guide <= 1)
+			return 0;
+		return GEDeliveryPricing.generalStorePrice(guide, defs.getHighAlchPrice(), getCoinShopSellPrice(itemId));
+	}
+
+	public static int getGeneralStorePrice(int itemId) {
+		int marketPrice = getGeneralStoreMarketPrice(itemId);
+		return marketPrice > 0 ? marketPrice : getCoinShopSellPrice(itemId);
 	}
 
 	static Map<Integer, Integer> loadHistoricalPrices() {

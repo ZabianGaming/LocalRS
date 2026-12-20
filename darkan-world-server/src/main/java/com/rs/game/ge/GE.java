@@ -352,11 +352,11 @@ public class GE {
         }
         player.getVars().setVar(VAR_CURR_BOX, box);
         String description = ItemConfig.get(offer.getItemId()).getExamine(new Item(offer.getItemId()));
-        if (!offer.isSelling() && offer.getState() == State.STABLE) {
+        if (offer.getState() == State.STABLE) {
             String delivery = offer.getDeliveryAt() > 0
                     ? GEDeliveryPricing.formatWait(offer.getDeliveryAt() - System.currentTimeMillis())
                     : "Waiting for player trades";
-            description += "<br>Estimated delivery: " + delivery;
+            description += (offer.isSelling() ? "<br>Estimated sale: " : "<br>Estimated delivery: ") + delivery;
         }
         player.getPackets().setIFText(OFFER_SELECTION, 143, description);
         player.getPackets().setIFEvents(new IFEvents(OFFER_SELECTION, 206, -1, 0).enableRightClickOptions(0, 1));
@@ -420,14 +420,18 @@ public class GE {
         int bestPrice = player.getTempAttribs().getI("geBestOffer");
         String description = ItemConfig.get(itemId).getExamine(new Item(itemId)) + "<br>Best offer: "
                 + (bestPrice <= 0 ? "None" : Utils.formatNumber(bestPrice));
-        if (selling == 0) {
-            int guide = EconomyPrices.getPrice(itemId);
-            int amount = player.getVars().getVar(VAR_ITEM_AMOUNT);
-            int bid = player.getVars().getVar(VAR_FOR_PRICE_TEXT);
-            GEDeliveryPricing.Quote quote = GEDeliveryPricing.quote(guide, amount, bid);
-            if (guide > 0) {
+        int guide = EconomyPrices.getPrice(itemId);
+        int amount = player.getVars().getVar(VAR_ITEM_AMOUNT);
+        int bid = player.getVars().getVar(VAR_FOR_PRICE_TEXT);
+        if (guide > 0) {
+            if (selling == 0) {
+                GEDeliveryPricing.Quote quote = GEDeliveryPricing.quote(guide, amount, bid);
                 description += "<br>Instant buy: " + Utils.formatNumber(GEDeliveryPricing.instantPrice(guide)) + " each";
                 description += "<br>Estimated delivery: " + (quote == null ? "Waiting for player trades" : GEDeliveryPricing.formatWait(quote.delayMillis()));
+            } else {
+                GEDeliveryPricing.Quote quote = GEDeliveryPricing.quoteSale(guide, amount, bid);
+                description += "<br>Instant sell: " + Utils.formatNumber(GEDeliveryPricing.instantSellPrice(guide)) + " each";
+                description += "<br>Estimated sale: " + (quote == null ? "Waiting for player trades" : GEDeliveryPricing.formatWait(quote.delayMillis()));
             }
         }
         player.getPackets().setIFText(OFFER_SELECTION, 143, description);
@@ -468,12 +472,20 @@ public class GE {
             player.sendMessage("Invalid amount.");
             return;
         }
+        int guidePrice = EconomyPrices.getPrice(itemId);
+        if (selling) {
+            GEDeliveryPricing.Quote sale = GEDeliveryPricing.quoteSale(guidePrice, amount, price);
+            if (sale != null && (long) sale.price() * amount > Integer.MAX_VALUE) {
+                player.sendMessage("Your estimated sale proceeds exceed 2,147,483,647 coins. Reduce the quantity.");
+                return;
+            }
+        }
         Offer offer;
         if (selling)
             offer = new Offer(player.getUsername(), box, selling, itemId, amount, price, OfferType.SELL);
         else
             offer = new Offer(player.getUsername(), box, selling, itemId, amount, price, OfferType.BUY);
-        offer.initializeDelivery(System.currentTimeMillis(), EconomyPrices.getPrice(itemId));
+        offer.initializeDelivery(System.currentTimeMillis(), guidePrice);
 
         if (!deleteItems(player, offer)) {
             player.sendMessage("You don't have the items to cover the offer.");
@@ -490,8 +502,9 @@ public class GE {
             long now = System.currentTimeMillis();
             offer.fulfillDelivery(now);
             WorldDB.getGE().saveSync(offer);
-            if (!offer.isSelling() && offer.getState() == State.STABLE && offer.getDeliveryAt() > 0)
-                player.sendMessage("Estimated GE delivery: " + GEDeliveryPricing.formatWait(offer.getDeliveryAt() - now) + ".");
+            if (offer.getState() == State.STABLE && offer.getDeliveryAt() > 0)
+                player.sendMessage((offer.isSelling() ? "Estimated GE sale: " : "Estimated GE delivery: ")
+                        + GEDeliveryPricing.formatWait(offer.getDeliveryAt() - now) + ".");
             updateGE(player);
             player.getTempAttribs().setB("geLocked", false);
             if (!ownersNeedUpdate.isEmpty())
@@ -528,22 +541,19 @@ public class GE {
         int nonNotedAmt = player.getInventory().getAmountOf(offer.getItemId());
         int notedAmt = player.getInventory().getAmountOf(notedId);
 
-        if (nonNotedAmt >= offer.getAmount()) {
-            player.getInventory().deleteItem(offer.getItemId(), offer.getAmount());
-            return true;
-        }
-        if (notedAmt >= offer.getAmount()) {
-            player.getInventory().deleteItem(notedId, offer.getAmount());
-            return true;
-        }
-        if (notedAmt + nonNotedAmt >= offer.getAmount()) {
-            int amtLeft = offer.getAmount();
-            player.getInventory().deleteItem(offer.getItemId(), nonNotedAmt);
-            amtLeft -= nonNotedAmt;
-            player.getInventory().deleteItem(notedId, amtLeft);
-            return true;
-        }
-        return false;
+        if ((long) nonNotedAmt + notedAmt < offer.getAmount())
+            return false;
+        int unnotedToRemove = notedAmt >= offer.getAmount() && nonNotedAmt < offer.getAmount()
+                ? 0 : Math.min(nonNotedAmt, offer.getAmount());
+        int notedToRemove = offer.getAmount() - unnotedToRemove;
+        if ((unnotedToRemove > 0 && !player.getControllerManager().canDeleteInventoryItem(offer.getItemId(), unnotedToRemove))
+                || (notedToRemove > 0 && !player.getControllerManager().canDeleteInventoryItem(notedId, notedToRemove)))
+            return false;
+        if (unnotedToRemove > 0)
+            player.getInventory().deleteItem(offer.getItemId(), unnotedToRemove);
+        if (notedToRemove > 0)
+            player.getInventory().deleteItem(notedId, notedToRemove);
+        return true;
     }
 
     public static void resetVars(Player player) {
@@ -618,7 +628,7 @@ public class GE {
                 if (offer == null || offer.getState() != State.STABLE)
                     continue;
                 boolean scheduled = offer.initializeDelivery(now, EconomyPrices.getPrice(offer.getItemId()));
-                boolean matched = !offer.isSelling() && offer.getDeliveryAt() > 0 && offer.getDeliveryAt() <= now
+                boolean matched = offer.getDeliveryAt() > 0 && offer.getDeliveryAt() <= now
                         && matchPlayerOffers(offer, updatedOwners);
                 boolean fulfilled = offer.fulfillDelivery(now);
                 if (scheduled || fulfilled || matched)

@@ -38,4 +38,41 @@ class GEDeliveryPricingTest {
         assertTrue(GEDeliveryPricing.quote(100, 100_000, 100).delayMillis() > GEDeliveryPricing.quote(100, 1, 100).delayMillis())
         assertEquals(0L, GEDeliveryPricing.quote(100, 100_000, 105).delayMillis())
     }
+
+    @Test
+    fun `instant sale discounts mirror the purchase tiers`() {
+        assertEquals(949, GEDeliveryPricing.instantSellPrice(999))
+        assertEquals(925, GEDeliveryPricing.instantSellPrice(1_000))
+        assertEquals(462_499, GEDeliveryPricing.instantSellPrice(499_999))
+        assertEquals(450_000, GEDeliveryPricing.instantSellPrice(500_000))
+        assertEquals(4_499_999, GEDeliveryPricing.instantSellPrice(4_999_999))
+        assertEquals(4_000_000, GEDeliveryPricing.instantSellPrice(5_000_000))
+        assertEquals(1, GEDeliveryPricing.instantSellPrice(1))
+        assertEquals(925, GEDeliveryPricing.quoteSale(1_000, 1500, 900).price())
+        assertEquals(0L, GEDeliveryPricing.quoteSale(1_000, 1500, 925).delayMillis())
+    }
+
+    @Test
+    fun `sale waits increase continuously from discount to premium`() {
+        val guide = 1_000
+        val mid = GEDeliveryPricing.quoteSale(guide, 1, guide)
+        val discount = GEDeliveryPricing.quoteSale(guide, 1, 950)
+        val premium = GEDeliveryPricing.quoteSale(guide, 1, 1_075)
+        assertEquals(Duration.ofHours(1).toMillis(), mid.delayMillis())
+        assertTrue(discount.delayMillis() < mid.delayMillis())
+        assertEquals(mid.delayMillis() * 4, premium.delayMillis())
+        assertTrue(GEDeliveryPricing.quoteSale(guide, 10_000, guide).delayMillis() > mid.delayMillis())
+        assertNull(GEDeliveryPricing.quoteSale(guide, 1, 1_076))
+        assertNull(GEDeliveryPricing.quoteSale(guide, 1, 0))
+    }
+
+    @Test
+    fun `general store beats instant sale for above alchemy guide values`() {
+        assertEquals(9_625, GEDeliveryPricing.generalStorePrice(10_000, 3_000, 2_000))
+        assertEquals(9_950, GEDeliveryPricing.generalStorePrice(10_000, 9_900, 2_000))
+        assertEquals(2_000, GEDeliveryPricing.generalStorePrice(10_000, 10_000, 2_000))
+        assertEquals(450, GEDeliveryPricing.generalStorePrice(300, 400, 450))
+        assertEquals(2, GEDeliveryPricing.generalStorePrice(2, 1, 1))
+        assertTrue(GEDeliveryPricing.generalStorePrice(Int.MAX_VALUE, 1, 1) > GEDeliveryPricing.instantSellPrice(Int.MAX_VALUE))
+    }
 }
