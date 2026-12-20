@@ -1,6 +1,6 @@
 # Windows update packaging
 
-The release workflow builds the full platform archives as before. It also publishes a Windows manifest and independently downloadable compiled files that changed from the Windows base archive. An unchanged file keeps a standalone payload published by an earlier release when one exists. When a file has never had a standalone payload and must be repaired, the planner selects the target's full archive. GitHub provides the tagged source archive, and the workflow adds a source patch against the previous stable release. [Release workflow](../.github/workflows/release.yml)
+The release workflow builds the full platform archives as before. It also publishes a Windows manifest and independently downloadable compiled files that changed from the Windows base archive. Those `.bin` payloads go on a separate `updates-vX.Y.Z` pre-release, so the version release lists only player downloads, checksums, the manifest and the source patch. The workflow skips the updates release when nothing changed. An unchanged file keeps a standalone payload published by an earlier release when one exists, so a player several versions behind downloads each changed file once, from whichever updates release holds its newest copy. Payloads published with v0.19.2 and earlier stay on those version releases, and later manifests keep pointing there. When a file has never had a standalone payload and must be repaired, the planner selects the target's full archive. GitHub provides the tagged source archive, and the workflow adds a source patch against the previous stable release. [Release workflow](../.github/workflows/release.yml)
 
 The standalone Windows archive bundles the updater scripts and an embedded Python runtime. Its root `run.bat` starts the updater supervisor using the installed manifest shipped in the archive. The published update manifest is generated afterward and includes the full archive checksum. This keeps the installed manifest independent of the ZIP that contains it. The packager verifies the bundled runtime against the upstream SHA-256 checksum. [Python distribution](https://www.python.org/downloads/release/python-31317/#files)
 
@@ -20,7 +20,7 @@ Use `python -B -m unittest discover -s tools` to verify packaging and planning l
 
 Use a disposable copy of an extracted release. Close any game launched with the original batch file before applying an update. The lab launcher holds a lock while the game runs, which prevents a second lab launch or installer from running at the same time.
 
-1. Generate a baseline manifest from the archive you extracted. Run `release-update.py build` with that archive as both `--archive` and `--base`, its version and commit, and a separate output directory.
+1. Generate a baseline manifest from the archive you extracted. Run `release-update.py build` with that archive as both `--archive` and `--base`, its version and commit, a separate output directory for `--out`, and a directory for its payloads as `--payload-out`.
 2. Put the target manifest and its verified assets in a local directory. If the plan calls for the full ZIP, place that ZIP there.
 3. Run the commands below. Omit `--legacy-manifest` once the installation has an active version record. The candidate server must support `--verify-update`.
 
