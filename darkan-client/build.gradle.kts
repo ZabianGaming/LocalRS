@@ -90,6 +90,12 @@ val shiftClickDropTest by tasks.registering(JavaExec::class) {
     mainClass.set("com.rs.jagex.ShiftClickDropTest")
 }
 
+val clientPreferencesTest by tasks.registering(JavaExec::class) {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.rs.jagex.ClientPreferencesTest")
+}
+
 tasks.test {
-    dependsOn(chatCameraControlsTest, cameraZoomControlsTest, shiftClickDropTest)
+    dependsOn(chatCameraControlsTest, cameraZoomControlsTest, shiftClickDropTest, clientPreferencesTest)
 }

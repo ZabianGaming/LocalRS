@@ -5,6 +5,10 @@ public class GamePreferences extends Node {
 	private static final int LOGIN_BACKGROUND_OFFSET = 36;
 	private static final int ZOOM_SENSITIVITY_OFFSET = 37;
 	private static final int MINIMAP_ZOOM_OFFSET = 38;
+	static final int GRAPHICS_SETUP_STATUS_VARC = 1240;
+	static final int GRAPHICS_SETUP_PROMPT_VARC = 1277;
+	private static final int GRAPHICS_SETUP_COMPLETE = 3;
+	private boolean loadedFromDisk;
 	// The login script uses 0 for animation, 1 for still art, and -1 for no saved choice.
 	int loginBackground = -1;
 	private int zoomSensitivity = CameraZoomControls.DEFAULT_SENSITIVITY;
@@ -70,6 +74,7 @@ public class GamePreferences extends Node {
 			if (i_3 < 23) {
 				try {
 					method13498(rsbytebuffer_1, i_3);
+					loadedFromDisk = true;
 				} catch (Exception exception_5) {
 					method13497(true);
 				}
@@ -114,7 +119,7 @@ public class GamePreferences extends Node {
 				water = new WaterPreference(rsbytebuffer_1.readUnsignedByte(), this);
 				screenSize = new ScreenSizePreference(rsbytebuffer_1.readUnsignedByte(), this);
 				aPreference_Sub9_8218 = new ScreenSizePreference(screenSize.getValue(), this);
-				customCursors = new CustomCursorsPreference(this);
+				customCursors = new CustomCursorsPreference(rsbytebuffer_1.readUnsignedByte(), this);
 				graphics = new GraphicsPreference(rsbytebuffer_1.readUnsignedByte(), this);
 				cpu = new CPUMaxMemoryPreference(rsbytebuffer_1.readUnsignedByte(), this);
 				aPreference_Sub11_8217 = new Preference_Sub11(rsbytebuffer_1.readUnsignedByte(), this);
@@ -145,11 +150,25 @@ public class GamePreferences extends Node {
 						minimapZoomDistance = savedDistance;
 				}
 				method13497(false);
+				loadedFromDisk = true;
 			}
 		} else
 			method13497(true);
 
 		method13502();
+	}
+
+	/** The cache login script tracks setup separately from the actual graphics settings. */
+	boolean restoreGraphicsSetupStatus(int[] varcs) {
+		if (varcs.length <= GRAPHICS_SETUP_PROMPT_VARC)
+			return false;
+		int status = loadedFromDisk ? GRAPHICS_SETUP_COMPLETE : -1;
+		int prompt = loadedFromDisk ? 0 : -1;
+		if (varcs[GRAPHICS_SETUP_STATUS_VARC] == status && varcs[GRAPHICS_SETUP_PROMPT_VARC] == prompt)
+			return false;
+		varcs[GRAPHICS_SETUP_STATUS_VARC] = status;
+		varcs[GRAPHICS_SETUP_PROMPT_VARC] = prompt;
+		return true;
 	}
 
 	public ByteBuf encode() {

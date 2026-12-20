@@ -169,21 +169,11 @@ public class Class190 {
 	}
 
 	public static void savePreferences() {
-		Class442 class442_1 = null;
-
 		try {
-			class442_1 = ParticleArchive1Def.method6137("", client.CURRENT_GAME.name, true);
-			ByteBuf rsbytebuffer_2 = Class393.preferences.encode();
-			class442_1.writeBytesToFile(rsbytebuffer_2.buffer, 0, rsbytebuffer_2.index);
-		} catch (Exception ignored) {
+			ClientPreferenceFiles.write("", Class393.preferences.encode());
+		} catch (Exception error) {
+			System.err.println("Could not save client graphics preferences: " + error);
 		}
-
-		try {
-			if (class442_1 != null)
-				class442_1.method7385();
-		} catch (Exception ignored) {
-		}
-
 	}
 
 	Class190() throws Throwable {

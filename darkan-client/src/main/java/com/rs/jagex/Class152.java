@@ -61,23 +61,16 @@ public abstract class Class152 {
 	}
 
 	static void method2596() {
-		Class442 class442_1 = null;
 		try {
-			class442_1 = ParticleArchive1Def.method6137("2", client.CURRENT_GAME.name, false);
-			byte[] bytes_2 = new byte[(int) class442_1.method7388()];
-			int i_3;
-			for (int i_4 = 0; i_4 < bytes_2.length; i_4 += i_3) {
-				i_3 = class442_1.method7389(bytes_2, i_4, bytes_2.length - i_4);
-				if (i_3 == -1)
-					throw new IOException();
-			}
-			MonoStereoPreference.method12696(new ByteBuf(bytes_2));
-		} catch (Exception ignored) {
+			byte[] bytes = ClientPreferenceFiles.read("2");
+			if (bytes != null)
+				MonoStereoPreference.method12696(new ByteBuf(bytes));
+		} catch (IOException | RuntimeException error) {
+			System.err.println("Could not load client interface preferences: " + error);
 		}
-		try {
-			if (class442_1 != null)
-				class442_1.method7385();
-		} catch (Exception ignored) {
+		if (Boolean.getBoolean("darkan.singlePlayer") && Class393.preferences.restoreGraphicsSetupStatus(Class320.VARC_INT)) {
+			client.NEEDS_VARC_SAVE = true;
+			ClanSetting.saveVarcsToFile();
 		}
 	}
 

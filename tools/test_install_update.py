@@ -46,6 +46,8 @@ class InstallUpdateTests(unittest.TestCase):
             "world/data/worldConfig.json": b"custom port",
             "world/plugins/private.kts": b"custom plugin",
             "cache/preferences.dat": b"user preferences",
+            "saves/client-preferences/preferences.dat": b"graphics profile",
+            "saves/client-preferences/preferences2.dat": b"graphics setup completed",
             "saves/players/one.json": b"save one",
             "saves/players/two.json": b"save two",
         }.items():
@@ -77,7 +79,10 @@ class InstallUpdateTests(unittest.TestCase):
             for path in ("world/data/worldConfig.json", "world/plugins/private.kts", "cache/preferences.dat"):
                 self.assertEqual((candidate / path).read_bytes(), (self.root / path).read_bytes())
             self.assertEqual((snapshot / "players/one.json").read_bytes(), b"save one")
+            self.assertEqual((snapshot / "client-preferences/preferences.dat").read_bytes(), b"graphics profile")
+            self.assertEqual((snapshot / "client-preferences/preferences2.dat").read_bytes(), b"graphics setup completed")
             (snapshot / "players/one.json").write_bytes(b"test write")
+            (snapshot / "client-preferences/preferences.dat").write_bytes(b"probe settings")
             (candidate / "world/data/worldConfig.json").write_bytes(b"probe configuration rewrite")
 
         with patch.object(installer, "probe_version", side_effect=probe):
@@ -90,11 +95,13 @@ class InstallUpdateTests(unittest.TestCase):
         self.assertEqual((self.root / "client.jar").read_bytes(), b"original client")
         self.assertEqual((self.root / "saves/players/one.json").read_bytes(), b"save one")
         self.assertEqual((self.root / "saves/players/two.json").read_bytes(), b"save two")
+        self.assertEqual((self.root / "saves/client-preferences/preferences.dat").read_bytes(), b"graphics profile")
         with patch.object(sys, "argv", ["install-update.py", "rollback", "--install", str(self.root)]):
             self.assertEqual(installer.main(), 0)
         self.assertEqual(installer.read_active(self.state),
                          {"active": None, "previous": active["active"]})
         self.assertEqual((self.root / "saves/players/one.json").read_bytes(), b"save one")
+        self.assertEqual((self.root / "saves/client-preferences/preferences2.dat").read_bytes(), b"graphics setup completed")
 
     def test_failed_startup_or_bad_payload_does_not_activate(self):
         with patch.object(installer, "probe_version", side_effect=ValueError("startup failed")):

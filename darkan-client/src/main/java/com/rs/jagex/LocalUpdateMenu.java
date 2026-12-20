@@ -142,6 +142,9 @@ public final class LocalUpdateMenu {
 			show(State.READY, "Stop hosting before installing the update.", "", "Restart & Install");
 			return;
 		}
+		Class190.savePreferences();
+		if (client.NEEDS_VARC_SAVE)
+			ClanSetting.saveVarcsToFile();
 		show(State.RESTARTING, "Saving and restarting...", "", "");
 		Job operation = new Job(null);
 		job = operation;
