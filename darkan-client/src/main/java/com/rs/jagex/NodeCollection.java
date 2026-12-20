@@ -11,18 +11,6 @@ public class NodeCollection<T> implements Collection<T> {
 		if (bool_0)
 			Comparable_Sub1.aClass306_3771.method5419();
 	}
-	static boolean method8145() {
-		try {
-			Class395 class395_2 = new Class395();
-			byte[] bytes_3 = class395_2.method6764(Class299.aByteArray3543);
-			Class103_Sub1.method14490(bytes_3);
-			boolean bool_1 = true;
-			return bool_1;
-		} catch (Exception exception_4) {
-			return false;
-		}
-	}
-
 	public static void method8146() {
 		if (!client.aBool7269) {
 			client.aFloat7266 += (-24.0f - client.aFloat7266) / 2.0F;
