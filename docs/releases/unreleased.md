@@ -1,5 +1,6 @@
 # Unreleased changes
 
+- Catherby fishers take their banked catch to the Grand Exchange. For trips between regions, they use the Varrock and Catherby lodestones and walk to their destination (#7).
 - Varrock woodcutters make regular trading visits to the Grand Exchange. Individual gatherer stalls can sell eligible items as bank notes (#7).
 - Varrock woodcutters replenish their log and oak log stalls by gathering what is low. They train when stock is full, adjust prices based on supply, and keep the coins from sales (#7).
 - Give Max his own NPC name and combat level without looking up player highscores (#26).

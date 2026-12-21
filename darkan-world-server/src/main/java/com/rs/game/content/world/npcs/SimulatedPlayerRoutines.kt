@@ -1,5 +1,7 @@
 package com.rs.game.content.world.npcs
 
+import com.rs.game.content.skills.magic.LodestoneAction
+import com.rs.game.content.skills.magic.LodestoneAction.Lodestone
 import com.rs.game.content.skills.woodcutting.TreeType
 import com.rs.game.model.entity.player.Equipment
 import com.rs.game.model.entity.player.Skills
@@ -47,6 +49,13 @@ internal object VarrockLogStock {
     }
 }
 
+private enum class BotTravelRegion(val lodestone: Lodestone, private val center: Tile, private val walkingRadius: Int) {
+    VARROCK(Lodestone.VARROCK, Tile.of(3200, 3439, 0), 75),
+    CATHERBY(Lodestone.CATHERBAY, Tile.of(2825, 3441, 0), 35);
+
+    fun canWalkFrom(tile: Tile): Boolean = tile.plane == center.plane && Utils.getDistance(tile, center) <= walkingRadius
+}
+
 /** Regional schedules use bounded walk attempts and let existing skill actions finish. */
 internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home: Tile, private val seed: Int) {
     private enum class Stop { GATHER, BANK, REST, TO_EXCHANGE, TRADING, FROM_EXCHANGE }
@@ -69,15 +78,24 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
         BotRoutineKind.FISHING -> Skills.FISHING
         else -> null
     }
-    // Follow the streets in short legs in either direction. The pathfinder handles the turns between them.
-    private val exchangeRoute = if (bot.routineKind == BotRoutineKind.WOODCUTTING) listOf(
-        bank,
-        Tile.of(3221, 3429, 0),
+    private val westVarrockRoute = listOf(
         Tile.of(3184, 3431, 0),
         Tile.of(3170, 3458, 0),
         Tile.of(3165, 3478, 0),
         Tile.of(3158 + seed % 15, 3484 + seed % 6, 0)
-    ) else emptyList()
+    )
+    // Woodcutters come from the east bank. Fishers walk north from the Varrock lodestone.
+    private val exchangeRoute = when (bot.routineKind) {
+        BotRoutineKind.WOODCUTTING -> listOf(bank, Tile.of(3221, 3429, 0)) + westVarrockRoute
+        BotRoutineKind.FISHING -> listOf(Tile.of(3210, 3415, 0)) + westVarrockRoute
+        else -> emptyList()
+    }
+    private val interregional = bot.routineKind == BotRoutineKind.FISHING
+    private val saleProducts = when (bot.routineKind) {
+        BotRoutineKind.WOODCUTTING -> VarrockLogStock.itemIds
+        BotRoutineKind.FISHING -> SimulatedPlayerStall.fishProducts
+        else -> emptySet()
+    }
     private var stop = if (gatheringSkill == null) Stop.REST else Stop.GATHER
     private var nextAction = 8L + seed % 40
     private var restUntil = 95L + seed % 95
@@ -104,8 +122,7 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
                 if (bot.inventory.freeSlots < 4) {
                     advance(Stop.BANK)
                 } else if (exchangeVisitDue(tick)) {
-                    exchangeLeg = 0
-                    advance(Stop.TO_EXCHANGE)
+                    startExchangeVisit()
                 } else if (Utils.getDistance(bot.tile, work) > 12) {
                     if (!walkTo(work)) rest()
                 } else if (gather(gatheringSkill ?: return, selectRefillTree())) {
@@ -119,8 +136,7 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
                 if (Utils.getDistance(bot.tile, bank) <= 2) {
                     deposit()
                     if (exchangeVisitDue(tick)) {
-                        exchangeLeg = 1
-                        advance(Stop.TO_EXCHANGE)
+                        startExchangeVisit(fromBank = true)
                     } else rest()
                 } else if (!walkTo(bank)) {
                     rest()
@@ -139,7 +155,7 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
                 }
             }
             Stop.TO_EXCHANGE -> {
-                if (walkExchangeLeg(1)) {
+                if ((!interregional || reachRegion(BotTravelRegion.VARROCK)) && walkExchangeLeg(1)) {
                     advance(Stop.TRADING)
                     restUntil = tick + 125 + seed % 80
                 }
@@ -151,7 +167,10 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
                 }
             }
             Stop.FROM_EXCHANGE -> {
-                if (walkExchangeLeg(-1)) {
+                val arrived = if (interregional) {
+                    reachRegion(BotTravelRegion.CATHERBY) && walkExchangeWaypoint(work)
+                } else walkExchangeLeg(-1)
+                if (arrived) {
                     nextExchangeVisit = tick + 500 + seed % 300
                     advance(Stop.GATHER)
                 }
@@ -169,18 +188,42 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
         Stop.REST -> if (gatheringSkill == null) "spending time in town" else "taking a short break"
         Stop.TO_EXCHANGE -> "taking supplies to the Grand Exchange"
         Stop.TRADING -> "selling supplies at the Grand Exchange"
-        Stop.FROM_EXCHANGE -> "walking back to the Varrock trees"
+        Stop.FROM_EXCHANGE -> if (interregional) "returning to the Catherby fishing spots" else "walking back to the Varrock trees"
     }
 
     private fun exchangeVisitDue(tick: Long): Boolean = exchangeRoute.isNotEmpty() && tick >= nextExchangeVisit &&
-        SimulatedPlayerActivityManager.bankedStock(bot).any { (id, amount) -> id in VarrockLogStock.itemIds && amount > 0 }
+        SimulatedPlayerActivityManager.bankedStock(bot).any { (id, amount) -> id in saleProducts && amount > 0 }
+
+    private fun startExchangeVisit(fromBank: Boolean = false) {
+        exchangeLeg = when {
+            interregional && BotTravelRegion.VARROCK.canWalkFrom(bot.tile) ->
+                exchangeRoute.indices.minBy { Utils.getDistance(bot.tile, exchangeRoute[it]) }
+            !interregional && fromBank -> 1
+            else -> 0
+        }
+        advance(Stop.TO_EXCHANGE)
+    }
+
+    private fun reachRegion(region: BotTravelRegion): Boolean {
+        if (region.canWalkFrom(bot.tile)) return true
+        if (!bot.unlockedLodestone(region.lodestone)) bot.unlockLodestone(region.lodestone, null)
+        bot.actionManager.setAction(LodestoneAction(region.lodestone.tile))
+        // The activity manager waits for the cast and arrival to finish. Back off if it is interrupted.
+        nextAction = bot.tickCounter + 30
+        return false
+    }
 
     private fun walkExchangeLeg(direction: Int): Boolean {
         val waypoint = exchangeRoute.getOrNull(exchangeLeg) ?: return true
+        if (walkExchangeWaypoint(waypoint)) exchangeLeg += direction
+        return false
+    }
+
+    private fun walkExchangeWaypoint(waypoint: Tile): Boolean {
         if (bot.plane == waypoint.plane && Utils.getDistance(bot.tile, waypoint) <= 2) {
-            exchangeLeg += direction
             failures = 0
             previousTile = null
+            return true
         } else if (!walkTo(waypoint)) {
             // Leave time for temporary obstacles and other traffic to clear before retrying.
             nextAction = bot.tickCounter + 40 + seed % 30

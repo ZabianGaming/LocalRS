@@ -97,7 +97,7 @@ internal class SimulatedPlayerStall(
             TreeType.MAPLE, TreeType.MAHOGANY, TreeType.ARCTIC_PINE, TreeType.EUCALYPTUS,
             TreeType.YEW, TreeType.MAGIC
         ).flatMap { it.logsId.toList() }.toSet()
-        private val fish = listOf(
+        val fishProducts = listOf(
             Fish.SHRIMP, Fish.ANCHOVIES, Fish.SARDINES, Fish.HERRING, Fish.TROUT, Fish.SALMON,
             Fish.PIKE, Fish.TUNA, Fish.SWORDFISH, Fish.LOBSTER, Fish.MACKEREL, Fish.COD,
             Fish.BASS, Fish.SHARK
@@ -105,7 +105,7 @@ internal class SimulatedPlayerStall(
 
         fun forBot(bot: SimulatedPlayerBot): SimulatedPlayerStall? = when (bot.routineKind) {
             BotRoutineKind.WOODCUTTING -> SimulatedPlayerStall(bot, logs)
-            BotRoutineKind.FISHING -> SimulatedPlayerStall(bot, fish)
+            BotRoutineKind.FISHING -> SimulatedPlayerStall(bot, fishProducts)
             else -> null
         }
     }
