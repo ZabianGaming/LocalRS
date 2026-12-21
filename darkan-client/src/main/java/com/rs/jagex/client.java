@@ -2397,6 +2397,8 @@ public class client extends Engine {
 
 			int type;
 			for (KeyRecord record = PlaySoundJingleCutsceneAction.keyRecorder.getNext(); record != null; record = PlaySoundJingleCutsceneAction.keyRecorder.getNext()) {
+				if (EscapeShortcut.consume(record))
+					continue;
 				type = record.getType();
 				if (type != 2 && type != 3) {
 					if (type == 0)

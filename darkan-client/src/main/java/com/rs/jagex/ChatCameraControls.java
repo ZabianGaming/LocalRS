@@ -55,6 +55,10 @@ final class ChatCameraControls {
 		return chatFocused || privateMessageActive();
 	}
 
+	static boolean chatInputActive() {
+		return chatAvailable() && !dialogueOpen() && typing();
+	}
+
 	private static boolean hasDraft() {
 		String draft = Class462.VARC_STRING[CHAT_TEXT_VARC];
 		return draft != null && !draft.isEmpty();
