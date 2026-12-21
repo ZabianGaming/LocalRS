@@ -31,17 +31,22 @@ internal enum class BotRoutineKind(val isSocial: Boolean = false) {
 internal object VarrockLogStock {
     val trees = listOf(TreeType.NORMAL, TreeType.OAK)
     val itemIds = trees.map { it.logsId.single() }.toSet()
-    private const val TARGET = 48
-    private const val LOW_STOCK = 12
 
     fun eligibleTrees(level: Int): List<TreeType> = trees.filter { it.level <= level }
 
-    fun remainingSpace(stock: Int): Int = (TARGET - stock).coerceAtLeast(0)
-
     fun refillTree(level: Int, stock: (Int) -> Int): TreeType? = eligibleTrees(level)
         .map { it to stock(it.logsId.single()) }
-        .filter { (_, amount) -> amount <= LOW_STOCK }
+        .filter { (_, amount) -> GatheredStallStock.isLow(amount) }
         .minByOrNull { (_, amount) -> amount }?.first
+}
+
+internal object GatheredStallStock {
+    private const val TARGET = 48
+    private const val LOW_STOCK = 12
+
+    fun isLow(stock: Int): Boolean = stock <= LOW_STOCK
+
+    fun remainingSpace(stock: Int): Int = (TARGET - stock).coerceAtLeast(0)
 
     fun price(basePrice: Int, stock: Int): Int {
         val premium = (basePrice.toLong() * remainingSpace(stock) + TARGET * 2) / (TARGET * 4)
@@ -117,8 +122,7 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
 
         when (stop) {
             Stop.GATHER -> {
-                if (bot.routineKind == BotRoutineKind.WOODCUTTING && bot.inventory.freeSlots < 4)
-                    clearSurplus()
+                if (bot.inventory.freeSlots < 4) clearSurplus()
                 if (bot.inventory.freeSlots < 4) {
                     advance(Stop.BANK)
                 } else if (exchangeVisitDue(tick)) {
@@ -237,7 +241,7 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
         if (bot.routineKind != BotRoutineKind.WOODCUTTING) return null
         val stock = SimulatedPlayerActivityManager.bankedStock(bot)
         val existing = refillTree
-        if (existing != null && VarrockLogStock.remainingSpace(stock[existing.logsId.single()] ?: 0) > 0)
+        if (existing != null && GatheredStallStock.remainingSpace(stock[existing.logsId.single()] ?: 0) > 0)
             return existing
         return VarrockLogStock.refillTree(bot.skills.getLevelForXp(Skills.WOODCUTTING)) { stock[it] ?: 0 }
             .also { refillTree = it }

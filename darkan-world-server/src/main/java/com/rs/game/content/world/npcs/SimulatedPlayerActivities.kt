@@ -3,6 +3,7 @@ package com.rs.game.content.world.npcs
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.rs.game.World
+import com.rs.game.content.skills.fishing.Fishing
 import com.rs.game.content.skills.fishing.FishingSpot
 import com.rs.game.content.skills.mining.RockType
 import com.rs.game.content.skills.woodcutting.TreeType
@@ -119,8 +120,8 @@ object SimulatedPlayerActivityManager {
         329 to FishingSpot.FLY_FISHING,
         330 to FishingSpot.SHRIMP
     )
-    private val gatheringSupplies = fishingSpots.values.flatMap { it.tool.toList() + it.bait?.toList().orEmpty() }.toSet() +
-        setOf(1351, 1265)
+    private val gatheringSupplies = (fishingSpots.values + CatherbyFishStock.methods)
+        .flatMap { it.tool.toList() + it.bait?.toList().orEmpty() }.toSet() + setOf(1351, 1265)
 
     fun restoreProgress(bot: SimulatedPlayerBot) {
         loadProgress()
@@ -217,10 +218,10 @@ object SimulatedPlayerActivityManager {
             bot.routine.process(gather = { skill, tree ->
                 when (skill) {
                     Skills.WOODCUTTING -> tryWoodcutting(bot, allowedTrees = tree?.let(::listOf) ?: VarrockLogStock.trees)
-                    Skills.FISHING -> tryFishing(bot, preferHigherTier = true)
+                    Skills.FISHING -> tryCatherbyFishing(bot)
                     else -> false
                 }
-            }, deposit = { bankGatheredItems(bot) }, clearSurplus = { clearSurplusLogs(bot) })
+            }, deposit = { bankGatheredItems(bot) }, clearSurplus = { clearSurplusGatheredItems(bot) })
             maybeSave(settings)
             return
         }
@@ -467,22 +468,51 @@ object SimulatedPlayerActivityManager {
         return true
     }
 
-    private fun tryFishing(bot: SimulatedPlayerBot, preferHigherTier: Boolean = false): Boolean {
+    private fun tryFishing(bot: SimulatedPlayerBot): Boolean {
         val level = bot.skills.getLevelForXp(Skills.FISHING)
-        val candidate = World.getNPCsInChunkRange(bot.chunkId, 2).asSequence()
-            .filter { it.plane == bot.plane && Utils.getDistance(bot.tile, it.tile) <= 15 }
+        val (npc, spot) = nearbyFishingNpcs(bot)
             .mapNotNull { npc -> fishingSpots[npc.id]?.let { npc to it } }
             .filter { (_, spot) -> spot.level <= level }
-            .minWithOrNull(compareByDescending<Pair<NPC, FishingSpot>> {
-                if (preferHigherTier) it.second.level else 0
-            }.thenBy { (npc, _) -> Utils.getDistance(bot.tile, npc.tile) })
+            .minByOrNull { (npc, _) -> Utils.getDistance(bot.tile, npc.tile) }
             ?: return false
-        val (npc, spot) = candidate
+        startFishing(bot, npc, spot, 1)
+        return true
+    }
+
+    private data class FishingChoice(val npc: NPC, val spot: FishingSpot, val option: Int, val lowStock: Int?)
+
+    private fun tryCatherbyFishing(bot: SimulatedPlayerBot): Boolean {
+        val level = bot.skills.getLevel(Skills.FISHING)
+        val stock = bankedStock(bot)
+        val choice = nearbyFishingNpcs(bot).flatMap { npc ->
+            sequenceOf(1, 3).mapNotNull { option ->
+                val spot = Fishing.getSpotForOption(npc.id, option) ?: return@mapNotNull null
+                if (spot !in CatherbyFishStock.methods || spot.level > level) return@mapNotNull null
+                val low = CatherbyFishStock.lowestStock(spot, level) { id -> stock[id] ?: 0 }
+                FishingChoice(npc, spot, option, low)
+            }
+        }.minWithOrNull(compareBy<FishingChoice> { it.lowStock ?: Int.MAX_VALUE }
+            .thenByDescending { it.spot.level }
+            .thenBy { Utils.getDistance(bot.tile, it.npc.tile) }) ?: return false
+        startFishing(bot, choice.npc, choice.spot, choice.option)
+        return true
+    }
+
+    private fun nearbyFishingNpcs(bot: SimulatedPlayerBot): Sequence<NPC> =
+        World.getNPCsInChunkRange(bot.chunkId, 2).asSequence()
+            .filter { it.plane == bot.plane && Utils.getDistance(bot.tile, it.tile) <= 15 }
+
+    private fun startFishing(bot: SimulatedPlayerBot, npc: NPC, spot: FishingSpot, option: Int) {
         spot.tool.firstOrNull()?.let { if (!bot.inventory.containsItem(it)) bot.inventory.addItem(it) }
         spot.bait?.firstOrNull()?.let { if (!bot.inventory.containsItem(it)) bot.inventory.addItem(it, 500) }
-        activeTaskDescriptions[bot.username.lowercase()] = "fishing at a real fishing spot"
-        NPCHandler.handleOption1(bot, npc)
-        return true
+        activeTaskDescriptions[bot.username.lowercase()] = when (spot) {
+            FishingSpot.LOBSTER -> "fishing with a lobster pot"
+            FishingSpot.TUNA_SWORDFISH, FishingSpot.SHARK -> "harpoon fishing"
+            FishingSpot.SEA_BAIT -> "fishing with bait"
+            FishingSpot.SHRIMP, FishingSpot.BIG_NET -> "net fishing"
+            else -> "fishing at a real fishing spot"
+        }
+        if (option == 3) NPCHandler.handleOption3(bot, npc) else NPCHandler.handleOption1(bot, npc)
     }
 
     private fun nearbyObjects(bot: SimulatedPlayerBot): Sequence<GameObject> =
@@ -533,7 +563,7 @@ object SimulatedPlayerActivityManager {
             val item = bot.inventory.getItem(slot) ?: continue
             val id = item.id
             if (id in gatheringSupplies) continue
-            val space = logStockSpace(bot, id)
+            val space = stockSpace(bot, id)
             val amount = item.amount
             val depositAmount = minOf(amount, space)
             if (depositAmount > 0 && !bot.bank.depositItem(slot, depositAmount, false)) continue
@@ -548,17 +578,22 @@ object SimulatedPlayerActivityManager {
         bot.refreshStallStock()
     }
 
-    private fun clearSurplusLogs(bot: SimulatedPlayerBot) {
+    private fun clearSurplusGatheredItems(bot: SimulatedPlayerBot) {
         for (slot in 0 until 28) {
             val item = bot.inventory.getItem(slot) ?: continue
-            if (logStockSpace(bot, item.id) == 0) bot.inventory.deleteItem(slot, item)
+            if (stockSpace(bot, item.id) == 0) bot.inventory.deleteItem(slot, item)
         }
     }
 
-    private fun logStockSpace(bot: SimulatedPlayerBot, itemId: Int): Int {
-        if (bot.routineKind != BotRoutineKind.WOODCUTTING || itemId !in VarrockLogStock.itemIds)
-            return Int.MAX_VALUE
-        return VarrockLogStock.remainingSpace(bot.bank.getItem(itemId)?.amount ?: 0)
+    private fun stockSpace(bot: SimulatedPlayerBot, itemId: Int): Int = when (bot.routineKind) {
+        BotRoutineKind.WOODCUTTING -> if (itemId in VarrockLogStock.itemIds)
+            GatheredStallStock.remainingSpace(bot.bank.getItem(itemId)?.amount ?: 0) else Int.MAX_VALUE
+        BotRoutineKind.FISHING -> when (itemId) {
+            in CatherbyFishStock.itemIds -> GatheredStallStock.remainingSpace(bot.bank.getItem(itemId)?.amount ?: 0)
+            in CatherbyFishStock.bycatchIds -> 0
+            else -> Int.MAX_VALUE
+        }
+        else -> Int.MAX_VALUE
     }
 
     internal fun bankedStock(bot: SimulatedPlayerBot): Map<Int, Int> =

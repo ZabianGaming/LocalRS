@@ -24,10 +24,10 @@ class VarrockLogStockTest {
 
     @Test
     fun `old stock above the target can still sell but leaves no room for deposits`() {
-        assertEquals(8, VarrockLogStock.remainingSpace(40))
-        assertEquals(0, VarrockLogStock.remainingSpace(60))
-        assertEquals(100, VarrockLogStock.price(100, 60))
-        assertEquals(125, VarrockLogStock.price(100, 0))
-        assertEquals(Int.MAX_VALUE, VarrockLogStock.price(Int.MAX_VALUE, 0))
+        assertEquals(8, GatheredStallStock.remainingSpace(40))
+        assertEquals(0, GatheredStallStock.remainingSpace(60))
+        assertEquals(100, GatheredStallStock.price(100, 60))
+        assertEquals(125, GatheredStallStock.price(100, 0))
+        assertEquals(Int.MAX_VALUE, GatheredStallStock.price(Int.MAX_VALUE, 0))
     }
 }

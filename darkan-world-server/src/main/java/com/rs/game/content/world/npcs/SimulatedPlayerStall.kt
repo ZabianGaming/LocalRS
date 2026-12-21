@@ -24,9 +24,12 @@ internal class SimulatedPlayerStall(
         val stock = mainStock
         var changed = false
         val saved = SimulatedPlayerActivityManager.bankedStock(bot)
-        val catalog = if (bot.routineKind == BotRoutineKind.WOODCUTTING)
-            VarrockLogStock.eligibleTrees(bot.skills.getLevelForXp(Skills.WOODCUTTING)).map { it.logsId.single() }
-        else emptyList()
+        val catalog = when (bot.routineKind) {
+            BotRoutineKind.WOODCUTTING -> VarrockLogStock.eligibleTrees(bot.skills.getLevelForXp(Skills.WOODCUTTING))
+                .map { it.logsId.single() }
+            BotRoutineKind.FISHING -> CatherbyFishStock.eligibleItems(bot.skills.getLevelForXp(Skills.FISHING))
+            else -> emptyList()
+        }
         for (id in catalog.toSet() + saved.keys) {
             if (id !in products || !ItemConstants.isTradeable(Item(id, 1))) continue
             val amount = minOf(saved[id] ?: 0, bot.bank.getItem(id)?.amount ?: 0).coerceAtLeast(0)
@@ -86,9 +89,12 @@ internal class SimulatedPlayerStall(
         val guidePrice = EconomyPrices.getPrice(id).coerceAtLeast(1)
         val basePrice = ((guidePrice.toLong() * pricePercent + 50) / 100)
             .coerceIn(1, Int.MAX_VALUE.toLong()).toInt()
-        return if (bot.routineKind == BotRoutineKind.WOODCUTTING && id in VarrockLogStock.itemIds)
-            VarrockLogStock.price(basePrice, stock)
-        else basePrice
+        val managedStock = when (bot.routineKind) {
+            BotRoutineKind.WOODCUTTING -> id in VarrockLogStock.itemIds
+            BotRoutineKind.FISHING -> id in CatherbyFishStock.itemIds
+            else -> false
+        }
+        return if (managedStock) GatheredStallStock.price(basePrice, stock) else basePrice
     }
 
     companion object {
@@ -97,11 +103,8 @@ internal class SimulatedPlayerStall(
             TreeType.MAPLE, TreeType.MAHOGANY, TreeType.ARCTIC_PINE, TreeType.EUCALYPTUS,
             TreeType.YEW, TreeType.MAGIC
         ).flatMap { it.logsId.toList() }.toSet()
-        val fishProducts = listOf(
-            Fish.SHRIMP, Fish.ANCHOVIES, Fish.SARDINES, Fish.HERRING, Fish.TROUT, Fish.SALMON,
-            Fish.PIKE, Fish.TUNA, Fish.SWORDFISH, Fish.LOBSTER, Fish.MACKEREL, Fish.COD,
-            Fish.BASS, Fish.SHARK
-        ).map { it.fishId }.toSet()
+        // Older saves may still have these river fish in a fisher's bank.
+        val fishProducts = CatherbyFishStock.itemIds + listOf(Fish.TROUT, Fish.SALMON, Fish.PIKE).map { it.fishId }
 
         fun forBot(bot: SimulatedPlayerBot): SimulatedPlayerStall? = when (bot.routineKind) {
             BotRoutineKind.WOODCUTTING -> SimulatedPlayerStall(bot, logs)
