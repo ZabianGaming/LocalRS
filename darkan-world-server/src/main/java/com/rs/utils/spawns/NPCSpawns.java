@@ -20,6 +20,7 @@ import com.rs.Settings;
 import com.google.gson.JsonIOException;
 import com.rs.cache.loaders.NPCDefinitions;
 import com.rs.game.World;
+import com.rs.game.content.world.npcs.max.Max;
 import com.rs.lib.file.JsonFileManager;
 import com.rs.lib.game.Tile;
 import com.rs.lib.util.Logger;
@@ -85,6 +86,10 @@ public final class NPCSpawns {
 	}
 
 	public static void add(NPCSpawn spawn) {
+		// Historical world spawn data contains snapshots of the same roaming Max at several locations.
+		// Max owns his single world startup spawn and travels between existing skilling tasks.
+		if (spawn != null && Max.isRoamingForm(spawn.getNPCId()))
+			return;
 		if (spawn != null) {
 			ALL_SPAWNS.add(spawn);
 			List<NPCSpawn> regionSpawns = NPC_SPAWNS.get(spawn.getTile().getChunkId());

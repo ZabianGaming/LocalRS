@@ -19,3 +19,4 @@
 - Buy items directly from the Grand Exchange with a timed delivery or an instant purchase at a price-based premium. Delivery time scales with the bid and order size, and genuine player trades receive priority. Outstanding offers and uncollected purchases follow the character through local and hosted saves, including time spent offline (#19).
 - Sell items to the Grand Exchange without waiting for another player. Sale times scale with the asking price and order size, and eligible general stores offer better immediate payouts than instant GE sales (#18).
 - Graphics settings and the completed auto-setup choice survive restarts and game updates. Existing preferences migrate to the local save directory, and the auto-setup option remains available in settings (#22).
+- Max is a single roaming NPC who continues his existing skilling tasks. Trade with him to buy his cape and hood for 2,475,000 coins after reaching base level 99 in all 25 skills (#5).
