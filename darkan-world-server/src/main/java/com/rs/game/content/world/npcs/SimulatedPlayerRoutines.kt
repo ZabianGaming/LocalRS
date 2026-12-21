@@ -1,5 +1,6 @@
 package com.rs.game.content.world.npcs
 
+import com.rs.game.content.skills.woodcutting.TreeType
 import com.rs.game.model.entity.player.Equipment
 import com.rs.game.model.entity.player.Skills
 import com.rs.lib.game.Tile
@@ -22,6 +23,27 @@ internal enum class BotRoutineKind(val isSocial: Boolean = false) {
                 else -> LOCAL
             }
         }
+    }
+}
+
+internal object VarrockLogStock {
+    val trees = listOf(TreeType.NORMAL, TreeType.OAK)
+    val itemIds = trees.map { it.logsId.single() }.toSet()
+    private const val TARGET = 48
+    private const val LOW_STOCK = 12
+
+    fun eligibleTrees(level: Int): List<TreeType> = trees.filter { it.level <= level }
+
+    fun remainingSpace(stock: Int): Int = (TARGET - stock).coerceAtLeast(0)
+
+    fun refillTree(level: Int, stock: (Int) -> Int): TreeType? = eligibleTrees(level)
+        .map { it to stock(it.logsId.single()) }
+        .filter { (_, amount) -> amount <= LOW_STOCK }
+        .minByOrNull { (_, amount) -> amount }?.first
+
+    fun price(basePrice: Int, stock: Int): Int {
+        val premium = (basePrice.toLong() * remainingSpace(stock) + TARGET * 2) / (TARGET * 4)
+        return (basePrice + premium).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     }
 }
 
@@ -52,8 +74,9 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
     private var restUntil = 95L + seed % 95
     private var failures = 0
     private var previousTile: Tile? = null
+    private var refillTree: TreeType? = null
 
-    fun process(gather: (Int) -> Boolean, deposit: () -> Unit) {
+    fun process(gather: (Int, TreeType?) -> Boolean, deposit: () -> Unit, clearSurplus: () -> Unit) {
         if (exchange != null) {
             exchange.process()
             return
@@ -64,14 +87,17 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
 
         when (stop) {
             Stop.GATHER -> {
+                if (bot.routineKind == BotRoutineKind.WOODCUTTING && bot.inventory.freeSlots < 4)
+                    clearSurplus()
                 if (bot.inventory.freeSlots < 4) {
                     advance(Stop.BANK)
                 } else if (Utils.getDistance(bot.tile, work) > 12) {
                     if (!walkTo(work)) rest()
-                } else if (gather(gatheringSkill ?: return)) {
+                } else if (gather(gatheringSkill ?: return, selectRefillTree())) {
                     failures = 0
                 } else if (++failures >= 4) {
-                    rest()
+                    // A depleted or inaccessible stand should not halt ordinary training.
+                    if (refillTree != null && gather(gatheringSkill, null)) failures = 0 else rest()
                 }
             }
             Stop.BANK -> {
@@ -98,9 +124,23 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
     }
 
     fun status(): String = exchange?.status() ?: when (stop) {
-        Stop.GATHER -> if (gatheringSkill == Skills.FISHING) "heading to the fishing spots" else "looking for trees"
+        Stop.GATHER -> when (refillTree) {
+            TreeType.NORMAL -> "gathering logs to restock"
+            TreeType.OAK -> "gathering oak logs to restock"
+            else -> if (gatheringSkill == Skills.FISHING) "heading to the fishing spots" else "looking for trees"
+        }
         Stop.BANK -> "taking a load to the bank"
         Stop.REST -> if (gatheringSkill == null) "spending time in town" else "taking a short break"
+    }
+
+    private fun selectRefillTree(): TreeType? {
+        if (bot.routineKind != BotRoutineKind.WOODCUTTING) return null
+        val stock = SimulatedPlayerActivityManager.bankedStock(bot)
+        val existing = refillTree
+        if (existing != null && VarrockLogStock.remainingSpace(stock[existing.logsId.single()] ?: 0) > 0)
+            return existing
+        return VarrockLogStock.refillTree(bot.skills.getLevelForXp(Skills.WOODCUTTING)) { stock[it] ?: 0 }
+            .also { refillTree = it }
     }
 
     private fun walkTo(destination: Tile): Boolean {

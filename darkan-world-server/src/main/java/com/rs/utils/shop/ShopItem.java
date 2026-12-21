@@ -46,6 +46,10 @@ public class ShopItem {
 		return customPrice;
 	}
 
+	public void setCustomPrice(int customPrice) {
+		this.customPrice = customPrice;
+	}
+
 	public int getRestockTicks() {
 		return restockTicks == null ? 50 : restockTicks;
 	}

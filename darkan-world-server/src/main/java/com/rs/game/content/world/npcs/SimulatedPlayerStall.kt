@@ -5,6 +5,7 @@ import com.rs.game.content.ItemConstants
 import com.rs.game.content.skills.fishing.Fish
 import com.rs.game.content.skills.woodcutting.TreeType
 import com.rs.game.model.entity.player.Player
+import com.rs.game.model.entity.player.Skills
 import com.rs.lib.game.Item
 import com.rs.utils.EconomyPrices
 import com.rs.utils.shop.ShopItem
@@ -22,19 +23,21 @@ internal class SimulatedPlayerStall(
     fun refreshStock() {
         val stock = mainStock
         var changed = false
-        for ((id, savedAmount) in SimulatedPlayerActivityManager.bankedStock(bot)) {
+        val saved = SimulatedPlayerActivityManager.bankedStock(bot)
+        val catalog = if (bot.routineKind == BotRoutineKind.WOODCUTTING)
+            VarrockLogStock.eligibleTrees(bot.skills.getLevelForXp(Skills.WOODCUTTING)).map { it.logsId.single() }
+        else emptyList()
+        for (id in catalog.toSet() + saved.keys) {
             if (id !in products || !ItemConstants.isTradeable(Item(id, 1))) continue
-            val amount = minOf(savedAmount, bot.bank.getItem(id)?.amount ?: 0).coerceAtLeast(0)
+            val amount = minOf(saved[id] ?: 0, bot.bank.getItem(id)?.amount ?: 0).coerceAtLeast(0)
             val existing = stock.firstOrNull { it?.item?.id == id }
             if (existing == null) {
                 val slot = stock.indexOfFirst { it == null }
-                val guidePrice = EconomyPrices.getPrice(id).coerceAtLeast(1)
-                val price = ((guidePrice.toLong() * pricePercent + 50) / 100)
-                    .coerceIn(1, Int.MAX_VALUE.toLong()).toInt()
-                stock[slot] = ShopItem(id, amount, price)
+                stock[slot] = ShopItem(id, amount, priceFor(id, amount))
                 changed = true
             } else if (existing.item.amount != amount) {
                 existing.item.amount = amount
+                existing.customPrice = priceFor(id, amount)
                 changed = true
             }
         }
@@ -71,8 +74,19 @@ internal class SimulatedPlayerStall(
     }
 
     override fun onStockPurchased(item: ShopItem, quantity: Int) {
-        bot.bank.deleteItem(item.item.id, quantity)
-        SimulatedPlayerActivityManager.recordStallSale(bot, item.item.id)
+        val id = item.item.id
+        bot.bank.deleteItem(id, quantity)
+        SimulatedPlayerActivityManager.recordStallSale(bot, id, item.customPrice * quantity)
+        item.customPrice = priceFor(id, item.item.amount)
+    }
+
+    private fun priceFor(id: Int, stock: Int): Int {
+        val guidePrice = EconomyPrices.getPrice(id).coerceAtLeast(1)
+        val basePrice = ((guidePrice.toLong() * pricePercent + 50) / 100)
+            .coerceIn(1, Int.MAX_VALUE.toLong()).toInt()
+        return if (bot.routineKind == BotRoutineKind.WOODCUTTING && id in VarrockLogStock.itemIds)
+            VarrockLogStock.price(basePrice, stock)
+        else basePrice
     }
 
     companion object {

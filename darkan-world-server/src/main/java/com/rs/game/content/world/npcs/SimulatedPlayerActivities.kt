@@ -30,7 +30,8 @@ private data class SavedBotProgress(
     val xp: MutableMap<Int, Double> = mutableMapOf(),
     var actions: Long = 0,
     var statGeneration: Int = 2,
-    val bankedItems: MutableMap<Int, Int>? = mutableMapOf()
+    val bankedItems: MutableMap<Int, Int>? = mutableMapOf(),
+    var coins: Long = 0
 )
 
 private data class ActivityGroup(
@@ -118,7 +119,8 @@ object SimulatedPlayerActivityManager {
         329 to FishingSpot.FLY_FISHING,
         330 to FishingSpot.SHRIMP
     )
-    private val gatheringSupplies = fishingSpots.values.flatMap { it.tool.toList() + it.bait?.toList().orEmpty() }.toSet() + 1351
+    private val gatheringSupplies = fishingSpots.values.flatMap { it.tool.toList() + it.bait?.toList().orEmpty() }.toSet() +
+        setOf(1351, 1265)
 
     fun restoreProgress(bot: SimulatedPlayerBot) {
         loadProgress()
@@ -212,13 +214,13 @@ object SimulatedPlayerActivityManager {
             if (!bot.routineKind.isSocial)
                 saveRealProgress(bot)
             activeTaskDescriptions.remove(key)
-            bot.routine.process(gather = { skill ->
+            bot.routine.process(gather = { skill, tree ->
                 when (skill) {
-                    Skills.WOODCUTTING -> tryWoodcutting(bot, preferHigherTier = true)
+                    Skills.WOODCUTTING -> tryWoodcutting(bot, allowedTrees = tree?.let(::listOf) ?: VarrockLogStock.trees)
                     Skills.FISHING -> tryFishing(bot, preferHigherTier = true)
                     else -> false
                 }
-            }, deposit = { bankGatheredItems(bot) })
+            }, deposit = { bankGatheredItems(bot) }, clearSurplus = { clearSurplusLogs(bot) })
             maybeSave(settings)
             return
         }
@@ -442,13 +444,12 @@ object SimulatedPlayerActivityManager {
         return started
     }
 
-    private fun tryWoodcutting(bot: SimulatedPlayerBot, preferHigherTier: Boolean = false): Boolean {
+    private fun tryWoodcutting(bot: SimulatedPlayerBot, allowedTrees: List<TreeType>? = null): Boolean {
         val level = bot.skills.getLevelForXp(Skills.WOODCUTTING)
-        val tree = nearbyObjects(bot).mapNotNull { obj ->
-            TreeType.forObject(bot, obj)?.takeIf { it.level <= level }?.let { obj to it }
-        }.minWithOrNull(compareByDescending<Pair<GameObject, TreeType>> {
-            if (preferHigherTier) it.second.level else 0
-        }.thenBy { Utils.getDistance(bot.tile, it.first.tile) })?.first ?: return false
+        val tree = closestObject(bot) { obj ->
+            val type = TreeType.forObject(bot, obj)
+            type != null && type.level <= level && (allowedTrees == null || type in allowedTrees)
+        } ?: return false
         if (!bot.inventory.containsItem(1351)) bot.inventory.addItem(1351)
         activeTaskDescriptions[bot.username.lowercase()] = "woodcutting at ${tree.definitions.name}"
         ObjectHandler.handleOption1(bot, tree)
@@ -531,8 +532,14 @@ object SimulatedPlayerActivityManager {
         for (slot in 0 until 28) {
             val item = bot.inventory.getItem(slot) ?: continue
             val id = item.id
-            if (id in gatheringSupplies || !bot.bank.depositItem(slot, item.amount, false))
-                continue
+            if (id in gatheringSupplies) continue
+            val space = logStockSpace(bot, id)
+            val amount = item.amount
+            val depositAmount = minOf(amount, space)
+            if (depositAmount > 0 && !bot.bank.depositItem(slot, depositAmount, false)) continue
+            if (depositAmount < amount)
+                bot.inventory.deleteItem(slot, Item(id, amount - depositAmount))
+            if (depositAmount == 0) continue
             recordBankBalance(bot, id)
             deposited = true
         }
@@ -541,11 +548,25 @@ object SimulatedPlayerActivityManager {
         bot.refreshStallStock()
     }
 
+    private fun clearSurplusLogs(bot: SimulatedPlayerBot) {
+        for (slot in 0 until 28) {
+            val item = bot.inventory.getItem(slot) ?: continue
+            if (logStockSpace(bot, item.id) == 0) bot.inventory.deleteItem(slot, item)
+        }
+    }
+
+    private fun logStockSpace(bot: SimulatedPlayerBot, itemId: Int): Int {
+        if (bot.routineKind != BotRoutineKind.WOODCUTTING || itemId !in VarrockLogStock.itemIds)
+            return Int.MAX_VALUE
+        return VarrockLogStock.remainingSpace(bot.bank.getItem(itemId)?.amount ?: 0)
+    }
+
     internal fun bankedStock(bot: SimulatedPlayerBot): Map<Int, Int> =
         progress[bot.username.lowercase()]?.bankedItems.orEmpty()
 
-    internal fun recordStallSale(bot: SimulatedPlayerBot, id: Int) {
+    internal fun recordStallSale(bot: SimulatedPlayerBot, id: Int, coins: Int) {
         recordBankBalance(bot, id)
+        progress.getValue(bot.username.lowercase()).coins += coins
         flush()
     }
 
