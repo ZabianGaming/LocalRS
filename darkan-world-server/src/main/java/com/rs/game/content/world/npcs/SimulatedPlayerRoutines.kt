@@ -49,7 +49,7 @@ internal object VarrockLogStock {
 
 /** Regional schedules use bounded walk attempts and let existing skill actions finish. */
 internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home: Tile, private val seed: Int) {
-    private enum class Stop { GATHER, BANK, REST }
+    private enum class Stop { GATHER, BANK, REST, TO_EXCHANGE, TRADING, FROM_EXCHANGE }
 
     private val exchange = if (bot.routineKind == BotRoutineKind.EXCHANGE) ExchangeWalk(bot, seed) else null
 
@@ -69,12 +69,23 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
         BotRoutineKind.FISHING -> Skills.FISHING
         else -> null
     }
+    // Follow the streets in short legs in either direction. The pathfinder handles the turns between them.
+    private val exchangeRoute = if (bot.routineKind == BotRoutineKind.WOODCUTTING) listOf(
+        bank,
+        Tile.of(3221, 3429, 0),
+        Tile.of(3184, 3431, 0),
+        Tile.of(3170, 3458, 0),
+        Tile.of(3165, 3478, 0),
+        Tile.of(3158 + seed % 15, 3484 + seed % 6, 0)
+    ) else emptyList()
     private var stop = if (gatheringSkill == null) Stop.REST else Stop.GATHER
     private var nextAction = 8L + seed % 40
     private var restUntil = 95L + seed % 95
     private var failures = 0
     private var previousTile: Tile? = null
     private var refillTree: TreeType? = null
+    private var exchangeLeg = 0
+    private var nextExchangeVisit = 150L + seed % 180
 
     fun process(gather: (Int, TreeType?) -> Boolean, deposit: () -> Unit, clearSurplus: () -> Unit) {
         if (exchange != null) {
@@ -83,7 +94,8 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
         }
         val tick = bot.tickCounter
         if (tick < nextAction || bot.hasWalkSteps()) return
-        nextAction = tick + 12 + seed % 4
+        val movingBetweenSites = stop == Stop.TO_EXCHANGE || stop == Stop.FROM_EXCHANGE
+        nextAction = tick + if (movingBetweenSites) 3 else 12 + seed % 4
 
         when (stop) {
             Stop.GATHER -> {
@@ -91,6 +103,9 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
                     clearSurplus()
                 if (bot.inventory.freeSlots < 4) {
                     advance(Stop.BANK)
+                } else if (exchangeVisitDue(tick)) {
+                    exchangeLeg = 0
+                    advance(Stop.TO_EXCHANGE)
                 } else if (Utils.getDistance(bot.tile, work) > 12) {
                     if (!walkTo(work)) rest()
                 } else if (gather(gatheringSkill ?: return, selectRefillTree())) {
@@ -103,7 +118,10 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
             Stop.BANK -> {
                 if (Utils.getDistance(bot.tile, bank) <= 2) {
                     deposit()
-                    rest()
+                    if (exchangeVisitDue(tick)) {
+                        exchangeLeg = 1
+                        advance(Stop.TO_EXCHANGE)
+                    } else rest()
                 } else if (!walkTo(bank)) {
                     rest()
                 }
@@ -120,6 +138,24 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
                     }
                 }
             }
+            Stop.TO_EXCHANGE -> {
+                if (walkExchangeLeg(1)) {
+                    advance(Stop.TRADING)
+                    restUntil = tick + 125 + seed % 80
+                }
+            }
+            Stop.TRADING -> {
+                if (tick >= restUntil) {
+                    exchangeLeg = exchangeRoute.lastIndex - 1
+                    advance(Stop.FROM_EXCHANGE)
+                }
+            }
+            Stop.FROM_EXCHANGE -> {
+                if (walkExchangeLeg(-1)) {
+                    nextExchangeVisit = tick + 500 + seed % 300
+                    advance(Stop.GATHER)
+                }
+            }
         }
     }
 
@@ -131,6 +167,27 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
         }
         Stop.BANK -> "taking a load to the bank"
         Stop.REST -> if (gatheringSkill == null) "spending time in town" else "taking a short break"
+        Stop.TO_EXCHANGE -> "taking supplies to the Grand Exchange"
+        Stop.TRADING -> "selling supplies at the Grand Exchange"
+        Stop.FROM_EXCHANGE -> "walking back to the Varrock trees"
+    }
+
+    private fun exchangeVisitDue(tick: Long): Boolean = exchangeRoute.isNotEmpty() && tick >= nextExchangeVisit &&
+        SimulatedPlayerActivityManager.bankedStock(bot).any { (id, amount) -> id in VarrockLogStock.itemIds && amount > 0 }
+
+    private fun walkExchangeLeg(direction: Int): Boolean {
+        val waypoint = exchangeRoute.getOrNull(exchangeLeg) ?: return true
+        if (bot.plane == waypoint.plane && Utils.getDistance(bot.tile, waypoint) <= 2) {
+            exchangeLeg += direction
+            failures = 0
+            previousTile = null
+        } else if (!walkTo(waypoint)) {
+            // Leave time for temporary obstacles and other traffic to clear before retrying.
+            nextAction = bot.tickCounter + 40 + seed % 30
+            failures = 0
+            previousTile = null
+        }
+        return false
     }
 
     private fun selectRefillTree(): TreeType? {
@@ -144,11 +201,12 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
     }
 
     private fun walkTo(destination: Tile): Boolean {
+        if (bot.plane != destination.plane) return false
         val current = bot.tile
         failures = if (current == previousTile) failures + 1 else 0
         previousTile = current
         if (failures >= 4) return false
-        val target = safeSimulatedPlayerTile(destination, seed, 2)
+        val target = safeSimulatedPlayerTile(destination, seed + failures, 2)
         if (target != null) bot.calcFollow(target, 32, true)
         return true
     }

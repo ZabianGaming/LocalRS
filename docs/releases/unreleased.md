@@ -1,5 +1,6 @@
 # Unreleased changes
 
+- Varrock woodcutters make regular trading visits to the Grand Exchange. Individual gatherer stalls can sell eligible items as bank notes (#7).
 - Varrock woodcutters replenish their log and oak log stalls by gathering what is low. They train when stock is full, adjust prices based on supply, and keep the coins from sales (#7).
 - Give Max his own NPC name and combat level without looking up player highscores (#26).
 - Preserve progress when leaving and rejoining the Elder Kiln egg-hatching scene, and remove its duplicate controller warning at startup (#26).

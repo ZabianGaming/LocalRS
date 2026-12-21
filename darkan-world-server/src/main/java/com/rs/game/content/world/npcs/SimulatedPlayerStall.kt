@@ -46,6 +46,8 @@ internal class SimulatedPlayerStall(
 
     override fun restoreItems() = Unit
 
+    override fun supportsNotedPurchases() = true
+
     override fun sendValue(player: Player, slotId: Int) =
         player.sendMessage("This stall only sells its own supplies.")
 
@@ -60,15 +62,15 @@ internal class SimulatedPlayerStall(
         super.buy(player, slotId, quantity)
     }
 
-    override fun transferPurchase(player: Player, item: ShopItem, quantity: Int, unitPrice: Int): Int {
+    override fun transferPurchase(player: Player, item: ShopItem, deliveryId: Int, quantity: Int, unitPrice: Int): Int {
         val id = item.item.id
         // Use both the displayed lots and the backing bank balance when settling the sale.
         val available = minOf(quantity, bot.bank.getItem(id)?.amount ?: 0)
         if (available <= 0) return 0
         val inventory = player.inventory
-        val before = inventory.getAmountOf(id)
-        inventory.addItem(id, available)
-        val delivered = (inventory.getAmountOf(id) - before).coerceIn(0, available)
+        val before = inventory.getAmountOf(deliveryId)
+        inventory.addItem(deliveryId, available)
+        val delivered = (inventory.getAmountOf(deliveryId) - before).coerceIn(0, available)
         if (delivered > 0) inventory.removeCoins(unitPrice * delivered)
         return delivered
     }
