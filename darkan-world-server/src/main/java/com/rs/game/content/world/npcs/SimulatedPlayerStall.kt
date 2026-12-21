@@ -25,7 +25,7 @@ internal class SimulatedPlayerStall(
         var changed = false
         val saved = SimulatedPlayerActivityManager.bankedStock(bot)
         val catalog = when (bot.routineKind) {
-            BotRoutineKind.WOODCUTTING -> VarrockLogStock.eligibleTrees(bot.skills.getLevelForXp(Skills.WOODCUTTING))
+            BotRoutineKind.WOODCUTTING -> WoodcuttingStock.eligibleTrees(bot.skills.getLevelForXp(Skills.WOODCUTTING))
                 .map { it.logsId.single() }
             BotRoutineKind.FISHING -> CatherbyFishStock.eligibleItems(bot.skills.getLevelForXp(Skills.FISHING))
             else -> emptyList()
@@ -90,7 +90,7 @@ internal class SimulatedPlayerStall(
         val basePrice = ((guidePrice.toLong() * pricePercent + 50) / 100)
             .coerceIn(1, Int.MAX_VALUE.toLong()).toInt()
         val managedStock = when (bot.routineKind) {
-            BotRoutineKind.WOODCUTTING -> id in VarrockLogStock.itemIds
+            BotRoutineKind.WOODCUTTING -> id in WoodcuttingStock.itemIds
             BotRoutineKind.FISHING -> id in CatherbyFishStock.itemIds
             else -> false
         }

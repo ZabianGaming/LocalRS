@@ -28,8 +28,8 @@ internal enum class BotRoutineKind(val isSocial: Boolean = false) {
     }
 }
 
-internal object VarrockLogStock {
-    val trees = listOf(TreeType.NORMAL, TreeType.OAK)
+internal object WoodcuttingStock {
+    private val trees = WoodcuttingSite.entries.flatMap { it.trees }
     val itemIds = trees.map { it.logsId.single() }.toSet()
 
     fun eligibleTrees(level: Int): List<TreeType> = trees.filter { it.level <= level }
@@ -54,11 +54,27 @@ internal object GatheredStallStock {
     }
 }
 
-private enum class BotTravelRegion(val lodestone: Lodestone, private val center: Tile, private val walkingRadius: Int) {
-    VARROCK(Lodestone.VARROCK, Tile.of(3200, 3439, 0), 75),
-    CATHERBY(Lodestone.CATHERBAY, Tile.of(2825, 3441, 0), 35);
+private enum class BotTravelRegion(
+    val lodestone: Lodestone, private val center: Tile, private val walkingRadius: Int, val approach: Tile? = null
+) {
+    VARROCK(Lodestone.VARROCK, Tile.of(3200, 3439, 0), 100),
+    CATHERBY(Lodestone.CATHERBAY, Tile.of(2825, 3441, 0), 35),
+    DRAYNOR(Lodestone.DRAYNOR_VILLAGE, Tile.of(3099, 3266, 0), 42, Tile.of(3099, 3270, 0)),
+    SEERS(Lodestone.SEERS_VILLAGE, Tile.of(2710, 3490, 0), 40);
 
     fun canWalkFrom(tile: Tile): Boolean = tile.plane == center.plane && Utils.getDistance(tile, center) <= walkingRadius
+}
+
+private enum class WoodcuttingSite(val region: BotTravelRegion, val work: Tile, val bank: Tile, vararg treeTypes: TreeType) {
+    VARROCK(BotTravelRegion.VARROCK, Tile.of(3274, 3416, 0), Tile.of(3253, 3420, 0), TreeType.NORMAL, TreeType.OAK),
+    DRAYNOR(BotTravelRegion.DRAYNOR, Tile.of(3087, 3235, 0), Tile.of(3091, 3243, 0), TreeType.WILLOW),
+    SEERS(BotTravelRegion.SEERS, Tile.of(2724, 3502, 0), Tile.of(2725, 3491, 0), TreeType.MAPLE);
+
+    val trees = treeTypes.toList()
+
+    companion object {
+        fun forTree(tree: TreeType): WoodcuttingSite = entries.first { tree in it.trees }
+    }
 }
 
 /** Regional schedules use bounded walk attempts and let existing skill actions finish. */
@@ -67,14 +83,14 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
 
     private val exchange = if (bot.routineKind == BotRoutineKind.EXCHANGE) ExchangeWalk(bot, seed) else null
 
-    // Work sites and bank approaches are on the same floor and linked by ordinary paths.
-    private val work = when (bot.routineKind) {
-        BotRoutineKind.WOODCUTTING -> Tile.of(3274, 3416, 0)
+    private var woodcuttingSite = WoodcuttingSite.VARROCK
+    private val work: Tile get() = when (bot.routineKind) {
+        BotRoutineKind.WOODCUTTING -> woodcuttingSite.work
         BotRoutineKind.FISHING -> Tile.of(2839, 3431, 0)
         else -> home
     }
-    private val bank = when (bot.routineKind) {
-        BotRoutineKind.WOODCUTTING -> Tile.of(3253, 3420, 0)
+    private val bank: Tile get() = when (bot.routineKind) {
+        BotRoutineKind.WOODCUTTING -> woodcuttingSite.bank
         BotRoutineKind.FISHING -> Tile.of(2809, 3441, 0)
         else -> home
     }
@@ -89,15 +105,16 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
         Tile.of(3165, 3478, 0),
         Tile.of(3158 + seed % 15, 3484 + seed % 6, 0)
     )
-    // Woodcutters come from the east bank. Fishers walk north from the Varrock lodestone.
-    private val exchangeRoute = when (bot.routineKind) {
-        BotRoutineKind.WOODCUTTING -> listOf(bank, Tile.of(3221, 3429, 0)) + westVarrockRoute
-        BotRoutineKind.FISHING -> listOf(Tile.of(3210, 3415, 0)) + westVarrockRoute
-        else -> emptyList()
+    private val eastVarrockExchangeRoute = listOf(WoodcuttingSite.VARROCK.bank, Tile.of(3221, 3429, 0)) + westVarrockRoute
+    private val lodestoneExchangeRoute = listOf(Tile.of(3210, 3415, 0)) + westVarrockRoute
+    private val workRegion: BotTravelRegion? get() = when (bot.routineKind) {
+        BotRoutineKind.WOODCUTTING -> woodcuttingSite.region
+        BotRoutineKind.FISHING -> BotTravelRegion.CATHERBY
+        else -> null
     }
-    private val interregional = bot.routineKind == BotRoutineKind.FISHING
+    private var exchangeRoute = emptyList<Tile>()
     private val saleProducts = when (bot.routineKind) {
-        BotRoutineKind.WOODCUTTING -> VarrockLogStock.itemIds
+        BotRoutineKind.WOODCUTTING -> WoodcuttingStock.itemIds
         BotRoutineKind.FISHING -> SimulatedPlayerStall.fishProducts
         else -> emptySet()
     }
@@ -110,7 +127,7 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
     private var exchangeLeg = 0
     private var nextExchangeVisit = 150L + seed % 180
 
-    fun process(gather: (Int, TreeType?) -> Boolean, deposit: () -> Unit, clearSurplus: () -> Unit) {
+    fun process(gather: (Int, List<TreeType>) -> Boolean, deposit: () -> Unit, clearSurplus: () -> Unit) {
         if (exchange != null) {
             exchange.process()
             return
@@ -127,22 +144,29 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
                     advance(Stop.BANK)
                 } else if (exchangeVisitDue(tick)) {
                     startExchangeVisit()
+                } else if (!chooseGatheringSite() || !reachWorkRegion()) {
+                    return
                 } else if (Utils.getDistance(bot.tile, work) > 12) {
-                    if (!walkTo(work)) rest()
-                } else if (gather(gatheringSkill ?: return, selectRefillTree())) {
+                    if (!walkTo(siteApproach(work))) rest()
+                } else if (gather(gatheringSkill ?: return, refillTree?.let(::listOf) ?: woodcuttingSite.trees)) {
                     failures = 0
                 } else if (++failures >= 4) {
                     // A depleted or inaccessible stand should not halt ordinary training.
-                    if (refillTree != null && gather(gatheringSkill, null)) failures = 0 else rest()
+                    if (refillTree != null && woodcuttingSite.trees.size > 1 && gather(gatheringSkill, woodcuttingSite.trees))
+                        failures = 0
+                    else rest()
                 }
             }
             Stop.BANK -> {
+                if (!reachWorkRegion()) return
                 if (Utils.getDistance(bot.tile, bank) <= 2) {
+                    val restocked = refillTree?.logsId?.single()
+                    val before = restocked?.let { bot.bank.getItem(it)?.amount } ?: 0
                     deposit()
-                    if (exchangeVisitDue(tick)) {
-                        startExchangeVisit(fromBank = true)
-                    } else rest()
-                } else if (!walkTo(bank)) {
+                    val remoteRestock = workRegion != BotTravelRegion.VARROCK && restocked != null &&
+                        (bot.bank.getItem(restocked)?.amount ?: 0) > before
+                    if (remoteRestock || exchangeVisitDue(tick)) startExchangeVisit() else rest()
+                } else if (!walkTo(siteApproach(bank))) {
                     rest()
                 }
             }
@@ -159,20 +183,25 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
                 }
             }
             Stop.TO_EXCHANGE -> {
-                if ((!interregional || reachRegion(BotTravelRegion.VARROCK)) && walkExchangeLeg(1)) {
+                if (reachRegion(BotTravelRegion.VARROCK) && walkExchangeLeg(1)) {
                     advance(Stop.TRADING)
                     restUntil = tick + 125 + seed % 80
                 }
             }
             Stop.TRADING -> {
                 if (tick >= restUntil) {
+                    if (bot.routineKind == BotRoutineKind.WOODCUTTING) {
+                        refillTree = null
+                        selectRefillTree()?.let { woodcuttingSite = WoodcuttingSite.forTree(it) }
+                    }
+                    exchangeRoute = eastVarrockExchangeRoute
                     exchangeLeg = exchangeRoute.lastIndex - 1
                     advance(Stop.FROM_EXCHANGE)
                 }
             }
             Stop.FROM_EXCHANGE -> {
-                val arrived = if (interregional) {
-                    reachRegion(BotTravelRegion.CATHERBY) && walkExchangeWaypoint(work)
+                val arrived = if (workRegion != BotTravelRegion.VARROCK) {
+                    reachWorkRegion() && walkExchangeWaypoint(siteApproach(work)) && Utils.getDistance(bot.tile, work) <= 2
                 } else walkExchangeLeg(-1)
                 if (arrived) {
                     nextExchangeVisit = tick + 500 + seed % 300
@@ -186,26 +215,49 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
         Stop.GATHER -> when (refillTree) {
             TreeType.NORMAL -> "gathering logs to restock"
             TreeType.OAK -> "gathering oak logs to restock"
+        TreeType.WILLOW -> "gathering willow logs in Draynor"
+        TreeType.MAPLE -> "gathering maple logs in Seers' Village"
             else -> if (gatheringSkill == Skills.FISHING) "heading to the fishing spots" else "looking for trees"
         }
         Stop.BANK -> "taking a load to the bank"
         Stop.REST -> if (gatheringSkill == null) "spending time in town" else "taking a short break"
         Stop.TO_EXCHANGE -> "taking supplies to the Grand Exchange"
         Stop.TRADING -> "selling supplies at the Grand Exchange"
-        Stop.FROM_EXCHANGE -> if (interregional) "returning to the Catherby fishing spots" else "walking back to the Varrock trees"
+        Stop.FROM_EXCHANGE -> when (workRegion) {
+            BotTravelRegion.CATHERBY -> "returning to the Catherby fishing spots"
+            BotTravelRegion.DRAYNOR -> "heading to the Draynor willows"
+            BotTravelRegion.SEERS -> "heading to the Seers' Village maples"
+            else -> "walking back to the Varrock trees"
+        }
     }
 
-    private fun exchangeVisitDue(tick: Long): Boolean = exchangeRoute.isNotEmpty() && tick >= nextExchangeVisit &&
+    private fun exchangeVisitDue(tick: Long): Boolean = saleProducts.isNotEmpty() && tick >= nextExchangeVisit &&
         SimulatedPlayerActivityManager.bankedStock(bot).any { (id, amount) -> id in saleProducts && amount > 0 }
 
-    private fun startExchangeVisit(fromBank: Boolean = false) {
-        exchangeLeg = when {
-            interregional && BotTravelRegion.VARROCK.canWalkFrom(bot.tile) ->
-                exchangeRoute.indices.minBy { Utils.getDistance(bot.tile, exchangeRoute[it]) }
-            !interregional && fromBank -> 1
-            else -> 0
-        }
+    private fun startExchangeVisit() {
+        exchangeRoute = if (workRegion == BotTravelRegion.VARROCK) eastVarrockExchangeRoute else lodestoneExchangeRoute
+        exchangeLeg = if (BotTravelRegion.VARROCK.canWalkFrom(bot.tile))
+            exchangeRoute.indices.minBy { Utils.getDistance(bot.tile, exchangeRoute[it]) } else 0
         advance(Stop.TO_EXCHANGE)
+    }
+
+    private fun reachWorkRegion(): Boolean = workRegion?.let(::reachRegion) ?: true
+
+    private fun siteApproach(destination: Tile): Tile =
+        workRegion?.approach?.takeIf { Utils.getDistance(bot.tile, destination) > 50 } ?: destination
+
+    private fun chooseGatheringSite(): Boolean {
+        val tree = selectRefillTree() ?: return true
+        val site = WoodcuttingSite.forTree(tree)
+        if (woodcuttingSite != site && woodcuttingSite.trees.any { kind ->
+                val id = kind.logsId.single()
+                bot.inventory.containsItem(id) && GatheredStallStock.remainingSpace(bot.bank.getItem(id)?.amount ?: 0) > 0
+            }) {
+            advance(Stop.BANK)
+            return false
+        }
+        woodcuttingSite = site
+        return true
     }
 
     private fun reachRegion(region: BotTravelRegion): Boolean {
@@ -243,7 +295,7 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
         val existing = refillTree
         if (existing != null && GatheredStallStock.remainingSpace(stock[existing.logsId.single()] ?: 0) > 0)
             return existing
-        return VarrockLogStock.refillTree(bot.skills.getLevelForXp(Skills.WOODCUTTING)) { stock[it] ?: 0 }
+        return WoodcuttingStock.refillTree(bot.skills.getLevelForXp(Skills.WOODCUTTING)) { stock[it] ?: 0 }
             .also { refillTree = it }
     }
 

@@ -215,9 +215,9 @@ object SimulatedPlayerActivityManager {
             if (!bot.routineKind.isSocial)
                 saveRealProgress(bot)
             activeTaskDescriptions.remove(key)
-            bot.routine.process(gather = { skill, tree ->
+            bot.routine.process(gather = { skill, trees ->
                 when (skill) {
-                    Skills.WOODCUTTING -> tryWoodcutting(bot, allowedTrees = tree?.let(::listOf) ?: VarrockLogStock.trees)
+                    Skills.WOODCUTTING -> tryWoodcutting(bot, allowedTrees = trees)
                     Skills.FISHING -> tryCatherbyFishing(bot)
                     else -> false
                 }
@@ -586,7 +586,7 @@ object SimulatedPlayerActivityManager {
     }
 
     private fun stockSpace(bot: SimulatedPlayerBot, itemId: Int): Int = when (bot.routineKind) {
-        BotRoutineKind.WOODCUTTING -> if (itemId in VarrockLogStock.itemIds)
+        BotRoutineKind.WOODCUTTING -> if (itemId in WoodcuttingStock.itemIds)
             GatheredStallStock.remainingSpace(bot.bank.getItem(itemId)?.amount ?: 0) else Int.MAX_VALUE
         BotRoutineKind.FISHING -> when (itemId) {
             in CatherbyFishStock.itemIds -> GatheredStallStock.remainingSpace(bot.bank.getItem(itemId)?.amount ?: 0)
