@@ -28,6 +28,7 @@ internal class SimulatedPlayerStall(
             BotRoutineKind.WOODCUTTING -> WoodcuttingStock.eligibleTrees(bot.skills.getLevelForXp(Skills.WOODCUTTING))
                 .map { it.logsId.single() }
             BotRoutineKind.FISHING -> bot.fishStock?.eligibleItems(bot.skills.getLevelForXp(Skills.FISHING)).orEmpty()
+            BotRoutineKind.MINING -> MiningStock.eligibleRocks(bot.skills.getLevelForXp(Skills.MINING)).map { it.oreId }
             else -> emptyList()
         }
         for (id in catalog.toSet() + saved.keys) {
@@ -92,6 +93,7 @@ internal class SimulatedPlayerStall(
         val managedStock = when (bot.routineKind) {
             BotRoutineKind.WOODCUTTING -> id in WoodcuttingStock.itemIds
             BotRoutineKind.FISHING -> bot.fishStock?.itemIds?.contains(id) == true
+            BotRoutineKind.MINING -> id in MiningStock.itemIds
             else -> false
         }
         return if (managedStock) GatheredStallStock.price(basePrice, stock) else basePrice
@@ -109,6 +111,7 @@ internal class SimulatedPlayerStall(
         fun forBot(bot: SimulatedPlayerBot): SimulatedPlayerStall? = when (bot.routineKind) {
             BotRoutineKind.WOODCUTTING -> SimulatedPlayerStall(bot, logs)
             BotRoutineKind.FISHING -> SimulatedPlayerStall(bot, fishProducts)
+            BotRoutineKind.MINING -> SimulatedPlayerStall(bot, MiningStock.itemIds)
             else -> null
         }
     }

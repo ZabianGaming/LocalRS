@@ -176,6 +176,7 @@ object SimulatedPlayerActivityManager {
                         BotActivity(Skills.ATTACK, "Wilderness patrol", 422, "patrols the Wilderness")
                     leader.routineKind == BotRoutineKind.WOODCUTTING -> activities.getValue("Woodcutting")
                     leader.routineKind == BotRoutineKind.FISHING -> activities.getValue("Fishing")
+                    leader.routineKind == BotRoutineKind.MINING -> activities.getValue("Mining")
                     else -> activities[leader.personality.favoriteSkill] ?: activities.getValue("Fishing")
                 }
                 val group = ActivityGroup("$region ${labels[groupIndex % labels.size]}", members, activity, leader.tile)
@@ -219,6 +220,7 @@ object SimulatedPlayerActivityManager {
                 when (skill) {
                     Skills.WOODCUTTING -> tryWoodcutting(bot, allowedTrees = trees)
                     Skills.FISHING -> tryStockFishing(bot)
+                    Skills.MINING -> tryMining(bot, allowedRocks = bot.routine.miningRocks)
                     else -> false
                 }
             }, deposit = { bankGatheredItems(bot) }, clearSurplus = { clearSurplusGatheredItems(bot) })
@@ -457,10 +459,10 @@ object SimulatedPlayerActivityManager {
         return true
     }
 
-    private fun tryMining(bot: SimulatedPlayerBot): Boolean {
+    private fun tryMining(bot: SimulatedPlayerBot, allowedRocks: List<RockType>? = null): Boolean {
         val rock = closestObject(bot) { obj ->
             val type = rockType(obj.definitions.name)
-            type != null && type.level <= bot.skills.getLevelForXp(Skills.MINING)
+            type != null && type.level <= bot.skills.getLevelForXp(Skills.MINING) && (allowedRocks == null || type in allowedRocks)
         } ?: return false
         if (!bot.inventory.containsItem(1265)) bot.inventory.addItem(1265)
         activeTaskDescriptions[bot.username.lowercase()] = "mining at ${rock.definitions.name}"
@@ -592,6 +594,9 @@ object SimulatedPlayerActivityManager {
     private fun stockSpace(bot: SimulatedPlayerBot, itemId: Int): Int = when (bot.routineKind) {
         BotRoutineKind.WOODCUTTING -> if (itemId in WoodcuttingStock.itemIds)
             GatheredStallStock.remainingSpace(bot.bank.getItem(itemId)?.amount ?: 0) else Int.MAX_VALUE
+        // Gems and other rare finds are not part of a miner's stall.
+        BotRoutineKind.MINING -> if (itemId in MiningStock.itemIds)
+            GatheredStallStock.remainingSpace(bot.bank.getItem(itemId)?.amount ?: 0) else 0
         BotRoutineKind.FISHING -> when (itemId) {
             in bot.fishStock?.itemIds.orEmpty() -> GatheredStallStock.remainingSpace(bot.bank.getItem(itemId)?.amount ?: 0)
             in FishStock.bycatchIds -> 0
