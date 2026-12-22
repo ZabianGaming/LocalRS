@@ -1,28 +1,18 @@
 package com.rs.jagex;
 
-import com.rs.jagex.Camera.CamState;
-
 public class Class190 {
 
 	static boolean aBool2383;
 
 	static void method3149(IComponentDefinitions icomponentdefinitions_0, Class455 class455_1, int i_2, int i_3, int i_4, int i_5, NativeSprite nativesprite_6) {
 		if (nativesprite_6 != null) {
-			int i_8;
-			if (Camera.STATE == CamState.IDK_4)
-				i_8 = (int) Camera.camAngleY & 0x3fff;
-			else
-				i_8 = (int) Camera.camAngleY + client.anInt7255 & 0x3fff;
+			int i_8 = MinimapZoomControls.angle();
 
-			int i_9 = Math.max(icomponentdefinitions_0.width / 2, icomponentdefinitions_0.height / 2) + 10;
+			int i_9 = MinimapZoomControls.visibleWorldRadius(Math.max(icomponentdefinitions_0.width / 2, icomponentdefinitions_0.height / 2) + 10);
 			int i_10 = i_5 * i_5 + i_4 * i_4;
 			if (i_10 <= i_9 * i_9) {
-				int i_11 = Trig.SINE[i_8];
-				int i_12 = Trig.COSINE[i_8];
-				if (Camera.STATE != CamState.IDK_4) {
-					i_11 = i_11 * 256 / (client.anInt7203 + 256);
-					i_12 = i_12 * 256 / (client.anInt7203 + 256);
-				}
+				int i_11 = MinimapZoomControls.scaleForDisplay(Trig.SINE[i_8]);
+				int i_12 = MinimapZoomControls.scaleForDisplay(Trig.COSINE[i_8]);
 
 				int i_13 = i_12 * i_4 + i_5 * i_11 >> 14;
 			int i_14 = i_5 * i_12 - i_11 * i_4 >> 14;
@@ -179,21 +169,11 @@ public class Class190 {
 	}
 
 	public static void savePreferences() {
-		Class442 class442_1 = null;
-
 		try {
-			class442_1 = ParticleArchive1Def.method6137("", client.CURRENT_GAME.name, true);
-			ByteBuf rsbytebuffer_2 = Class393.preferences.encode();
-			class442_1.writeBytesToFile(rsbytebuffer_2.buffer, 0, rsbytebuffer_2.index);
-		} catch (Exception ignored) {
+			ClientPreferenceFiles.write("", Class393.preferences.encode());
+		} catch (Exception error) {
+			System.err.println("Could not save client graphics preferences: " + error);
 		}
-
-		try {
-			if (class442_1 != null)
-				class442_1.method7385();
-		} catch (Exception ignored) {
-		}
-
 	}
 
 	Class190() throws Throwable {

@@ -56,6 +56,9 @@ class GuestSaveRegistry(
     @Synchronized
     fun isGuest(username: String): Boolean = username in entries
 
+    @Synchronized
+    fun isConnected(username: String): Boolean = entries[username]?.linkOpen == true
+
     fun send(username: String, json: String) {
         val entry = synchronized(this) { entries[username]?.takeIf { it.linkOpen } }
         if (entry == null) {

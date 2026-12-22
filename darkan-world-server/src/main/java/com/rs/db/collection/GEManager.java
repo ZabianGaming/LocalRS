@@ -25,16 +25,24 @@ import com.mongodb.client.model.Indexes;
 import com.mongodb.client.model.Sorts;
 import com.rs.game.ge.Offer;
 import com.rs.Settings;
+import com.rs.db.WorldDB;
 import com.rs.db.local.LocalFileStore;
+import com.rs.game.World;
 import com.rs.game.ge.Offer.State;
+import com.rs.game.model.entity.player.Player;
 import com.rs.lib.db.DBItemManager;
 import com.rs.lib.file.JsonFileManager;
 import com.rs.lib.util.Logger;
+import com.rs.net.guest.GuestSaveLinks;
+import com.rs.net.guest.GuestSaves;
 import org.bson.Document;
 
 import java.io.IOException;
+import java.io.File;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.Comparator;
 import java.util.stream.Collectors;
@@ -80,10 +88,11 @@ public class GEManager extends DBItemManager {
 	public void saveSync(Offer offers) {
 		if (Settings.getConfig().isSinglePlayer()) {
 			synchronized (localLock) {
-				List<Offer> all = loadLocalOffers();
-				all.removeIf(offer -> offer.getOwner().equals(offers.getOwner()) && offer.getBox() == offers.getBox());
-				all.add(offers);
-				saveLocalOffers(all);
+				Player owner = localOwner(offers.getOwner());
+				if (owner == null)
+					throw new IllegalStateException("Grand Exchange owner unavailable: " + offers.getOwner());
+				owner.getGEOffers().put(offers.getBox(), offers);
+				WorldDB.getPlayers().saveSync(owner);
 			}
 			return;
 		}
@@ -93,7 +102,8 @@ public class GEManager extends DBItemManager {
 	public List<Offer> getSync(String username) {
 		if (Settings.getConfig().isSinglePlayer()) {
 			synchronized (localLock) {
-				return loadLocalOffers().stream().filter(offer -> offer.getOwner().equals(username)).collect(Collectors.toList());
+				Player owner = localOwner(username);
+				return owner == null ? new ArrayList<>() : new ArrayList<>(owner.getGEOffers().values());
 			}
 		}
 		FindIterable<Document> offerDocs = getDocs().find(Filters.eq("owner", username));
@@ -128,9 +138,11 @@ public class GEManager extends DBItemManager {
 	public void removeSync(String username, int box) {
 		if (Settings.getConfig().isSinglePlayer()) {
 			synchronized (localLock) {
-				List<Offer> all = loadLocalOffers();
-				all.removeIf(offer -> offer.getOwner().equals(username) && offer.getBox() == box);
-				saveLocalOffers(all);
+				Player owner = localOwner(username);
+				if (owner != null) {
+					owner.getGEOffers().remove(box);
+					WorldDB.getPlayers().saveSync(owner);
+				}
 			}
 			return;
 		}
@@ -142,10 +154,12 @@ public class GEManager extends DBItemManager {
 			return null;
 		if (Settings.getConfig().isSinglePlayer()) {
 			synchronized (localLock) {
-				return loadLocalOffers().stream()
+				Comparator<Offer> order = Comparator.comparingInt(Offer::getPrice);
+				return loadCharacterOffers().stream()
 						.filter(offer -> offer.getState() == State.STABLE && offer.getItemId() == other.getItemId() && offer.isSelling() != other.isSelling())
+						.filter(offer -> !offer.getOwner().equals(other.getOwner()))
 						.filter(offer -> other.isSelling() ? offer.getPrice() >= other.getPrice() : offer.getPrice() <= other.getPrice())
-						.sorted(Comparator.comparingInt(Offer::getPrice))
+						.sorted(other.isSelling() ? order.reversed() : order)
 						.collect(Collectors.toList());
 			}
 		}
@@ -165,8 +179,8 @@ public class GEManager extends DBItemManager {
 		if (Settings.getConfig().isSinglePlayer()) {
 			synchronized (localLock) {
 				Comparator<Offer> order = Comparator.comparingInt(Offer::getPrice);
-				if (!sell) order = order.reversed();
-				func.accept(loadLocalOffers().stream()
+				if (sell) order = order.reversed();
+				func.accept(loadCharacterOffers().stream()
 						.filter(offer -> offer.getState() == State.STABLE && offer.getItemId() == itemId && offer.isSelling() != sell)
 						.sorted(order).findFirst().orElse(null));
 			}
@@ -185,7 +199,7 @@ public class GEManager extends DBItemManager {
 	public void getAllOffersOfType(boolean selling, Consumer<List<Offer>> func) {
 		if (Settings.getConfig().isSinglePlayer()) {
 			synchronized (localLock) {
-				func.accept(loadLocalOffers().stream().filter(offer -> offer.getState() == State.STABLE && offer.isSelling() == selling).collect(Collectors.toList()));
+				func.accept(loadCharacterOffers().stream().filter(offer -> offer.getState() == State.STABLE && offer.isSelling() == selling).collect(Collectors.toList()));
 			}
 			return;
 		}
@@ -206,7 +220,7 @@ public class GEManager extends DBItemManager {
 	public List<Offer> getAllStableOffersSync() {
 		if (Settings.getConfig().isSinglePlayer()) {
 			synchronized (localLock) {
-				return loadLocalOffers().stream().filter(offer -> offer.getState() == State.STABLE).collect(Collectors.toList());
+				return loadCharacterOffers().stream().filter(offer -> offer.getState() == State.STABLE).collect(Collectors.toList());
 			}
 		}
 		List<Offer> result = new ArrayList<>();
@@ -222,8 +236,65 @@ public class GEManager extends DBItemManager {
 
 	@Override
 	public void execute(Runnable task) {
-		if (Settings.getConfig().isSinglePlayer()) task.run();
+		if (Settings.getConfig().isSinglePlayer()) withMarketLock(task);
 		else super.execute(task);
+	}
+
+	public void withMarketLock(Runnable task) {
+		if (Settings.getConfig().isSinglePlayer()) {
+			synchronized (localLock) {
+				task.run();
+			}
+		} else {
+			task.run();
+		}
+	}
+
+	/** Local players' saves own the offers; guest saves are present only while their character is connected. */
+	private Player localOwner(String username) {
+		if (GuestSaveLinks.isAway(username))
+			return null;
+		Player player = WorldDB.getPlayers().getSyncUsername(username);
+		if (player == null || player.isHeadless() || !username.equals(player.getUsername()))
+			return null;
+		if (player.isGuestSave() && !GuestSaves.get().isConnected(username))
+			return null;
+		boolean changed = !player.hasPortableGEOffers();
+		if (changed) {
+			if (!player.isGuestSave()) {
+				for (Offer offer : loadLocalOffers()) {
+					if (offer != null && username.equals(offer.getOwner()))
+						player.getGEOffers().put(offer.getBox(), offer);
+				}
+			}
+			player.setPortableGEOffers(true);
+		}
+		changed |= player.getGEOffers().entrySet().removeIf(entry -> entry.getKey() == null || entry.getValue() == null
+				|| !username.equals(entry.getValue().getOwner()) || entry.getKey() != entry.getValue().getBox()
+				|| entry.getKey() < 0 || entry.getKey() > 5);
+		if (changed)
+			WorldDB.getPlayers().saveSync(player);
+		return player;
+	}
+
+	private List<Offer> loadCharacterOffers() {
+		Set<String> owners = new LinkedHashSet<>();
+		for (Player player : World.getPlayers()) {
+			if (player != null && !player.isHeadless() && !player.hasFinished())
+				owners.add(player.getUsername());
+		}
+		File[] files = LocalFileStore.file("players").listFiles((directory, name) -> name.endsWith(".json"));
+		if (files != null) {
+			for (File file : files)
+				owners.add(file.getName().substring(0, file.getName().length() - 5));
+		}
+		List<Offer> offers = new ArrayList<>();
+		for (String username : owners) {
+			Player owner = localOwner(username);
+			if (owner != null && !owner.hasFinished())
+				offers.addAll(owner.getGEOffers().values());
+		}
+		return offers;
 	}
 
 	private List<Offer> loadLocalOffers() {
@@ -236,10 +307,6 @@ public class GEManager extends DBItemManager {
 			Logger.handle(GEManager.class, "loadLocalOffers", "Unable to read the local Grand Exchange", error);
 			return new ArrayList<>();
 		}
-	}
-
-	private void saveLocalOffers(List<Offer> offers) {
-		LocalFileStore.writeAtomic("ge/offers.json", JsonFileManager.toJson(offers));
 	}
 
 }

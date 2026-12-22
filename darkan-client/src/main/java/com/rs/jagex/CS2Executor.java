@@ -22,6 +22,8 @@ public class CS2Executor {
 		executeHookInner(hook, 200000);
 	}
 	static void executeHookInner(HookRequest hook, int stackLimit) {
+		if (CameraZoomSettings.handleHook(hook))
+			return;
 		Object[] params = LocalLogin.loginHookParams(hook);
 		if (params == null)
 			return;

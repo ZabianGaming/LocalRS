@@ -56,6 +56,7 @@ public enum ServerEnvironment implements Identifiable {
 	}
 
 	static void pulseSubInterfaces() {
+		CameraZoomControls.beginFrame();
 		if (client.BASE_WINDOW_ID != -1) {
 			int mouseX = Class163.mouseRecorder.getMouseX();
 			int mouseY = Class163.mouseRecorder.getMouseY();
@@ -75,6 +76,7 @@ public enum ServerEnvironment implements Identifiable {
 			if (MaterialPropTexture.aClass118_9884 != null)
 				BillboardDefinitions.method6170(mouseX, mouseY);
 		}
+		CameraZoomControls.finishFrame();
 	}
 
 	static void updateRandomDatUID192(ByteBuf data, int i_1) {

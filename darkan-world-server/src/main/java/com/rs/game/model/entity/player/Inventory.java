@@ -42,6 +42,7 @@ import com.rs.plugin.events.ItemOnPlayerEvent;
 import com.rs.plugin.events.NPCInteractionDistanceEvent;
 import com.rs.plugin.handlers.*;
 import com.rs.utils.ItemConfig;
+import com.rs.utils.EconomyPrices;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -249,6 +250,8 @@ public final class Inventory {
 		PluginManager.handle(new ItemAddedToInventoryEvent(player, item));
 		if (item.getId() < 0 || item.getAmount() < 0 || !Utils.itemExists(item.getId()) || !player.getControllerManager().canAddInventoryItem(item.getId(), item.getAmount()))
 			return false;
+		if (item.getId() == 995)
+			return tryAddCoins(item.getAmount());
 		Item[] itemsBefore = items.getItemsCopy();
 		if (!items.add(item)) {
 			items.add(new Item(item.getId(), items.getFreeSlots()));
@@ -268,6 +271,8 @@ public final class Inventory {
 		PluginManager.handle(new ItemAddedToInventoryEvent(player, item));
 		if (item.getId() < 0 || item.getAmount() < 0 || !Utils.itemExists(item.getId()) || !player.getControllerManager().canAddInventoryItem(item.getId(), item.getAmount()))
 			return false;
+		if (item.getId() == 995)
+			return tryAddCoins(item.getAmount());
 		Item[] itemsBefore = items.getItemsCopy();
 		if (!items.add(item)) {
 			if (!item.getDefinitions().isStackable() && item.getMetaData() != null)
@@ -386,9 +391,16 @@ public final class Inventory {
 			}
 		freeSlots += freedSlots;
 		int neededSlots = 0;
+		long pouchCapacity = Long.MAX_VALUE - coins;
 		for (Item i : adding) {
 			if (i == null)
 				continue;
+			if (i.getId() == 995) {
+				if (i.getAmount() <= 0 || i.getAmount() > pouchCapacity)
+					return false;
+				pouchCapacity -= i.getAmount();
+				continue;
+			}
 			if (i.getDefinitions().isStackable() && (getNumberOf(i.getId()) + i.getAmount()) <= 0)
 				return false;
 			if (!i.getDefinitions().isStackable() || (i.getDefinitions().isStackable() && getNumberOf(i.getId(), false) <= 0))
@@ -494,7 +506,7 @@ public final class Inventory {
 		if(Settings.getConfig().isDebug())
 			player.sendMessage("ID: " + item.getId());
 		ItemDefinitions def = ItemDefinitions.getDefs(item.getId());
-		player.getPackets().sendInventoryMessage(0, slotId, ItemConfig.get(item.getId()).getExamine(item) + (ItemConstants.isTradeable(item) ? (" General store: " + Utils.formatTypicalInteger(item.getDefinitions().getSellPrice()) + " High Alchemy: " + Utils.formatTypicalInteger(def.getHighAlchPrice())) : ""));
+		player.getPackets().sendInventoryMessage(0, slotId, ItemConfig.get(item.getId()).getExamine(item) + (ItemConstants.isTradeable(item) ? (" General store: " + Utils.formatTypicalInteger(EconomyPrices.getGeneralStorePrice(item.getId())) + " High Alchemy: " + Utils.formatTypicalInteger(def.getHighAlchPrice())) : ""));
 		if (item.getMetaData("combatCharges") != null)
 			player.sendMessage("<col=FF0000>It looks like it will last another " + Utils.ticksToTime(item.getMetaDataI("combatCharges")));
 		else if (item.getMetaData("brawlerCharges") != null)
@@ -526,6 +538,13 @@ public final class Inventory {
 	public boolean addItem(Item item, boolean dropIfInvFull) {
 		if (item.getId() < 0 || item.getAmount() < 0 || !Utils.itemExists(item.getId()) || !player.getControllerManager().canAddInventoryItem(item.getId(), item.getAmount()))
 			return false;
+		if (item.getId() == 995) {
+			if (dropIfInvFull) {
+				addCoins(item.getAmount());
+				return true;
+			}
+			return tryAddCoins(item.getAmount());
+		}
 		Item[] itemsBefore = items.getItemsCopy();
 		int numberToDrop = 0;
 		if (!items.add(item)) {
@@ -628,37 +647,63 @@ public final class Inventory {
 	}
 	
 	public static ItemClickHandler coinPouch = new ItemClickHandler(new Object[] { 995 }, new String[] { "Add-to-pouch" }, e -> {
-		if ((e.getPlayer().getInventory().getCoins() + e.getItem().getAmount()) < 0L) {
-			e.getPlayer().sendMessage("Your pouch is full somehow. This kind of money probably deserves a ban LOL.");
+		e.getPlayer().getInventory().depositCoinsFromInventory(e.getItem().getAmount());
+	});
+
+	public void depositCoinsFromInventory(int amount) {
+		if (amount <= 0 || getNumberOf(995, false) < amount || !player.getControllerManager().canDeleteInventoryItem(995, amount))
+			return;
+		if (!canAcceptCoins(amount)) {
+			player.sendMessage("Your coin pouch is full.");
 			return;
 		}
-		e.getPlayer().getInventory().deleteItem(e.getItem());
-		e.getPlayer().getInventory().addCoins(e.getItem().getAmount());
-	});
+		Item[] itemsBefore = items.getItemsCopy();
+		items.remove(new Item(995, amount));
+		tryAddCoins(amount);
+		refreshItems(itemsBefore);
+	}
 	
 	public void coinPouchToInventory(int num) {
-		if (num > coins)
-			num = (int) coins;
 		if (num <= 0)
 			return;
-		if ((getNumberOf(995) + num) < 0)
-			num = Integer.MAX_VALUE - getNumberOf(995) - 1;
+		if (num > coins) {
+			player.sendMessage("You don't have that many coins in your pouch.");
+			return;
+		}
+		int physicalCoins = getNumberOf(995, false);
+		if (num > Integer.MAX_VALUE - physicalCoins || (physicalCoins == 0 && !hasFreeSlots())) {
+			player.sendMessage("Not enough space in your inventory to withdraw that many coins.");
+			return;
+		}
+		if (!player.getControllerManager().canAddInventoryItem(995, num))
+			return;
+		Item[] itemsBefore = items.getItemsCopy();
+		if (!items.add(new Item(995, num)))
+			return;
 		coins -= num;
 		player.getPackets().sendRunScript(5561, num, 0);
-		player.getPackets().sendRunScript(5560, coins > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) coins);
-		addItemDrop(995, num);
+		player.getPackets().sendRunScript(5560, getPouchCoinsAsInt());
+		refreshItems(itemsBefore);
+	}
+
+	public boolean canAcceptCoins(int amount) {
+		return amount > 0 && amount <= Long.MAX_VALUE - coins;
+	}
+
+	public boolean tryAddCoins(int num) {
+		if (!canAcceptCoins(num))
+			return false;
+		coins += num;
+		player.getPackets().sendRunScript(5561, num, 1);
+		player.getPackets().sendRunScript(5560, getPouchCoinsAsInt());
+		return true;
 	}
 
 	public void addCoins(int num) {
-		if (num <= 0)
-			return;
-		if ((coins + num) > 0L) {
-			coins += num;
-			player.getPackets().sendRunScript(5561, num, 1);
-			player.getPackets().sendRunScript(5560, coins > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) coins);
-			return;
+		if (num > 0 && !tryAddCoins(num)) {
+			player.sendMessage("Your coin pouch is full. The coins have been dropped on the ground.");
+			World.addGroundItem(new Item(995, num), Tile.of(player.getTile()), player, true, 60);
 		}
-		addItemDrop(995, num);
 	}
 	
 	public boolean hasCoins(int num) {
@@ -708,17 +753,20 @@ public final class Inventory {
 		}
 		if (pouchOnly)
 			return;
-		if (coins > 0) {
-			num -= coins;
-			player.getPackets().sendRunScript(5561, (int) coins, 0);
-			player.getPackets().sendRunScript(5560, coins > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) coins);
-			coins = 0;
-		}
-		if (getNumberOf(995) >= num)
-			deleteItem(995, num);
-		else {
+		int physicalAmount = num - (int) coins;
+		if (getNumberOf(995, false) < physicalAmount) {
 			player.sendMessage("Error removing coins. Please report how you managed to produce this message.");
 			Logger.error(Inventory.class, "removeCoins ("+player.getUsername()+")", Arrays.toString(Thread.currentThread().getStackTrace()));
+			return;
+		}
+		if (!player.getControllerManager().canDeleteInventoryItem(995, physicalAmount))
+			return;
+		deleteItem(995, physicalAmount);
+		if (coins > 0) {
+			int pouchAmount = (int) coins;
+			coins = 0;
+			player.getPackets().sendRunScript(5561, pouchAmount, 0);
+			player.getPackets().sendRunScript(5560, 0);
 		}
 	}
 

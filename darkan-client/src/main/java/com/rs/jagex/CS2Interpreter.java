@@ -11372,9 +11372,13 @@ public class CS2Interpreter {
 
 	static void storeVarc(CS2Executor executor) {
 		int i_2 = executor.intOpValues[executor.instrPtr];
+		int previous = Class320.VARC_INT[i_2];
 		Class320.VARC_INT[i_2] = LocalLogin.intVarcWrite(executor.current.id, i_2, executor.intStack[--executor.intStackPtr]);
 		PulseEvent.method15264(i_2);
 		client.NEEDS_VARC_SAVE |= Node_Sub17_Sub2.IS_VARC_SAVE_TO_FILE[i_2];
+		if (Boolean.getBoolean("darkan.singlePlayer") && previous != Class320.VARC_INT[i_2]
+				&& (i_2 == GamePreferences.GRAPHICS_SETUP_STATUS_VARC || i_2 == GamePreferences.GRAPHICS_SETUP_PROMPT_VARC))
+			ClanSetting.saveVarcsToFile();
 	}
 
 	static void storeVarcString(CS2Executor executor) {

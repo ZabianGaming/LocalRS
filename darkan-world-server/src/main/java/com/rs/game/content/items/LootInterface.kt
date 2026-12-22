@@ -10,6 +10,7 @@ import com.rs.lib.util.Utils
 import com.rs.plugin.annotations.ServerStartupEvent
 import com.rs.plugin.kts.onButtonClick
 import com.rs.utils.ItemConfig
+import com.rs.utils.EconomyPrices
 
 @ServerStartupEvent
 fun mapLootInterface() {
@@ -104,7 +105,7 @@ object LootInterface {
 
 private fun sendExamine(player: Player, item: Item) {
     val def = ItemDefinitions.getDefs(item.id)
-    player.sendMessage(ItemConfig.get(item.id).getExamine(item) + (if (ItemConstants.isTradeable(item)) (" General store: " + Utils.formatTypicalInteger(item.definitions.sellPrice) + " High Alchemy: " + Utils.formatTypicalInteger(def.highAlchPrice)) else ""))
+    player.sendMessage(ItemConfig.get(item.id).getExamine(item) + (if (ItemConstants.isTradeable(item)) (" General store: " + Utils.formatTypicalInteger(EconomyPrices.getGeneralStorePrice(item.id)) + " High Alchemy: " + Utils.formatTypicalInteger(def.highAlchPrice)) else ""))
     if (item.getMetaData("combatCharges") != null) player.sendMessage("<col=FF0000>It looks like it will last another " + Utils.ticksToTime(item.getMetaDataI("combatCharges").toDouble()))
     else if (item.getMetaData("brawlerCharges") != null) player.sendMessage("These gloves have " + item.getMetaDataI("brawlerCharges") + " charges left.")
 }

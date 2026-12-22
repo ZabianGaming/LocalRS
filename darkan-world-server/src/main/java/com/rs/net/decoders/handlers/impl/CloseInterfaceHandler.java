@@ -28,7 +28,9 @@ public class CloseInterfaceHandler implements PacketHandler<Player, CloseInterfa
 			player.run();
 			return;
 		}
-		if (player.getInterfaceManager().containsScreenInter())
+		if (player.getInterfaceManager().containsScreenInter()
+				|| player.getInterfaceManager().containsInventoryInter()
+				|| player.getInterfaceManager().containsChatBoxInter())
 			player.stopAll();
 	}
 

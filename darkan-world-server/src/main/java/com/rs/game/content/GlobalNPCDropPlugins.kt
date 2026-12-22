@@ -72,8 +72,8 @@ fun mapDrops() {
     }
 
     onNpcDrop(null, arrayOf(995)) { e ->
-        if (e.player.equipment.containsOneItem(25351) || e.player.inventory.containsItem(25351, 1)) {
-            e.player.inventory.addCoins(e.item.amount)
+        if ((e.player.equipment.containsOneItem(25351) || e.player.inventory.containsItem(25351, 1))
+            && e.player.inventory.tryAddCoins(e.item.amount)) {
             e.deleteItem()
         }
     }
