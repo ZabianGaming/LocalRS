@@ -57,6 +57,7 @@ class SimulatedPlayerBot(val definition: SimulatedPlayerDefinition) : Player(sim
     val personality = personalityFor(definition)
     private val seed = definition.name.hashCode().let { if (it == Int.MIN_VALUE) 0 else abs(it) }
     internal val routineKind = BotRoutineKind.forBot(definition, seed)
+    internal val fishStock = if (routineKind == BotRoutineKind.FISHING) FishStock.forLocation(definition.location) else null
     private var home = Tile.of(definition.x, definition.y, definition.plane)
     internal val routine by lazy { BotRoutine(this, home, seed) }
     private val stall by lazy { SimulatedPlayerStall.forBot(this) }

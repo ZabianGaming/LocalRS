@@ -1,12 +1,16 @@
 package com.rs.game.content.world.npcs
 
+import com.rs.game.World
+import com.rs.game.content.skills.fishing.FishingSpot
 import com.rs.game.content.skills.magic.LodestoneAction
 import com.rs.game.content.skills.magic.LodestoneAction.Lodestone
 import com.rs.game.content.skills.woodcutting.TreeType
 import com.rs.game.model.entity.player.Equipment
 import com.rs.game.model.entity.player.Skills
+import com.rs.game.model.gameobject.GameObject
 import com.rs.lib.game.Tile
 import com.rs.lib.util.Utils
+import com.rs.net.decoders.handlers.ObjectHandler
 import java.util.Locale
 import kotlin.random.Random
 
@@ -18,7 +22,7 @@ internal enum class BotRoutineKind(val isSocial: Boolean = false) {
             if (definition.mode == SimulatedPlayerMode.PK || definition.plane != 0)
                 return LOCAL
             return when (definition.location.lowercase(Locale.ROOT)) {
-                "lumbridge" -> SOCIAL
+                "lumbridge" -> if (seed % 3 == 0) FISHING else SOCIAL
                 "grand exchange" -> EXCHANGE
                 "varrock" -> if (seed % 3 == 0) SOCIAL else WOODCUTTING
                 "catherby" -> if (seed % 5 == 0) SOCIAL else FISHING
@@ -58,12 +62,36 @@ private enum class BotTravelRegion(
     val lodestone: Lodestone, private val center: Tile, private val walkingRadius: Int, val approach: Tile? = null
 ) {
     VARROCK(Lodestone.VARROCK, Tile.of(3200, 3439, 0), 100),
+    LUMBRIDGE(Lodestone.LUMBRIDGE, Tile.of(3225, 3200, 0), 60),
     CATHERBY(Lodestone.CATHERBAY, Tile.of(2825, 3441, 0), 35),
     DRAYNOR(Lodestone.DRAYNOR_VILLAGE, Tile.of(3099, 3266, 0), 42, Tile.of(3099, 3270, 0)),
     SEERS(Lodestone.SEERS_VILLAGE, Tile.of(2710, 3490, 0), 40);
 
-    fun canWalkFrom(tile: Tile): Boolean = tile.plane == center.plane && Utils.getDistance(tile, center) <= walkingRadius
+    /** Upper floors count as part of the region. The routine takes the stairs between them. */
+    fun canWalkFrom(tile: Tile): Boolean = Utils.getDistance(Tile.of(tile.x, tile.y, center.plane), center) <= walkingRadius
 }
+
+/** Fishing spots with the methods a fisher uses there. Sites that share a stock also share a bank. */
+internal enum class FishingSite(val stock: FishStock, val work: Tile, val methods: Set<FishingSpot>) {
+    CATHERBY(FishStock.CATHERBY, Tile.of(2839, 3431, 0), FishStock.CATHERBY.methods),
+    LUMBRIDGE_RIVER(FishStock.LUMBRIDGE, Tile.of(3234, 3244, 0), setOf(FishingSpot.FLY_FISHING, FishingSpot.PIKE)),
+    LUMBRIDGE_SWAMP(FishStock.LUMBRIDGE, Tile.of(3242, 3152, 0), setOf(FishingSpot.SHRIMP, FishingSpot.SEA_BAIT));
+
+    fun unlocked(level: Int): Boolean = methods.any { it.level <= level }
+
+    companion object {
+        fun sites(stock: FishStock): List<FishingSite> = entries.filter { it.stock === stock }
+
+        /** The site whose methods can refill the lowest eligible stock, or null when nothing is low. */
+        fun refillSite(stock: FishStock, level: Int, amount: (Int) -> Int): FishingSite? = sites(stock)
+            .mapNotNull { site -> site.methods.mapNotNull { stock.lowestStock(it, level, amount) }.minOrNull()?.let { site to it } }
+            .minByOrNull { it.second }?.first
+    }
+}
+
+/** Castle staircases keep the same footprint on every floor, so one tile list serves each level. */
+private val lumbridgeCastleStairs = listOf(Tile.of(3204, 3207, 0), Tile.of(3204, 3229, 0))
+private val lumbridgeCastleBank = Tile.of(3208, 3220, 2)
 
 private enum class WoodcuttingSite(val region: BotTravelRegion, val work: Tile, val bank: Tile, vararg treeTypes: TreeType) {
     VARROCK(BotTravelRegion.VARROCK, Tile.of(3274, 3416, 0), Tile.of(3253, 3420, 0), TreeType.NORMAL, TreeType.OAK),
@@ -84,16 +112,20 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
     private val exchange = if (bot.routineKind == BotRoutineKind.EXCHANGE) ExchangeWalk(bot, seed) else null
 
     private var woodcuttingSite = WoodcuttingSite.VARROCK
+    internal var fishingSite = bot.fishStock?.let { FishingSite.sites(it).first() } ?: FishingSite.CATHERBY
+        private set
+    private val inLumbridge: Boolean get() = fishingSite.stock === FishStock.LUMBRIDGE
     private val work: Tile get() = when (bot.routineKind) {
         BotRoutineKind.WOODCUTTING -> woodcuttingSite.work
-        BotRoutineKind.FISHING -> Tile.of(2839, 3431, 0)
+        BotRoutineKind.FISHING -> fishingSite.work
         else -> home
     }
     private val bank: Tile get() = when (bot.routineKind) {
         BotRoutineKind.WOODCUTTING -> woodcuttingSite.bank
-        BotRoutineKind.FISHING -> Tile.of(2809, 3441, 0)
+        BotRoutineKind.FISHING -> if (inLumbridge) lumbridgeCastleBank else Tile.of(2809, 3441, 0)
         else -> home
     }
+    private val stairs: List<Tile> get() = if (bot.routineKind == BotRoutineKind.FISHING && inLumbridge) lumbridgeCastleStairs else emptyList()
     private val gatheringSkill = when (bot.routineKind) {
         BotRoutineKind.WOODCUTTING -> Skills.WOODCUTTING
         BotRoutineKind.FISHING -> Skills.FISHING
@@ -109,7 +141,7 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
     private val lodestoneExchangeRoute = listOf(Tile.of(3210, 3415, 0)) + westVarrockRoute
     private val workRegion: BotTravelRegion? get() = when (bot.routineKind) {
         BotRoutineKind.WOODCUTTING -> woodcuttingSite.region
-        BotRoutineKind.FISHING -> BotTravelRegion.CATHERBY
+        BotRoutineKind.FISHING -> if (inLumbridge) BotTravelRegion.LUMBRIDGE else BotTravelRegion.CATHERBY
         else -> null
     }
     private var exchangeRoute = emptyList<Tile>()
@@ -126,6 +158,7 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
     private var refillTree: TreeType? = null
     private var exchangeLeg = 0
     private var nextExchangeVisit = 150L + seed % 180
+    private var climbAttempts = 0
 
     fun process(gather: (Int, List<TreeType>) -> Boolean, deposit: () -> Unit, clearSurplus: () -> Unit) {
         if (exchange != null) {
@@ -144,7 +177,7 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
                     advance(Stop.BANK)
                 } else if (exchangeVisitDue(tick)) {
                     startExchangeVisit()
-                } else if (!chooseGatheringSite() || !reachWorkRegion()) {
+                } else if (!chooseGatheringSite() || !reachWorkRegion() || !reachPlane(work.plane)) {
                     return
                 } else if (Utils.getDistance(bot.tile, work) > 12) {
                     if (!walkTo(siteApproach(work))) rest()
@@ -158,7 +191,7 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
                 }
             }
             Stop.BANK -> {
-                if (!reachWorkRegion()) return
+                if (!reachWorkRegion() || !reachPlane(bank.plane)) return
                 if (Utils.getDistance(bot.tile, bank) <= 2) {
                     val restocked = refillTree?.logsId?.single()
                     val before = restocked?.let { bot.bank.getItem(it)?.amount } ?: 0
@@ -217,14 +250,21 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
             TreeType.OAK -> "gathering oak logs to restock"
         TreeType.WILLOW -> "gathering willow logs in Draynor"
         TreeType.MAPLE -> "gathering maple logs in Seers' Village"
-            else -> if (gatheringSkill == Skills.FISHING) "heading to the fishing spots" else "looking for trees"
+            else -> when {
+                gatheringSkill != Skills.FISHING -> "looking for trees"
+                bot.plane != work.plane -> "heading down from the Lumbridge Castle bank"
+                fishingSite == FishingSite.LUMBRIDGE_RIVER -> "fishing in the River Lum"
+                fishingSite == FishingSite.LUMBRIDGE_SWAMP -> "fishing in Lumbridge Swamp"
+                else -> "heading to the fishing spots"
+            }
         }
-        Stop.BANK -> "taking a load to the bank"
+        Stop.BANK -> if (stairs.isNotEmpty()) "taking a catch to the Lumbridge Castle bank" else "taking a load to the bank"
         Stop.REST -> if (gatheringSkill == null) "spending time in town" else "taking a short break"
         Stop.TO_EXCHANGE -> "taking supplies to the Grand Exchange"
         Stop.TRADING -> "selling supplies at the Grand Exchange"
         Stop.FROM_EXCHANGE -> when (workRegion) {
             BotTravelRegion.CATHERBY -> "returning to the Catherby fishing spots"
+            BotTravelRegion.LUMBRIDGE -> "returning to the Lumbridge fishing spots"
             BotTravelRegion.DRAYNOR -> "heading to the Draynor willows"
             BotTravelRegion.SEERS -> "heading to the Seers' Village maples"
             else -> "walking back to the Varrock trees"
@@ -247,6 +287,10 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
         workRegion?.approach?.takeIf { Utils.getDistance(bot.tile, destination) > 50 } ?: destination
 
     private fun chooseGatheringSite(): Boolean {
+        if (bot.routineKind == BotRoutineKind.FISHING) {
+            chooseFishingSite()
+            return true
+        }
         val tree = selectRefillTree() ?: return true
         val site = WoodcuttingSite.forTree(tree)
         if (woodcuttingSite != site && woodcuttingSite.trees.any { kind ->
@@ -258,6 +302,52 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
         }
         woodcuttingSite = site
         return true
+    }
+
+    /** Sites that share a bank need no bank trip when the fisher moves between them. */
+    private fun chooseFishingSite() {
+        val stock = bot.fishStock ?: return
+        val level = bot.skills.getLevelForXp(Skills.FISHING)
+        val banked = SimulatedPlayerActivityManager.bankedStock(bot)
+        fishingSite = FishingSite.refillSite(stock, level) { banked[it] ?: 0 }
+            ?: fishingSite.takeIf { it.unlocked(level) }
+            ?: FishingSite.sites(stock).firstOrNull { it.unlocked(level) }
+            ?: fishingSite
+    }
+
+    /** Climbs one floor at a time with the staircase's own handler, trying the other staircase if one is unreachable. */
+    private fun reachPlane(plane: Int): Boolean {
+        if (bot.plane == plane || stairs.isEmpty()) {
+            climbAttempts = 0
+            return bot.plane == plane
+        }
+        if (climbAttempts >= stairs.size * 2) {
+            climbAttempts = 0
+            rest()
+            return false
+        }
+        val option = if (plane > bot.plane) "Climb-up" else "Climb-down"
+        val preferred = stairs.indices.minBy { Utils.getDistance(Tile.of(bot.x, bot.y, 0), stairs[it]) }
+        val base = stairs[(preferred + climbAttempts / 2) % stairs.size]
+        val tile = Tile.of(base.x, base.y, bot.plane)
+        climbAttempts++
+        val staircase = World.getAllObjectsInChunkRange(tile.chunkId, 1).firstOrNull {
+            it.tile == tile &&
+                it.definitions.options?.any { name -> name.equals(option, ignoreCase = true) } == true
+        } ?: return false
+        useObjectOption(staircase, option)
+        nextAction = bot.tickCounter + 4
+        return false
+    }
+
+    private fun useObjectOption(obj: GameObject, option: String) {
+        when (obj.definitions.options.orEmpty().indexOfFirst { it?.equals(option, ignoreCase = true) == true }) {
+            0 -> ObjectHandler.handleOption1(bot, obj)
+            1 -> ObjectHandler.handleOption2(bot, obj)
+            2 -> ObjectHandler.handleOption3(bot, obj)
+            3 -> ObjectHandler.handleOption4(bot, obj)
+            4 -> ObjectHandler.handleOption5(bot, obj)
+        }
     }
 
     private fun reachRegion(region: BotTravelRegion): Boolean {

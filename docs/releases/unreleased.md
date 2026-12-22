@@ -1,5 +1,6 @@
 # Unreleased changes
 
+- Some Lumbridge players now fish the River Lum for trout, salmon and pike, or Lumbridge Swamp for shrimp, anchovies, sardines and herring. They pick the spot that refills their lowest stock, climb the castle stairs to bank upstairs, and visit the Grand Exchange by lodestone (#7).
 - Woodcutters unlock Draynor willows at level 30 and Seers' Village maples at level 45. They use the local lodestone for cross-region logging trips, bank what they chop, and bring the stock back to the Grand Exchange (#7).
 - Catherby fishers choose fishing methods based on low stall stock. Unlocked fish appear in the stall, and real catches refill it when banked. Fishers keep training when stock is full (#7).
 - Catherby fishers take their banked catch to the Grand Exchange. For trips between regions, they use the Varrock and Catherby lodestones and walk to their destination (#7).

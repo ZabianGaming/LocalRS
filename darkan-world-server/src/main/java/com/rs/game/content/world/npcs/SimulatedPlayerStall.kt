@@ -27,7 +27,7 @@ internal class SimulatedPlayerStall(
         val catalog = when (bot.routineKind) {
             BotRoutineKind.WOODCUTTING -> WoodcuttingStock.eligibleTrees(bot.skills.getLevelForXp(Skills.WOODCUTTING))
                 .map { it.logsId.single() }
-            BotRoutineKind.FISHING -> CatherbyFishStock.eligibleItems(bot.skills.getLevelForXp(Skills.FISHING))
+            BotRoutineKind.FISHING -> bot.fishStock?.eligibleItems(bot.skills.getLevelForXp(Skills.FISHING)).orEmpty()
             else -> emptyList()
         }
         for (id in catalog.toSet() + saved.keys) {
@@ -91,7 +91,7 @@ internal class SimulatedPlayerStall(
             .coerceIn(1, Int.MAX_VALUE.toLong()).toInt()
         val managedStock = when (bot.routineKind) {
             BotRoutineKind.WOODCUTTING -> id in WoodcuttingStock.itemIds
-            BotRoutineKind.FISHING -> id in CatherbyFishStock.itemIds
+            BotRoutineKind.FISHING -> bot.fishStock?.itemIds?.contains(id) == true
             else -> false
         }
         return if (managedStock) GatheredStallStock.price(basePrice, stock) else basePrice
@@ -103,8 +103,8 @@ internal class SimulatedPlayerStall(
             TreeType.MAPLE, TreeType.MAHOGANY, TreeType.ARCTIC_PINE, TreeType.EUCALYPTUS,
             TreeType.YEW, TreeType.MAGIC
         ).flatMap { it.logsId.toList() }.toSet()
-        // Older saves may still have these river fish in a fisher's bank.
-        val fishProducts = CatherbyFishStock.itemIds + listOf(Fish.TROUT, Fish.SALMON, Fish.PIKE).map { it.fishId }
+        // Catherby saves may hold river fish from an older routine, so every fisher's stall accepts both catalogs.
+        val fishProducts = FishStock.CATHERBY.itemIds + FishStock.LUMBRIDGE.itemIds
 
         fun forBot(bot: SimulatedPlayerBot): SimulatedPlayerStall? = when (bot.routineKind) {
             BotRoutineKind.WOODCUTTING -> SimulatedPlayerStall(bot, logs)

@@ -120,7 +120,7 @@ object SimulatedPlayerActivityManager {
         329 to FishingSpot.FLY_FISHING,
         330 to FishingSpot.SHRIMP
     )
-    private val gatheringSupplies = (fishingSpots.values + CatherbyFishStock.methods)
+    private val gatheringSupplies = (fishingSpots.values + FishStock.CATHERBY.methods + FishStock.LUMBRIDGE.methods)
         .flatMap { it.tool.toList() + it.bait?.toList().orEmpty() }.toSet() + setOf(1351, 1265)
 
     fun restoreProgress(bot: SimulatedPlayerBot) {
@@ -218,7 +218,7 @@ object SimulatedPlayerActivityManager {
             bot.routine.process(gather = { skill, trees ->
                 when (skill) {
                     Skills.WOODCUTTING -> tryWoodcutting(bot, allowedTrees = trees)
-                    Skills.FISHING -> tryCatherbyFishing(bot)
+                    Skills.FISHING -> tryStockFishing(bot)
                     else -> false
                 }
             }, deposit = { bankGatheredItems(bot) }, clearSurplus = { clearSurplusGatheredItems(bot) })
@@ -481,14 +481,16 @@ object SimulatedPlayerActivityManager {
 
     private data class FishingChoice(val npc: NPC, val spot: FishingSpot, val option: Int, val lowStock: Int?)
 
-    private fun tryCatherbyFishing(bot: SimulatedPlayerBot): Boolean {
+    private fun tryStockFishing(bot: SimulatedPlayerBot): Boolean {
+        val catalog = bot.fishStock ?: return false
+        val methods = bot.routine.fishingSite.methods
         val level = bot.skills.getLevel(Skills.FISHING)
         val stock = bankedStock(bot)
         val choice = nearbyFishingNpcs(bot).flatMap { npc ->
             sequenceOf(1, 3).mapNotNull { option ->
                 val spot = Fishing.getSpotForOption(npc.id, option) ?: return@mapNotNull null
-                if (spot !in CatherbyFishStock.methods || spot.level > level) return@mapNotNull null
-                val low = CatherbyFishStock.lowestStock(spot, level) { id -> stock[id] ?: 0 }
+                if (spot !in methods || spot.level > level) return@mapNotNull null
+                val low = catalog.lowestStock(spot, level) { id -> stock[id] ?: 0 }
                 FishingChoice(npc, spot, option, low)
             }
         }.minWithOrNull(compareBy<FishingChoice> { it.lowStock ?: Int.MAX_VALUE }
@@ -510,6 +512,8 @@ object SimulatedPlayerActivityManager {
             FishingSpot.TUNA_SWORDFISH, FishingSpot.SHARK -> "harpoon fishing"
             FishingSpot.SEA_BAIT -> "fishing with bait"
             FishingSpot.SHRIMP, FishingSpot.BIG_NET -> "net fishing"
+            FishingSpot.FLY_FISHING -> "fly fishing"
+            FishingSpot.PIKE -> "bait fishing for pike"
             else -> "fishing at a real fishing spot"
         }
         if (option == 3) NPCHandler.handleOption3(bot, npc) else NPCHandler.handleOption1(bot, npc)
@@ -589,8 +593,8 @@ object SimulatedPlayerActivityManager {
         BotRoutineKind.WOODCUTTING -> if (itemId in WoodcuttingStock.itemIds)
             GatheredStallStock.remainingSpace(bot.bank.getItem(itemId)?.amount ?: 0) else Int.MAX_VALUE
         BotRoutineKind.FISHING -> when (itemId) {
-            in CatherbyFishStock.itemIds -> GatheredStallStock.remainingSpace(bot.bank.getItem(itemId)?.amount ?: 0)
-            in CatherbyFishStock.bycatchIds -> 0
+            in bot.fishStock?.itemIds.orEmpty() -> GatheredStallStock.remainingSpace(bot.bank.getItem(itemId)?.amount ?: 0)
+            in FishStock.bycatchIds -> 0
             else -> Int.MAX_VALUE
         }
         else -> Int.MAX_VALUE
