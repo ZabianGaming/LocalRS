@@ -182,6 +182,26 @@ Shop and exchange NPCs first, then other NPCs in the order they were done.
 | 6041 | Yadviga | OSRS Transcript:Yadviga | canifis/npcs/CanifisNpcs.kt |
 | 6028 | Yuri | OSRS Transcript:Yuri | canifis/npcs/CanifisNpcs.kt |
 | 6044 | Zoja | OSRS Transcript:Zoja | canifis/npcs/CanifisNpcs.kt |
+| 1381 | Alrik | OSRS Transcript:Alrik | miscellania/npcs/MiscellaniaNpcs.kt |
+| 1390 | Broddi | OSRS Transcript:Broddi | miscellania/npcs/MiscellaniaNpcs.kt |
+| 3916 | Carpenter Kjallak | OSRS Transcript:Carpenter Kjallak | miscellania/npcs/MiscellaniaNpcs.kt |
+| 1376 | Derrik | OSRS Transcript:Derrik | miscellania/npcs/MiscellaniaNpcs.kt |
+| 1380 | Einar | OSRS Transcript:Einar | miscellania/npcs/MiscellaniaNpcs.kt |
+| 3937 | Ferd | OSRS Transcript:Ferd | miscellania/npcs/MiscellaniaNpcs.kt |
+| 1397 | Fisherman Frodi | OSRS Transcript:Fisherman Frodi | miscellania/npcs/MiscellaniaNpcs.kt |
+| 1362 | Haming | OSRS Transcript:Haming | miscellania/npcs/MiscellaniaNpcs.kt |
+| 3926 | Ingrid | OSRS Transcript:Ingrid | miscellania/npcs/MiscellaniaNpcs.kt |
+| 1395 | Lumberjack Leif | OSRS Transcript:Lumberjack Leif | miscellania/npcs/MiscellaniaNpcs.kt |
+| 1396 | Miner Magnus | OSRS Transcript:Miner Magnus | miscellania/npcs/MiscellaniaNpcs.kt |
+| 1363 | Moldof | OSRS Transcript:Moldof | miscellania/npcs/MiscellaniaNpcs.kt |
+| 1392 | Ragnvald | OSRS Transcript:Ragnvald | miscellania/npcs/MiscellaniaNpcs.kt |
+| 1386 | Rannveig | OSRS Transcript:Rannveig | miscellania/npcs/MiscellaniaNpcs.kt |
+| 3924 | Runolf | OSRS Transcript:Runolf | miscellania/npcs/MiscellaniaNpcs.kt |
+| 1387 | Thora | OSRS Transcript:Thora | miscellania/npcs/MiscellaniaNpcs.kt |
+| 3927 | Thora | OSRS Transcript:Thora | miscellania/npcs/MiscellaniaNpcs.kt |
+| 1382 | Thorhild | OSRS Transcript:Thorhild | miscellania/npcs/MiscellaniaNpcs.kt |
+| 3925 | Tjorvi | OSRS Transcript:Tjorvi | miscellania/npcs/MiscellaniaNpcs.kt |
+| 1388 | Valgerd | OSRS Transcript:Valgerd | miscellania/npcs/MiscellaniaNpcs.kt |
 
 ## Skipped (excluded systems)
 
