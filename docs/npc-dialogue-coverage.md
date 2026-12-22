@@ -202,6 +202,38 @@ Shop and exchange NPCs first, then other NPCs in the order they were done.
 | 1382 | Thorhild | OSRS Transcript:Thorhild | miscellania/npcs/MiscellaniaNpcs.kt |
 | 3925 | Tjorvi | OSRS Transcript:Tjorvi | miscellania/npcs/MiscellaniaNpcs.kt |
 | 1388 | Valgerd | OSRS Transcript:Valgerd | miscellania/npcs/MiscellaniaNpcs.kt |
+| 2201 | Audmann | OSRS Transcript:Audmann | keldagrim/npcs/KeldagrimNpcs.kt |
+| 2192 | Bentamir | OSRS Transcript:Bentamir | keldagrim/npcs/KeldagrimNpcs.kt |
+| 2141 | Blasidar the sculptor | OSRS Transcript:Blasidar the sculptor | keldagrim/npcs/KeldagrimNpcs.kt |
+| 5807 | Bozin | RS3 Transcript:Bozin | dorgeshuun/npcs/DorgeshuunNpcs.kt |
+| 5815 | Caldi | RS3 Transcript:Caldi | dorgeshuun/npcs/DorgeshuunNpcs.kt |
+| 1840 | Dwarven Engineer | OSRS Transcript:Dwarven Engineer | keldagrim/npcs/KeldagrimNpcs.kt |
+| 5817 | Elzik | RS3 Transcript:Elzik | dorgeshuun/npcs/DorgeshuunNpcs.kt |
+| 2171 | Factory Manager | OSRS Transcript:Factory Manager | keldagrim/npcs/KeldagrimNpcs.kt |
+| 2172 | Factory Worker | OSRS Transcript:Factory Worker | keldagrim/npcs/KeldagrimNpcs.kt |
+| 2173 | Factory Worker | OSRS Transcript:Factory Worker | keldagrim/npcs/KeldagrimNpcs.kt |
+| 2174 | Factory Worker | OSRS Transcript:Factory Worker | keldagrim/npcs/KeldagrimNpcs.kt |
+| 2175 | Factory Worker | OSRS Transcript:Factory Worker | keldagrim/npcs/KeldagrimNpcs.kt |
+| 5809 | Fandon | RS3 Transcript:Fandon | dorgeshuun/npcs/DorgeshuunNpcs.kt |
+| 5789 | Gourmet | OSRS Transcript:Gourmet | dorgeshuun/npcs/DorgeshuunNpcs.kt |
+| 5790 | Gourmet | OSRS Transcript:Gourmet | dorgeshuun/npcs/DorgeshuunNpcs.kt |
+| 5811 | Horgon | RS3 Transcript:Horgon | dorgeshuun/npcs/DorgeshuunNpcs.kt |
+| 5819 | Inglin | RS3 Transcript:Inglin | dorgeshuun/npcs/DorgeshuunNpcs.kt |
+| 2177 | Inn Keeper | OSRS Transcript:Inn Keeper | keldagrim/npcs/KeldagrimNpcs.kt |
+| 5821 | Kenti | RS3 Transcript:Kenti | dorgeshuun/npcs/DorgeshuunNpcs.kt |
+| 5813 | Lorzan | RS3 Transcript:Lorzan | dorgeshuun/npcs/DorgeshuunNpcs.kt |
+| 5805 | Nipper | OSRS Transcript:Nipper | dorgeshuun/npcs/DorgeshuunNpcs.kt |
+| 5806 | Nipper | OSRS Transcript:Nipper | dorgeshuun/npcs/DorgeshuunNpcs.kt |
+| 4583 | Professor Manglethorp | OSRS Transcript:Professor Manglethorp | keldagrim/npcs/KeldagrimNpcs.kt |
+| 2194 | Reinald | OSRS Transcript:Reinald | keldagrim/npcs/KeldagrimNpcs.kt |
+| 2170 | Rind the gardener | OSRS Transcript:Rind the gardener | keldagrim/npcs/KeldagrimNpcs.kt |
+| 2187 | Rowdy dwarf | OSRS Transcript:Rowdy dwarf | keldagrim/npcs/KeldagrimNpcs.kt |
+| 2941 | The Beast | OSRS Transcript:The Beast | keldagrim/npcs/KeldagrimNpcs.kt |
+| 2199 | Tombar | OSRS Transcript:Tombar | keldagrim/npcs/KeldagrimNpcs.kt |
+| 5804 | Tyke | OSRS Transcript:Tyke | dorgeshuun/npcs/DorgeshuunNpcs.kt |
+| 2193 | Ulifed | OSRS Transcript:Ulifed | keldagrim/npcs/KeldagrimNpcs.kt |
+| 5771 | Ur-vass | OSRS Transcript:Ur-vass | dorgeshuun/npcs/DorgeshuunNpcs.kt |
+| 2155 | Wemund | OSRS Transcript:Wemund | keldagrim/npcs/KeldagrimNpcs.kt |
 
 ## Skipped (excluded systems)
 
