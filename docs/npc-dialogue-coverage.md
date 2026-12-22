@@ -384,6 +384,27 @@ Shop and exchange NPCs first, then other NPCs in the order they were done.
 | 4598 | Wurbel | OSRS Transcript:Wurbel | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
 | 5803 | Young 'un | OSRS Transcript:Young 'un | dorgeshuun/npcs/DorgeshuunNpcs.kt |
 | 2364 | Ysgawyn | OSRS Transcript:Ysgawyn | tirannwn/npcs/TirannwnNpcs.kt |
+| 3933 | Alviss | OSRS Transcript:Alviss | miscellania/npcs/MiscellaniaNpcs.kt |
+| 1361 | Arnor | OSRS Transcript:Arnor | miscellania/npcs/MiscellaniaNpcs.kt |
+| 1366 | Ashild | OSRS Transcript:Ashild | miscellania/npcs/MiscellaniaNpcs.kt |
+| 8204 | Babe | RS3 Transcript:Babe | global/npcs/GlobalNpcs.kt |
+| 4588 | Dalila | OSRS Transcript:Dalila | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
+| 3934 | Fullangr | OSRS Transcript:Fullangr | miscellania/npcs/MiscellaniaNpcs.kt |
+| 2063 | Gargh | OSRS Transcript:Gargh | feldip_hills/npcs/FeldipHillsNpcs.kt |
+| 2189 | Haera | OSRS Transcript:Haera | keldagrim/npcs/KeldagrimNpcs.kt |
+| 2188 | Hegir | OSRS Transcript:Hegir | keldagrim/npcs/KeldagrimNpcs.kt |
+| 1364 | Helga | OSRS Transcript:Helga | miscellania/npcs/MiscellaniaNpcs.kt |
+| 3935 | Jari | OSRS Transcript:Jari | miscellania/npcs/MiscellaniaNpcs.kt |
+| 1365 | Matilda | OSRS Transcript:Matilda | miscellania/npcs/MiscellaniaNpcs.kt |
+| 2200 | Odmar | OSRS Transcript:Odmar | keldagrim/npcs/KeldagrimNpcs.kt |
+| 4587 | Perrdur | OSRS Transcript:Perrdur | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
+| 2190 | Runvastr | OSRS Transcript:Runvastr | keldagrim/npcs/KeldagrimNpcs.kt |
+| 2064 | Scarg | OSRS Transcript:Scarg | feldip_hills/npcs/FeldipHillsNpcs.kt |
+| 8786 | Thak | RS3 Transcript:Thak | keldagrim/npcs/KeldagrimNpcs.kt |
+| 4573 | Timble | OSRS Transcript:Timble | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
+| 5772 | Ur-taal | OSRS Transcript:Ur-taal | dorgeshuun/npcs/DorgeshuunNpcs.kt |
+| 5770 | Ur-zek | OSRS Transcript:Ur-zek | dorgeshuun/npcs/DorgeshuunNpcs.kt |
+| 460 | Wizard Frumscone | OSRS Transcript:Wizard Frumscone | global/npcs/GlobalNpcs.kt |
 
 ## Skipped (excluded systems)
 

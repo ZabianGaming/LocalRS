@@ -102,6 +102,86 @@ fun Player.longrambleDialogue(npc: NPC) {
     }
 }
 
+// Source: OSRS wiki, Transcript:Gargh (standard dialogue).
+fun Player.garghDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        when (Utils.random(10)) {
+            0 -> {
+                npc(2065, CALM_TALK, "Yous creature doesn't stick mee's chompy, else mee's squeeze creature till yous a deadun!")
+            }
+            1 -> {
+                npc(2065, CALM_TALK, "Yous creatures too weedy for da ogre stabby chucker, yous best stick wiv da cluks-cluks.")
+            }
+            2 -> {
+                npc(2065, CALM_TALK, "Chompy is bestest yumms...")
+            }
+            3 -> {
+                npc(2065, CALM_TALK, "Me'se can't wait for da chompy yumms...I's dribbling all down me's for da tasty chompy.")
+            }
+            4 -> {
+                npc(2065, CALM_TALK, "Da fatsy toadies geddin' all messy...")
+            }
+            5 -> {
+                npc(2065, CALM_TALK, "Me's gonna ged da pridy chompy hatsies...an looks like a good-un wiv da laydies.")
+            }
+            6 -> {
+                npc(2065, CALM_TALK, "Mee's scared of Jiggig and da zogries, deyz is not da right dead-uns.")
+            }
+            7 -> {
+                npc(2065, CALM_TALK, "Mee's got no stabbers no more...gonna go home wiv no chompy...")
+            }
+            8 -> {
+                npc(2065, CALM_TALK, "I's stickin' da chompy...")
+            }
+            9 -> {
+                npc(2065, CALM_TALK, "De'se stabbers are worser dan a dead dog....")
+            }
+        }
+    }
+}
+
+// Source: OSRS wiki, Transcript:Scarg (standard dialogue).
+fun Player.scargDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        when (Utils.random(10)) {
+            0 -> {
+                npc(2065, CALM_TALK, "Yous creature doesn't stick mee's chompy, else mee's squeeze creature till yous a deadun!")
+            }
+            1 -> {
+                npc(2065, CALM_TALK, "Yous creatures too weedy for da ogre stabby chucker, yous best stick wiv da cluks-cluks.")
+            }
+            2 -> {
+                npc(2065, CALM_TALK, "Chompy is bestest yumms...")
+            }
+            3 -> {
+                npc(2065, CALM_TALK, "Me'se can't wait for da chompy yumms...I's dribbling all down me's for da tasty chompy.")
+            }
+            4 -> {
+                npc(2065, CALM_TALK, "Da fatsy toadies geddin' all messy...")
+            }
+            5 -> {
+                npc(2065, CALM_TALK, "Me's gonna ged da pridy chompy hatsies...an looks like a good-un wiv da laydies.")
+            }
+            6 -> {
+                npc(2065, CALM_TALK, "Mee's scared of Jiggig and da zogries, deyz is not da right dead-uns.")
+            }
+            7 -> {
+                npc(2065, CALM_TALK, "Mee's got no stabbers no more...gonna go home wiv no chompy...")
+            }
+            8 -> {
+                npc(2065, CALM_TALK, "I's stickin' da chompy...")
+            }
+            9 -> {
+                npc(2065, CALM_TALK, "De'se stabbers are worser dan a dead dog....")
+            }
+        }
+    }
+}
+
 @ServerStartupEvent
 fun mapFeldipHillsNpcs() {
     onNpcClick(870, options = arrayOf("Talk-to")) { (player, npc) -> player.enclaveGuardDialogue(npc) }
@@ -109,4 +189,6 @@ fun mapFeldipHillsNpcs() {
     onNpcClick(2065, options = arrayOf("Talk-to")) { (player, npc) -> player.gruhDialogue(npc) }
     onNpcClick(2040, options = arrayOf("Talk-to")) { (player, npc) -> player.pilgDialogue(npc) }
     onNpcClick(6318, options = arrayOf("Talk-to")) { (player, npc) -> player.longrambleDialogue(npc) }
+    onNpcClick(2063, options = arrayOf("Talk-to")) { (player, npc) -> player.garghDialogue(npc) }
+    onNpcClick(2064, options = arrayOf("Talk-to")) { (player, npc) -> player.scargDialogue(npc) }
 }

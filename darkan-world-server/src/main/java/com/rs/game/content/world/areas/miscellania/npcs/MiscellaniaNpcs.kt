@@ -359,6 +359,231 @@ fun Player.farmerFromundDialogue(npc: NPC) {
     }
 }
 
+// Source: OSRS wiki, Transcript:Alviss (standard dialogue).
+fun Player.alvissDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "${if (player.appearance.isMale) "Good day, sir" else "Good day, madam"}.")
+        label("ops1")
+        options {
+            op("What are you doing down here?") {
+                player(CONFUSED, "What are you doing down here?")
+                if (!player.isQuestComplete(Quest.ROYAL_TROUBLE)) {
+                    npc(npc, CALM_TALK, "I'm waiting for my shift. I'm supposed to be digging once the others have finished.")
+                    npc(npc, CALM_TALK, "I don't like the sound of these monsters, though.")
+                    player(CONFUSED, "Monsters?")
+                    npc(npc, CALM_TALK, "I heard that Donal went exploring in the caves, and saw a huge monster.")
+                    npc(npc, CALM_TALK, "If you want to know more about it, ask Thorodin - he's working on the excavation right now.")
+                }
+                if (player.isQuestComplete(Quest.ROYAL_TROUBLE)) {
+                    npc(npc, CALM_TALK, "I'm waiting for my shift, of course. We can't dig all the time, you know.")
+                    npc(npc, CALM_TALK, "I'm also researching the links between the Fremenniks and the Dwarves.")
+                    npc(npc, CALM_TALK, "I've found that we have some mythology in common.")
+                }
+            }
+            op("Good day.") {
+                player(CALM_TALK, "Good day.")
+            }
+        }
+    }
+}
+
+// Source: OSRS wiki, Transcript:Arnor (standard dialogue).
+fun Player.arnorDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        player(CALM_TALK, "Excuse me...")
+        npc(1363, CALM_TALK, "Can I help you?")
+        when (Utils.random(5)) {
+            0 -> {
+                player(CONFUSED, "Can you tell me anything about the castle?")
+                npc(1363, CALM_TALK, "There aren't many guards in it.")
+                npc(1363, CALM_TALK, "We don't have an army, you see.")
+            }
+            1 -> {
+                player(CONFUSED, "How's the weather doing?")
+                npc(1363, CALM_TALK, "Could be better.")
+            }
+            2 -> {
+                player(CONFUSED, "How's life in Etceteria?")
+                npc(1363, CALM_TALK, "*sigh* Times are tough.")
+                npc(1363, CALM_TALK, "Though they're getting better.")
+            }
+            3 -> {
+                player(CONFUSED, "What's it like being an Etceterian?")
+                npc(1363, CALM_TALK, "Fairly pleasant, though it gets cold in the winter.")
+            }
+            4 -> {
+                player(CALM_TALK, "Nice town you have here.")
+                npc(1363, CALM_TALK, "Thank you.")
+            }
+        }
+    }
+}
+
+// Source: OSRS wiki, Transcript:Ashild (standard dialogue).
+fun Player.ashildDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        player(CALM_TALK, "Excuse me...")
+        npc(1363, CALM_TALK, "Can I help you?")
+        when (Utils.random(5)) {
+            0 -> {
+                player(CONFUSED, "Can you tell me anything about the castle?")
+                npc(1363, CALM_TALK, "There aren't many guards in it.")
+                npc(1363, CALM_TALK, "We don't have an army, you see.")
+            }
+            1 -> {
+                player(CONFUSED, "How's the weather doing?")
+                npc(1363, CALM_TALK, "Could be better.")
+            }
+            2 -> {
+                player(CONFUSED, "How's life in Etceteria?")
+                npc(1363, CALM_TALK, "*sigh* Times are tough.")
+                npc(1363, CALM_TALK, "Though they're getting better.")
+            }
+            3 -> {
+                player(CONFUSED, "What's it like being an Etceterian?")
+                npc(1363, CALM_TALK, "Fairly pleasant, though it gets cold in the winter.")
+            }
+            4 -> {
+                player(CALM_TALK, "Nice town you have here.")
+                npc(1363, CALM_TALK, "Thank you.")
+            }
+        }
+    }
+}
+
+// Source: OSRS wiki, Transcript:Fullangr (standard dialogue).
+fun Player.fullangrDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "${if (player.appearance.isMale) "Good day, sir" else "Good day, madam"}.")
+        label("ops1")
+        options {
+            op("What are you doing down here?") {
+                player(CONFUSED, "What are you doing down here?")
+                npc(npc, CALM_TALK, "I'm working on the digging, of course.")
+                npc(npc, CALM_TALK, "It's a small excavation, so only two of us can work on it at a time.")
+                if (!player.isQuestComplete(Quest.ROYAL_TROUBLE)) {
+                    npc(npc, CALM_TALK, "Thorodin and Donal were working on it earlier, but I hear Donal's run off to hide in the inn.")
+                    player(CONFUSED, "Why is that?")
+                    npc(npc, CALM_TALK, "Apparently he saw a monster when he was in the caves.")
+                    npc(npc, CALM_TALK, "I'm not scared of monsters - I won't let them stop me from digging!")
+                }
+            }
+            op("Good day.") {
+                player(CALM_TALK, "Good day.")
+            }
+        }
+    }
+}
+
+// Source: OSRS wiki, Transcript:Helga (standard dialogue).
+fun Player.helgaDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        player(CALM_TALK, "Excuse me...")
+        npc(1363, CALM_TALK, "Can I help you?")
+        when (Utils.random(5)) {
+            0 -> {
+                player(CONFUSED, "Can you tell me anything about the castle?")
+                npc(1363, CALM_TALK, "There aren't many guards in it.")
+                npc(1363, CALM_TALK, "We don't have an army, you see.")
+            }
+            1 -> {
+                player(CONFUSED, "How's the weather doing?")
+                npc(1363, CALM_TALK, "Could be better.")
+            }
+            2 -> {
+                player(CONFUSED, "How's life in Etceteria?")
+                npc(1363, CALM_TALK, "*sigh* Times are tough.")
+                npc(1363, CALM_TALK, "Though they're getting better.")
+            }
+            3 -> {
+                player(CONFUSED, "What's it like being an Etceterian?")
+                npc(1363, CALM_TALK, "Fairly pleasant, though it gets cold in the winter.")
+            }
+            4 -> {
+                player(CALM_TALK, "Nice town you have here.")
+                npc(1363, CALM_TALK, "Thank you.")
+            }
+        }
+    }
+}
+
+// Source: OSRS wiki, Transcript:Jari (standard dialogue).
+fun Player.jariDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "${if (player.appearance.isMale) "Good day, sir" else "Good day, madam"}.")
+        label("ops1")
+        options {
+            op("What are you doing down here?") {
+                player(CONFUSED, "What are you doing down here?")
+                npc(npc, CALM_TALK, "I'm waiting to work on the digging.")
+                npc(npc, CALM_TALK, "It's the first excavation I've worked on, and I'm looking forward to it.")
+                if (!player.isQuestComplete(Quest.ROYAL_TROUBLE)) {
+                    npc(npc, CALM_TALK, "I heard there were monsters in the other caves, though. I don't really want to meet them.")
+                    player(CONFUSED, "Monsters?")
+                    npc(npc, CALM_TALK, "Donal saw them when he explored the caves. He's been in the inn ever since.")
+                }
+            }
+            op("Good day.") {
+                player(CALM_TALK, "Good day.")
+            }
+        }
+    }
+}
+
+// Source: OSRS wiki, Transcript:Matilda (standard dialogue).
+fun Player.matildaDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        if (player.isQuestComplete(Quest.ROYAL_TROUBLE)) {
+            player(CALM_TALK, "Excuse me...")
+            npc(npc, CALM_TALK, "Yes?")
+            npc(npc, CALM_TALK, "Thank you for finding my hat for me. Did you find everyone's belongings?")
+            player(CALM_TALK, "I did! Thank you for the reward.")
+            npc(npc, CALM_TALK, "You're more than welcome to it, for getting our belongings back.")
+        } else {
+            player(CALM_TALK, "Excuse me...")
+            npc(1363, CALM_TALK, "Can I help you?")
+            when (Utils.random(5)) {
+                0 -> {
+                    player(CONFUSED, "Can you tell me anything about the castle?")
+                    npc(1363, CALM_TALK, "There aren't many guards in it.")
+                    npc(1363, CALM_TALK, "We don't have an army, you see.")
+                }
+                1 -> {
+                    player(CONFUSED, "How's the weather doing?")
+                    npc(1363, CALM_TALK, "Could be better.")
+                }
+                2 -> {
+                    player(CONFUSED, "How's life in Etceteria?")
+                    npc(1363, CALM_TALK, "*sigh* Times are tough.")
+                    npc(1363, CALM_TALK, "Though they're getting better.")
+                }
+                3 -> {
+                    player(CONFUSED, "What's it like being an Etceterian?")
+                    npc(1363, CALM_TALK, "Fairly pleasant, though it gets cold in the winter.")
+                }
+                4 -> {
+                    player(CALM_TALK, "Nice town you have here.")
+                    npc(1363, CALM_TALK, "Thank you.")
+                }
+            }
+        }
+    }
+}
+
 @ServerStartupEvent
 fun mapMiscellaniaNpcs() {
     onNpcClick(1381, options = arrayOf("Talk-to")) { (player, npc) -> player.alrikDialogue(npc) }
@@ -381,4 +606,11 @@ fun mapMiscellaniaNpcs() {
     onNpcClick(3925, options = arrayOf("Talk-to")) { (player, npc) -> player.tjorviDialogue(npc) }
     onNpcClick(1388, options = arrayOf("Talk-to")) { (player, npc) -> player.valgerdDialogue(npc) }
     onNpcClick(3917, options = arrayOf("Talk-to")) { (player, npc) -> player.farmerFromundDialogue(npc) }
+    onNpcClick(3933, options = arrayOf("Talk-to")) { (player, npc) -> player.alvissDialogue(npc) }
+    onNpcClick(1361, options = arrayOf("Talk-to")) { (player, npc) -> player.arnorDialogue(npc) }
+    onNpcClick(1366, options = arrayOf("Talk-to")) { (player, npc) -> player.ashildDialogue(npc) }
+    onNpcClick(3934, options = arrayOf("Talk-to")) { (player, npc) -> player.fullangrDialogue(npc) }
+    onNpcClick(1364, options = arrayOf("Talk-to")) { (player, npc) -> player.helgaDialogue(npc) }
+    onNpcClick(3935, options = arrayOf("Talk-to")) { (player, npc) -> player.jariDialogue(npc) }
+    onNpcClick(1365, options = arrayOf("Talk-to")) { (player, npc) -> player.matildaDialogue(npc) }
 }

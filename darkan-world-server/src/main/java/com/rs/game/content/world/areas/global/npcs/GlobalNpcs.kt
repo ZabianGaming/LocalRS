@@ -684,6 +684,30 @@ fun Player.waymottinDialogue(npc: NPC) {
     }
 }
 
+// Source: RS3 wiki, Transcript:Babe (standard dialogue).
+fun Player.babeDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "*Sniff* *sniffle* *snort* Ah-choo!")
+        npc(8078, CALM_TALK, "I wouldn't get too close to her if I were you. I gave her a portion of that goulash, so she's on the mend, but she still might be a bit contagious.")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Wizard Frumscone (standard dialogue).
+fun Player.wizardFrumsconeDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "Do you like my magic Zombies? Feel free to kill them, there's plenty more where these came from!")
+        if (player.isQuestComplete(Quest.SWAN_SONG)) {
+            player(CALM_TALK, "I spoke to the necromancer like you suggested...")
+            npc(npc, CALM_TALK, "Please - let's not talk about it. Distentor and Zavistic would get very annoyed if they found I'd sent you to a necromancer.")
+            player(CALM_TALK, "Ok, fair enough.")
+        }
+    }
+}
+
 @ServerStartupEvent
 fun mapGlobalNpcs() {
     onNpcClick(5448, options = arrayOf("Talk-to")) { (player, npc) -> player.armyCommanderDialogue(npc) }
@@ -735,4 +759,6 @@ fun mapGlobalNpcs() {
     onNpcClick(3928, options = arrayOf("Talk-to")) { (player, npc) -> player.signyDialogue(npc) }
     onNpcClick(6167, options = arrayOf("Talk-to")) { (player, npc) -> player.sirGawainDialogue(npc) }
     onNpcClick(1424, options = arrayOf("Talk-to")) { (player, npc) -> player.waymottinDialogue(npc) }
+    onNpcClick(8204, options = arrayOf("Talk-to")) { (player, npc) -> player.babeDialogue(npc) }
+    onNpcClick(460, options = arrayOf("Talk-to")) { (player, npc) -> player.wizardFrumsconeDialogue(npc) }
 }

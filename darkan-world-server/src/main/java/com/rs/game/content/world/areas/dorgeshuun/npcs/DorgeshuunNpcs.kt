@@ -377,6 +377,38 @@ fun Player.youngUnDialogue(npc: NPC) {
     }
 }
 
+// Source: OSRS wiki, Transcript:Ur-taal (standard dialogue).
+fun Player.urTaalDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(5770, CALM_TALK, "I think that Ur-tag is trying to move too quickly. First, he opens the city to humans, and now he wants to invite these dwarves into the city. I think we should exercise more caution in dealing with surface-dwellers.")
+        npc(npc, CALM_TALK, "The dwarves are not surface dwellers. They live in an underground city, like us!")
+        npc(5770, CALM_TALK, "Why does that mean we can trust them? Are you forgetting the machine that nearly destroyed us was made by dwarves?")
+        npc(npc, CALM_TALK, "You shouldn't judge all dwarves because of that!")
+        npc(5770, CALM_TALK, "I know that! And I know not all humans want to kill us, but I still never thought we should open the city.")
+        npc(npc, CALM_TALK, "You can't deny it's done some good. Think of how happy everyone is trying surface foods in the market!")
+        npc(5770, CALM_TALK, "I'm not denying that, I just don't think it's worth the risk. Our guards have their work cut out as it is, protecting us from renegade humans, without having to worry about dwarves as well.")
+        npc(npc, CALM_TALK, "Please don't be offended by my friend's attitude, surface-dweller. I'm sure you understand why we need to be cautious.")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Ur-zek (standard dialogue).
+fun Player.urZekDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "I think that Ur-tag is trying to move too quickly. First, he opens the city to humans, and now he wants to invite these dwarves into the city. I think we should exercise more caution in dealing with surface-dwellers.")
+        npc(5772, CALM_TALK, "The dwarves are not surface dwellers. They live in an underground city, like us!")
+        npc(npc, CALM_TALK, "Why does that mean we can trust them? Are you forgetting the machine that nearly destroyed us was made by dwarves?")
+        npc(5772, CALM_TALK, "You shouldn't judge all dwarves because of that!")
+        npc(npc, CALM_TALK, "I know that! And I know not all humans want to kill us, but I still never thought we should open the city.")
+        npc(5772, CALM_TALK, "You can't deny it's done some good. Think of how happy everyone is trying surface foods in the market!")
+        npc(npc, CALM_TALK, "I'm not denying that, I just don't think it's worth the risk. Our guards have their work cut out as it is, protecting us from renegade humans, without having to worry about dwarves as well.")
+        npc(5772, CALM_TALK, "Please don't be offended by my friend's attitude, surface-dweller. I'm sure you understand why we need to be cautious.")
+    }
+}
+
 @ServerStartupEvent
 fun mapDorgeshuunNpcs() {
     onNpcClick(5807, options = arrayOf("Talk-to")) { (player, npc) -> player.bozinDialogue(npc) }
@@ -392,4 +424,6 @@ fun mapDorgeshuunNpcs() {
     onNpcClick(5804, options = arrayOf("Talk-to")) { (player, npc) -> player.tykeDialogue(npc) }
     onNpcClick(5771, options = arrayOf("Talk-to")) { (player, npc) -> player.urVassDialogue(npc) }
     onNpcClick(5803, options = arrayOf("Talk-to")) { (player, npc) -> player.youngUnDialogue(npc) }
+    onNpcClick(5772, options = arrayOf("Talk-to")) { (player, npc) -> player.urTaalDialogue(npc) }
+    onNpcClick(5770, options = arrayOf("Talk-to")) { (player, npc) -> player.urZekDialogue(npc) }
 }

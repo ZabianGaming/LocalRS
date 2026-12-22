@@ -2,6 +2,7 @@ package com.rs.game.content.world.areas.keldagrim.npcs
 
 import com.rs.engine.dialogue.HeadE.*
 import com.rs.engine.dialogue.startConversation
+import com.rs.engine.quest.Quest
 import com.rs.game.model.entity.npc.NPC
 import com.rs.game.model.entity.player.Player
 import com.rs.lib.util.Utils
@@ -277,6 +278,142 @@ fun Player.blackGuardBerserkerDialogue(npc: NPC) {
     }
 }
 
+// Source: OSRS wiki, Transcript:Haera (standard dialogue).
+fun Player.haeraDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "What are you doing in our home?")
+        player(CALM_TALK, "I just came to ask you a question.")
+        npc(npc, CALM_TALK, "Hegir, why did you let this human into our home?")
+        npc(2188, CALM_TALK, "I didn't let him in, he let himself in!")
+        npc(npc, CALM_TALK, "Now what do you want, human? Speak up, speak up!")
+        player(CALM_TALK, "I ehm, just wanted some information.")
+        npc(npc, CALM_TALK, "Well go ask someone else instead of barging into people's homes!")
+        npc(2188, CALM_TALK, "There's no need to be rude to the human, Haera dear.")
+        npc(npc, CALM_TALK, "Now don't you dear me. I'll do whatever I please.")
+        player(CALM_TALK, "I think this is my cue to leave...")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Hegir (standard dialogue).
+fun Player.hegirDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        player(CONFUSED, "Hello, can I ask you a question?")
+        npc(npc, CALM_TALK, "Oh yes, young fellow? Yes, what do you want?")
+        npc(2189, CALM_TALK, "Who's that you're talking to Hegir?")
+        npc(npc, CALM_TALK, "Let me see, he appears to be a human of some sort.")
+        npc(npc, CALM_TALK, "What was your name again, human?")
+        player(CALM_TALK, "${player.displayName}.")
+        npc(npc, CALM_TALK, "It's ${player.displayName}!")
+        npc(2189, CALM_TALK, "Well ask him what he wants then!")
+        npc(npc, CALM_TALK, "What do you want, human?")
+        player(CONFUSED, "Errr... I don't know... A quest, maybe?")
+        npc(npc, CALM_TALK, "He says he's looking for his quest!")
+        npc(2189, CALM_TALK, "What makes him think he lost his quest in here?")
+        npc(npc, CALM_TALK, "What makes you think you lost your quest in here?")
+        player(CONFUSED, "No no, I mean, do you have a task of some sort for me?")
+        npc(npc, CALM_TALK, "Now he says he wants a task!")
+        npc(2189, CALM_TALK, "Stop talking to that human and get back in here before I have a task for you!")
+        npc(npc, CALM_TALK, "No need to talk to me like that, Haera.")
+        npc(2189, CALM_TALK, "I'll talk to you in whatever way I like!")
+        player(CALM_TALK, "I think I hear someone calling my name in the distance...")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Odmar (standard dialogue).
+fun Player.odmarDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "What to buy? What to buy?")
+        npc(npc, CALM_TALK, "Oh, hello human.")
+        player(CONFUSED, "Anything I can help you with?")
+        npc(npc, CALM_TALK, "Only if you can help me make a suggestion on what to buy.")
+        player(CALM_TALK, "I smell a quest!")
+        npc(npc, CALM_TALK, "No, not really. I just need some advice on what to buy, that's all.")
+        label("ops1")
+        options {
+            op("New clothes.") {
+                player(CALM_TALK, "You should buy some new clothes. You can't go around town wearing what you're wearing.")
+                npc(npc, CALM_TALK, "You're right, this is a little drab. I shouldn't really go around Keldagrim-West wearing this, should I?")
+                npc(npc, CALM_TALK, "Of course I still don't know what colour I should get. I don't want to accidentally offend the wrong company of course.")
+                player(CALM_TALK, "Never mind.")
+            }
+            op("A warhammer.") {
+                player(CALM_TALK, "You should get yourself a big mighty warhammer.")
+                npc(npc, CALM_TALK, "I don't think so. The warhammer shop is run by the Red Axe. I'd rather stay out of there.")
+                player(CONFUSED, "You don't like the Red Axe?")
+                npc(npc, CALM_TALK, "They're all a lot of bullies if you ask me.")
+                if (player.isQuestComplete(Quest.GIANT_DWARF)) {
+                    player(CONFUSED, "But I thought they left the city?")
+                    npc(npc, CALM_TALK, "They may have, but I still think that shopkeeper is in league with them, banners or no.")
+                }
+            }
+            op("A piece of rope.") {
+                player(CALM_TALK, "Get yourself a long piece of rope.")
+                npc(npc, CALM_TALK, "What would I do with a rope?")
+                player(CALM_TALK, "I don't know. I generally find a rope useful while adventuring.")
+                npc(npc, CALM_TALK, "I don't do a lot of adventuring to be honest.")
+            }
+            op("An oversized hat.") {
+                player(CALM_TALK, "An oversized hat. In a ridiculous colour.")
+                npc(npc, CALM_TALK, "No one is selling hats here, that's not a very helpful suggestion at all.")
+            }
+            op("Nothing.") {
+                player(CALM_TALK, "Nothing. You should buy absolutely nothing.")
+                npc(npc, CALM_TALK, "Now that's the best idea I've heard all day.")
+                player(CONFUSED, "I thought so! Now why don't you give me some of the money I saved you?")
+                npc(npc, CALM_TALK, "No, I don't think so. I think I'd rather buy something with my money after all.")
+            }
+        }
+    }
+}
+
+// Source: OSRS wiki, Transcript:Runvastr (standard dialogue).
+fun Player.runvastrDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "Oh, leave an old dwarf in peace will you?")
+        player(CONFUSED, "Why, what's wrong?")
+        npc(npc, CALM_TALK, "Ninenty years down in the mines, and this is all I got out of it. All my life wasted away.")
+        player(CONFUSED, "You've still got a nice house, don't you?")
+        npc(npc, CALM_TALK, "A crummy old house in East, that's all my life amounts to.")
+        player(CALM_TALK, "I'll leave you alone then.")
+    }
+}
+
+// Source: RS3 wiki, Transcript:Thak (standard dialogue).
+fun Player.thakDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "Sorry, human. This is a private mining area.")
+        label("ops1")
+        options {
+            op("Who owns this mining area?") {
+                player(CONFUSED, "Who owns this mining area?")
+                if (!player.isQuestComplete(Quest.BETWEEN_A_ROCK)) {
+                    npc(npc, CALM_TALK, "It's jointly owned by the mining companies of the Consortium.")
+                }
+                if (player.isQuestComplete(Quest.BETWEEN_A_ROCK)) {
+                    npc(npc, CALM_TALK, "Dondakan bought it after he struck big with his cannon in the south mines. He's keeping it exclusive, though.")
+                }
+            }
+            op("How much would it cost you for you to look the other way?") {
+                player(CONFUSED, "How much would it cost you for you to look the other way?")
+                npc(npc, CALM_TALK, "It would end up costing me my job. Move along now.")
+            }
+            op("Goodbye.") {
+                player(CALM_TALK, "Goodbye.")
+            }
+        }
+    }
+}
+
 @ServerStartupEvent
 fun mapKeldagrimNpcs() {
     onNpcClick(2201, options = arrayOf("Talk-to")) { (player, npc) -> player.audmannDialogue(npc) }
@@ -295,4 +432,9 @@ fun mapKeldagrimNpcs() {
     onNpcClick(2193, options = arrayOf("Talk-to")) { (player, npc) -> player.ulifedDialogue(npc) }
     onNpcClick(2155, options = arrayOf("Talk-to")) { (player, npc) -> player.wemundDialogue(npc) }
     onNpcClick(2134, 2135, 2136, options = arrayOf("Talk-to")) { (player, npc) -> player.blackGuardBerserkerDialogue(npc) }
+    onNpcClick(2189, options = arrayOf("Talk-to")) { (player, npc) -> player.haeraDialogue(npc) }
+    onNpcClick(2188, options = arrayOf("Talk-to")) { (player, npc) -> player.hegirDialogue(npc) }
+    onNpcClick(2200, options = arrayOf("Talk-to")) { (player, npc) -> player.odmarDialogue(npc) }
+    onNpcClick(2190, options = arrayOf("Talk-to")) { (player, npc) -> player.runvastrDialogue(npc) }
+    onNpcClick(8786, options = arrayOf("Talk-to")) { (player, npc) -> player.thakDialogue(npc) }
 }

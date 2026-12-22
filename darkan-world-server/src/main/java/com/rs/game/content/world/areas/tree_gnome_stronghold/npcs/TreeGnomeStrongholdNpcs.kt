@@ -199,6 +199,59 @@ fun Player.wurbelDialogue(npc: NPC) {
     }
 }
 
+// Source: OSRS wiki, Transcript:Dalila (standard dialogue).
+fun Player.dalilaDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "Ooh, lovely view, dear.")
+        npc(4587, CALM_TALK, "Yes dear.")
+        npc(npc, CALM_TALK, "I hope the food's better here than it was last time.")
+        npc(4587, CALM_TALK, "I'm sure it will be, dear.")
+        player(CONFUSED, "Sorry to disturb you, but what are you two doing here?")
+        npc(npc, CALM_TALK, "Perrdur and I are having a nice romantic dinner, aren't we dear?")
+        npc(npc, CALM_TALK, "We are celebrating the anniversary of our marriage, aren't we dear?")
+        npc(4587, CALM_TALK, "Yes dear.")
+        npc(npc, CALM_TALK, "And we are having a very enjoyable time, aren't we dear?")
+        npc(4587, CALM_TALK, "Yes dear.")
+        player(CALM_TALK, "Clearly. I'll let you two lovebirds carry on, then.")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Perrdur (standard dialogue).
+fun Player.perrdurDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(4588, CALM_TALK, "Ooh, lovely view, dear.")
+        npc(npc, CALM_TALK, "Yes dear.")
+        npc(4588, CALM_TALK, "I hope the food's better here than it was last time.")
+        npc(npc, CALM_TALK, "I'm sure it will be, dear.")
+        player(CONFUSED, "Sorry to disturb you, but what are you two doing here?")
+        npc(4588, CALM_TALK, "Perrdur and I are having a nice romantic dinner, aren't we dear?")
+        npc(4588, CALM_TALK, "We are celebrating the anniversary of our marriage, aren't we dear?")
+        npc(npc, CALM_TALK, "Yes dear.")
+        npc(4588, CALM_TALK, "And we are having a very enjoyable time, aren't we dear?")
+        npc(npc, CALM_TALK, "Yes dear.")
+        player(CALM_TALK, "Clearly. I'll let you two lovebirds carry on, then.")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Timble (standard dialogue).
+fun Player.timbleDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "Good Day, how can I help you?")
+        player(CALM_TALK, "I was just wondering what you were up to.")
+        npc(npc, CALM_TALK, "I work for Aluft Aloft Gnome Food Delivery Service. It's a growing business you know. We get more customers every day!")
+        player(CONFUSED, "So do you have any spare jobs then?")
+        npc(npc, CALM_TALK, "Aluft Gianne jnr. is in charge - he'll be able to help you.")
+        player(CALM_TALK, "Thanks.")
+        npc(npc, CALM_TALK, "Have a nice day.")
+    }
+}
+
 @ServerStartupEvent
 fun mapTreeGnomeStrongholdNpcs() {
     onNpcClick(4601, options = arrayOf("Talk-to")) { (player, npc) -> player.burkorDialogue(npc) }
@@ -214,4 +267,7 @@ fun mapTreeGnomeStrongholdNpcs() {
     onNpcClick(672, options = arrayOf("Talk-to")) { (player, npc) -> player.anitaDialogue(npc) }
     onNpcClick(4599, options = arrayOf("Talk-to")) { (player, npc) -> player.sarbleDialogue(npc) }
     onNpcClick(4598, options = arrayOf("Talk-to")) { (player, npc) -> player.wurbelDialogue(npc) }
+    onNpcClick(4588, options = arrayOf("Talk-to")) { (player, npc) -> player.dalilaDialogue(npc) }
+    onNpcClick(4587, options = arrayOf("Talk-to")) { (player, npc) -> player.perrdurDialogue(npc) }
+    onNpcClick(4573, options = arrayOf("Talk-to")) { (player, npc) -> player.timbleDialogue(npc) }
 }
