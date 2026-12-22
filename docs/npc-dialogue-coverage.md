@@ -119,26 +119,26 @@ registered by name, so their Talk-to is too).
 | 3796 | Squire | OSRS Transcript:Squire (Void Knights ranged shop) | void_knights_outpost/npcs/VoidKnightsOutpost.kt |
 | 3798 | Squire | OSRS Transcript:Squire (Void Knights magic shop) | void_knights_outpost/npcs/VoidKnightsOutpost.kt |
 | 3799 | Squire | OSRS Transcript:Squire (Void Knights general store) | void_knights_outpost/npcs/VoidKnightsOutpost.kt |
+| 1315 | Fish monger | OSRS Transcript:Fish monger (before/after Fremennik Trials) | rellekka/npcs/RellekkaTraders.kt |
+| 1316 | Fur trader | OSRS Transcript:Fur trader (Rellekka) (before/after Fremennik Trials) | rellekka/npcs/RellekkaTraders.kt |
+| 1282 | Sigmund The Merchant | OSRS Transcript:Sigmund The Merchant (before/after Fremennik Trials) | rellekka/npcs/RellekkaTraders.kt |
+| 1303 | Skulgrimen | OSRS Transcript:Skulgrimen (before/after Fremennik Trials) | rellekka/npcs/RellekkaTraders.kt |
+| 605 | Sir Vyvin | OSRS Transcript:Sir Vyvin (layered: White Knight armoury ranks deferred) | falador/npcs/SirVyvin.kt |
+| 1972 | Rasolo | OSRS Transcript:Rasolo (layered: Desert Treasure ring replacement deferred) | seers_village/npcs/Rasolo.kt |
+| 2039 | Uglug Nar | OSRS Transcript:Uglug Nar (layered: balm shop unlock deferred) | feldip_hills/npcs/UglugNar.kt |
+| 3541 | Aurel | OSRS Transcript:Aurel (layered: post-quest only; Gadderhammer resale deferred) | burgh_de_rott/npcs/Aurel.kt |
+| 1980 | Embalmer | OSRS Transcript:Embalmer (layered: post-quest only; Contact! shop has no data) | sophanem/npcs/SophanemResidents.kt |
+| 1981 | Carpenter | OSRS Transcript:Carpenter (layered: post-quest only) | sophanem/npcs/SophanemResidents.kt |
 
 ## Skipped (excluded systems)
 
-NPCs whose only dialogue depends on quests, minigames, diaries, events or
-clues that are outside this work.
+NPCs whose dialogue belongs to a minigame or other system outside this work.
+Quest-dependent NPCs are layered instead (see the design doc).
 
 | Id | Name | Reason |
 |---|---|---|
-| 605 | Sir Vyvin | Dialogue depends on the White Knight rank system (Wanted!); no shop is configured for him |
-| 1972 | Rasolo | Dialogue depends on Desert Treasure progress |
-| 1315 | Fish monger | Dialogue depends on The Fremennik Trials (outerlander refusal before, Fremennik dialogue after); revisit with a quest check |
-| 1316 | Fur trader | Dialogue depends on The Fremennik Trials (outerlander refusal before, Fremennik dialogue after); revisit with a quest check |
-| 1282 | Sigmund The Merchant | Dialogue depends on The Fremennik Trials (outerlander refusal before, Fremennik dialogue after); revisit with a quest check |
-| 1303 | Skulgrimen | Dialogue depends on The Fremennik Trials (outerlander refusal before, Fremennik dialogue after); revisit with a quest check |
 | 2520 | Gabooty | Dialogue is built around the Tai Bwo Wannai favour and trading-stick system |
-| 2039 | Uglug Nar | Dialogue depends on Zogre Flesh Eaters progress |
-| 3541 | Aurel | Standard dialogue assumes In Aid of the Myreque is complete |
 | 12195 | Captain Ethar | Dialogue belongs to the Conquest minigame |
-| 1981 | Carpenter | Dialogue depends on Icthlarin's Little Helper |
-| 1980 | Embalmer | Dialogue depends on Icthlarin's Little Helper |
 | 4362 | Honest Jimmy | Dialogue belongs to the Trouble Brewing minigame |
 | 11226 | Smuggler | Dialogue belongs to Dungeoneering |
 

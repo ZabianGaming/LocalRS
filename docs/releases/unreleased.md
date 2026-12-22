@@ -26,3 +26,4 @@
 - Talk to 23 more shopkeepers for their original dialogue, including Horvik, Lowe, the Varrock sword shop, Party Pete, Trader Stan, Fat Tony, the farming shops, and the Legends' and Heroes' Guild shops. Trader Stan can also charter a ship from his dialogue (#6).
 - Talk to 28 more shopkeepers across Keldagrim, Miscellania and Etceteria, Ape Atoll, Karamja, Mos Le'Harmless and the TzHaar city. The Mos Le'Harmless pirates only speak plainly while you carry the Book o' Piracy (#6).
 - Talk to 34 more shopkeepers and traders, including the Gnome Stronghold, Lletya, Lunar Isle, Dorgesh-Kaan, Zanaris and Darkmeyer traders, the Void Knights' Outpost, Roavar in Canifis (who now sells Moonlight mead), and the Hunting expert, who offers the Hunter skillcape (#6).
+- Talk to the Rellekka traders, Sir Vyvin, Rasolo, Uglug Nar, Aurel, and the Sophanem carpenter and embalmer. Their dialogue follows your quest progress: the Rellekka traders only deal with Fremenniks (#6).
