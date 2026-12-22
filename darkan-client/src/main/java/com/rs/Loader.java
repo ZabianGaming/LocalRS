@@ -158,6 +158,7 @@ public class Loader extends Panel implements ImageObserver, MenuContainer, Seria
 		clientFrame.getContentPane().add(client_panel, "Center");
 		clientFrame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 		clientFrame.pack();
+		WindowState.install(clientFrame);
 		clientFrame.setVisible(true);
 	}
 

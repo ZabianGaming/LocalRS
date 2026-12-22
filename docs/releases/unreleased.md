@@ -28,3 +28,4 @@
 - Graphics settings and the completed auto-setup choice survive restarts and game updates. Existing preferences migrate to the local save directory, and the auto-setup option remains available in settings (#22).
 - Max is a single roaming NPC who continues his existing skilling tasks. Trade with him to buy his cape and hood for 2,475,000 coins after reaching base level 99 in all 25 skills (#5).
 - Press Esc to toggle logout options using the same action as the X button. Open dialogs and inventory or central interfaces close first, while chat and native text-entry prompts retain their existing keyboard behavior (#23).
+- The game window reopens at its last size and position, or maximized if it was maximized. A window saved on a disconnected monitor reopens centered on the main screen (#21).
