@@ -22,6 +22,8 @@ registered by name, so their Talk-to is too).
 
 ## Fixed
 
+Shop and exchange NPCs first, then other NPCs in the order they were done.
+
 | Id | Name | Source | File |
 |---|---|---|---|
 | 1778 | William | OSRS Transcript:Richard (merchant) (shared cape seller text) | wilderness/npcs/WildernessCapeSellers.kt |
@@ -129,6 +131,21 @@ registered by name, so their Talk-to is too).
 | 3541 | Aurel | OSRS Transcript:Aurel (layered: post-quest only; Gadderhammer resale deferred) | burgh_de_rott/npcs/Aurel.kt |
 | 1980 | Embalmer | OSRS Transcript:Embalmer (layered: post-quest only; Contact! shop has no data) | sophanem/npcs/SophanemResidents.kt |
 | 1981 | Carpenter | OSRS Transcript:Carpenter (layered: post-quest only) | sophanem/npcs/SophanemResidents.kt |
+| 3236 | Workman | OSRS Transcript:Workman | falador/npcs/FaladorResidents.kt |
+| 3235 | Apprentice workman | OSRS Transcript:Apprentice workman | falador/npcs/FaladorResidents.kt |
+| 661 | Megan | OSRS Transcript:Megan (sells beer; dance emote omitted) | falador/npcs/FaladorResidents.kt |
+| 1084 | Breoca | OSRS Transcript:Breoca (random lines before/after Death Plateau) | burthorpe/npcs/BurthorpeResidents.kt |
+| 1085 | Ocga | OSRS Transcript:Ocga | burthorpe/npcs/BurthorpeResidents.kt |
+| 1087 | Penda | OSRS Transcript:Penda | burthorpe/npcs/BurthorpeResidents.kt |
+| 1088 | Hygd | OSRS Transcript:Hygd | burthorpe/npcs/BurthorpeResidents.kt |
+| 1089 | Ceolburg | OSRS Transcript:Ceolburg | burthorpe/npcs/BurthorpeResidents.kt |
+| 1090 | Hild | OSRS Transcript:Hild (Tale of Two Cats amulet branch omitted) | burthorpe/npcs/BurthorpeResidents.kt |
+| 462 | Wizard Distentor | OSRS Transcript:Wizard Distentor (essence teleport after Rune Mysteries) | yanille/npcs/YanilleResidents.kt |
+| 878 | Colonel Radick | OSRS Transcript:Colonel Radick | yanille/npcs/YanilleResidents.kt |
+| 885 | Ceril Carnillean | OSRS Transcript:Ceril Carnillean (layered: after Hazeel Cult, Carnillean side) | ardougne/npcs/CarnilleanFamily.kt |
+| 889 | Henryeta Carnillean | OSRS Transcript:Henryeta Carnillean (layered: Carnillean side after quest) | ardougne/npcs/CarnilleanFamily.kt |
+| 2580 | Bernald | OSRS Transcript:Bernald (layered: before/after Garden of Tranquillity) | global/npcs/QuestFollowUpResidents.kt |
+| 3292 | Maris | OSRS Transcript:Maris (before/after Vampyre Slayer) | global/npcs/QuestFollowUpResidents.kt |
 
 ## Skipped (excluded systems)
 
