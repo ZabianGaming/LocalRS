@@ -3,6 +3,7 @@ package com.rs.game.content.world.areas.global.npcs
 import com.rs.engine.dialogue.HeadE.*
 import com.rs.engine.dialogue.startConversation
 import com.rs.engine.quest.Quest
+import com.rs.game.content.world.areas.fremennik_isles.getFremennikName
 import com.rs.game.model.entity.npc.NPC
 import com.rs.game.model.entity.player.Player
 import com.rs.lib.util.Utils
@@ -513,6 +514,176 @@ fun Player.zandarHorfyreDialogue(npc: NPC) {
     }
 }
 
+// Source: OSRS wiki, Transcript:'No fingers' (standard dialogue).
+fun Player.noFingersDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        if (player.isQuestComplete(Quest.TOWER_OF_LIFE)) {
+            player(CALM_TALK, "Hi.")
+            npc(npc, CALM_TALK, "Don't suppose you've seen any boots around here? Size nine, steel toed, brown leather...")
+            player(CALM_TALK, "Nope, not at all. I'd best be going. Have a nice day. Bye!")
+        } else {
+            player(CALM_TALK, "You seem to like playing with danger, there.")
+            npc(npc, CALM_TALK, "They don't call me 'No-fingers' for nothing!")
+            player(CALM_TALK, "Well, correct me if I'm wrong, but you seem to have all your fingers.")
+            npc(npc, CALM_TALK, "It may seem that way mate, but I think you'll find I don't have any.")
+            player(CONFUSED, "What?")
+            npc(npc, CALM_TALK, "These not be fingers. These 'ere be wooden fingers.")
+            player(CONFUSED, "Wooden fingers?")
+            npc(npc, CALM_TALK, "Yep.")
+            player(CONFUSED, "That's not possible, how could you move them?")
+            npc(npc, CALM_TALK, "Magic wood.")
+            player(CALM_TALK, "Yes, well I think I'd better be going now.")
+        }
+    }
+}
+
+// Source: OSRS wiki, Transcript:Armod (standard dialogue).
+fun Player.armodDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "And we'd planned it so well, too.")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Bunkwicket (standard dialogue).
+fun Player.bunkwicketDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        player(CONFUSED, "How does it feel to be back home?")
+        npc(npc, CALM_TALK, "Ayyy ... *hiccup* ... Ish been sho long sinsh I've ... *hiccup* ... ad a deshent cocktail!")
+        player(CALM_TALK, "Glad to see you enjoying yourself... I guess.")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Clay golem (standard dialogue).
+fun Player.clayGolemDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "Thank you for helping me. A golem can have no greater satisfaction than knowing that its task is complete.")
+        player(CONFUSED, "But the whole city is destroyed! Doesn't that bother you?")
+        npc(npc, CALM_TALK, "I was never programmed to appreciate the city. My only purpose was the destruction of the demon, and that is achieved!")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Clothears (standard dialogue).
+fun Player.clothearsDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        simple("The little goblin appear to be fast asleep, and yet still fishing...")
+        player(CALM_TALK, "I think I'd rather not wake him.")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Jokul (standard dialogue).
+fun Player.jokulDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "You are unusually helpful for an outerlander, ${getFremennikName(player)}.")
+        player(CALM_TALK, "Ehm, thanks... I guess.")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Kanel (standard dialogue).
+fun Player.kanelDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        player(CALM_TALK, "Hello youngster!")
+        simple("The child is too busy playing to take any notice.")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Kent (standard dialogue).
+fun Player.kentDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "Hello there, ${player.displayName}!")
+        player(CALM_TALK, "Hello again Kent.")
+        npc(npc, CALM_TALK, "I never did get the chance to thank you properly for saving Kennith and myself.")
+        player(CALM_TALK, "Oh, don't be silly, it was nothing really.")
+        npc(npc, CALM_TALK, "Play it down if you will. It was a truly brave thing you did.")
+        player(CALM_TALK, "I only did what anyone would have done in my position. I have to go now, take care.")
+        npc(npc, CALM_TALK, "You too, ${player.displayName}. Goodbye.")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Philop (standard dialogue).
+fun Player.philopDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        player(CALM_TALK, "Hello youngster!")
+        simple("The child is too busy playing to take any notice.")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Ranging Guild Doorman (standard dialogue).
+fun Player.rangingGuildDoormanDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        player(CALM_TALK, "Hello there.")
+        npc(npc, CALM_TALK, "Greetings. If you are an experienced archer, you may want to visit the guild here...")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Reinn (standard dialogue).
+fun Player.reinnDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "That idiot Armod should never have burned his diary!")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Signy (standard dialogue).
+fun Player.signyDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "We didn't mean it to go wrong, you know...")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Sir Gawain (standard dialogue).
+fun Player.sirGawainDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "Good day to you!")
+        label("ops1")
+        options {
+            op("Good day.") {
+                player(CALM_TALK, "Good day.")
+            }
+            op("Know you of any quests sir knight?") {
+                player(CONFUSED, "Know you of any quests sir knight?")
+                npc(npc, CALM_TALK, "The king is the man to talk to if you want a quest.")
+            }
+        }
+    }
+}
+
+// Source: OSRS wiki, Transcript:Waymottin (standard dialogue).
+fun Player.waymottinDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        player(CONFUSED, "Hi Waymottin, what are you up to?")
+        npc(npc, CALM_TALK, "Someone has to keep an eye on Bunkwicket!")
+        player(CALM_TALK, "Well, try to enjoy yourself.")
+        npc(npc, CALM_TALK, "Ha, no chance!")
+    }
+}
+
 @ServerStartupEvent
 fun mapGlobalNpcs() {
     onNpcClick(5448, options = arrayOf("Talk-to")) { (player, npc) -> player.armyCommanderDialogue(npc) }
@@ -550,4 +721,18 @@ fun mapGlobalNpcs() {
     onNpcClick(9716, options = arrayOf("Talk-to")) { (player, npc) -> player.wiglafDialogue(npc) }
     onNpcClick(5027, options = arrayOf("Talk-to")) { (player, npc) -> player.wizardShugDialogue(npc) }
     onNpcClick(3308, options = arrayOf("Talk-to")) { (player, npc) -> player.zandarHorfyreDialogue(npc) }
+    onNpcClick(5590, options = arrayOf("Talk-to")) { (player, npc) -> player.noFingersDialogue(npc) }
+    onNpcClick(3930, options = arrayOf("Talk-to")) { (player, npc) -> player.armodDialogue(npc) }
+    onNpcClick(1423, options = arrayOf("Talk-to")) { (player, npc) -> player.bunkwicketDialogue(npc) }
+    onNpcClick(1910, options = arrayOf("Talk-to")) { (player, npc) -> player.clayGolemDialogue(npc) }
+    onNpcClick(6130, options = arrayOf("Talk-to")) { (player, npc) -> player.clothearsDialogue(npc) }
+    onNpcClick(1810, options = arrayOf("Talk-to")) { (player, npc) -> player.jokulDialogue(npc) }
+    onNpcClick(784, options = arrayOf("Talk-to")) { (player, npc) -> player.kanelDialogue(npc) }
+    onNpcClick(701, options = arrayOf("Talk-to")) { (player, npc) -> player.kentDialogue(npc) }
+    onNpcClick(782, options = arrayOf("Talk-to")) { (player, npc) -> player.philopDialogue(npc) }
+    onNpcClick(679, options = arrayOf("Talk-to")) { (player, npc) -> player.rangingGuildDoormanDialogue(npc) }
+    onNpcClick(3932, options = arrayOf("Talk-to")) { (player, npc) -> player.reinnDialogue(npc) }
+    onNpcClick(3928, options = arrayOf("Talk-to")) { (player, npc) -> player.signyDialogue(npc) }
+    onNpcClick(6167, options = arrayOf("Talk-to")) { (player, npc) -> player.sirGawainDialogue(npc) }
+    onNpcClick(1424, options = arrayOf("Talk-to")) { (player, npc) -> player.waymottinDialogue(npc) }
 }

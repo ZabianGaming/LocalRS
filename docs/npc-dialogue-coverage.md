@@ -352,6 +352,20 @@ Shop and exchange NPCs first, then other NPCs in the order they were done.
 | 3032 | Nkuku | OSRS Transcript:Nkuku | desert/npcs/DesertNpcs.kt |
 | 1451 | Sleeping Monkey | OSRS Transcript:Sleeping Monkey | ape_atoll/npcs/ApeAtollNpcs.kt |
 | 1453 | The Monkey's Uncle | OSRS Transcript:The Monkey's Uncle | ape_atoll/npcs/ApeAtollNpcs.kt |
+| 5590 | 'No fingers' | OSRS Transcript:'No fingers' | global/npcs/GlobalNpcs.kt |
+| 3930 | Armod | OSRS Transcript:Armod | global/npcs/GlobalNpcs.kt |
+| 1423 | Bunkwicket | OSRS Transcript:Bunkwicket | global/npcs/GlobalNpcs.kt |
+| 1910 | Clay golem | OSRS Transcript:Clay golem | global/npcs/GlobalNpcs.kt |
+| 6130 | Clothears | OSRS Transcript:Clothears | global/npcs/GlobalNpcs.kt |
+| 1810 | Jokul | OSRS Transcript:Jokul | global/npcs/GlobalNpcs.kt |
+| 784 | Kanel | OSRS Transcript:Kanel | global/npcs/GlobalNpcs.kt |
+| 701 | Kent | OSRS Transcript:Kent | global/npcs/GlobalNpcs.kt |
+| 782 | Philop | OSRS Transcript:Philop | global/npcs/GlobalNpcs.kt |
+| 679 | Ranging Guild Doorman | OSRS Transcript:Ranging Guild Doorman | global/npcs/GlobalNpcs.kt |
+| 3932 | Reinn | OSRS Transcript:Reinn | global/npcs/GlobalNpcs.kt |
+| 3928 | Signy | OSRS Transcript:Signy | global/npcs/GlobalNpcs.kt |
+| 6167 | Sir Gawain | OSRS Transcript:Sir Gawain | global/npcs/GlobalNpcs.kt |
+| 1424 | Waymottin | OSRS Transcript:Waymottin | global/npcs/GlobalNpcs.kt |
 
 ## Skipped (excluded systems)
 
