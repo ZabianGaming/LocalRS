@@ -21,7 +21,17 @@ fun Player.gunnarHoldstromDialogue(npc: NPC) {
     }
 }
 
+// Source: OSRS wiki, Transcript:King Gjuki Sorvott IV (standard dialogue).
+fun Player.kingGjukiSorvottIvDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "I don't dirty my hands with that sort of thing.")
+    }
+}
+
 @ServerStartupEvent
 fun mapFremennikIslesNpcs() {
     onNpcClick(5511, options = arrayOf("Talk-to")) { (player, npc) -> player.gunnarHoldstromDialogue(npc) }
+    onNpcClick(5478, options = arrayOf("Talk-to")) { (player, npc) -> player.kingGjukiSorvottIvDialogue(npc) }
 }

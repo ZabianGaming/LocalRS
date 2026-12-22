@@ -870,6 +870,15 @@ fun Player.zojaDialogue(npc: NPC) {
     }
 }
 
+// Source: OSRS wiki, Transcript:Malak (standard dialogue).
+fun Player.malakDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "Be lucky I have let you live, meat. Our deal is done, I wish no further dealing with you.")
+    }
+}
+
 @ServerStartupEvent
 fun mapCanifisNpcs() {
     onNpcClick(6036, options = arrayOf("Talk-to")) { (player, npc) -> player.alexisDialogue(npc) }
@@ -892,4 +901,5 @@ fun mapCanifisNpcs() {
     onNpcClick(6041, options = arrayOf("Talk-to")) { (player, npc) -> player.yadvigaDialogue(npc) }
     onNpcClick(6028, options = arrayOf("Talk-to")) { (player, npc) -> player.yuriDialogue(npc) }
     onNpcClick(6044, options = arrayOf("Talk-to")) { (player, npc) -> player.zojaDialogue(npc) }
+    onNpcClick(1920, options = arrayOf("Talk-to")) { (player, npc) -> player.malakDialogue(npc) }
 }

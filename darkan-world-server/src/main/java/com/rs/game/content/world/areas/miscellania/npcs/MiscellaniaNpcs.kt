@@ -3,6 +3,7 @@ package com.rs.game.content.world.areas.miscellania.npcs
 import com.rs.engine.dialogue.HeadE.*
 import com.rs.engine.dialogue.startConversation
 import com.rs.engine.quest.Quest
+import com.rs.game.content.world.areas.fremennik_isles.getFremennikName
 import com.rs.game.model.entity.npc.NPC
 import com.rs.game.model.entity.player.Player
 import com.rs.lib.util.Utils
@@ -337,6 +338,27 @@ fun Player.valgerdDialogue(npc: NPC) {
     }
 }
 
+// Source: OSRS wiki, Transcript:Farmer Fromund (standard dialogue).
+fun Player.farmerFromundDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        player(CONFUSED, "Good day. What are you doing?")
+        npc(npc, CALM_TALK, "I'm tending to these farming patches. They need a little more work before I can plant anything.")
+        label("ops1")
+        options {
+            op("Good luck with that.") {
+                player(CALM_TALK, "Good luck with that.")
+                npc(npc, CALM_TALK, "Thank you, ${getFremennikName(player)}.")
+            }
+            op("What's wrong with the patches?") {
+                player(CONFUSED, "What's wrong with the patches?")
+                npc(npc, CALM_TALK, "The centre patch is full of weeds, and as soon as I clear them they grow back. The south patch is always far too dry. And the soil in the north patch is terrible; it needs a good dose of compost.")
+            }
+        }
+    }
+}
+
 @ServerStartupEvent
 fun mapMiscellaniaNpcs() {
     onNpcClick(1381, options = arrayOf("Talk-to")) { (player, npc) -> player.alrikDialogue(npc) }
@@ -358,4 +380,5 @@ fun mapMiscellaniaNpcs() {
     onNpcClick(1382, options = arrayOf("Talk-to")) { (player, npc) -> player.thorhildDialogue(npc) }
     onNpcClick(3925, options = arrayOf("Talk-to")) { (player, npc) -> player.tjorviDialogue(npc) }
     onNpcClick(1388, options = arrayOf("Talk-to")) { (player, npc) -> player.valgerdDialogue(npc) }
+    onNpcClick(3917, options = arrayOf("Talk-to")) { (player, npc) -> player.farmerFromundDialogue(npc) }
 }

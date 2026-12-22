@@ -161,6 +161,44 @@ fun Player.tambleDialogue(npc: NPC) {
     }
 }
 
+// Source: OSRS wiki, Transcript:Anita (standard dialogue).
+fun Player.anitaDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        simple("Anita is busy cleaning.")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Sarble (standard dialogue).
+fun Player.sarbleDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        simple("This gnome lady appears to be singing ... to her toads.")
+        npc(npc, CALM_TALK, "La La La, toadies in their holeys! .. Oh hello, I didn't notice you.")
+        player(CONFUSED, "Hello, What do you do here?")
+        npc(npc, CALM_TALK, "I look after the toads and worms. They are very useful in gnome cooking, don't you know.")
+        player(CONFUSED, "Does singing to the toads help them grow?")
+        npc(npc, CALM_TALK, "Don't be silly, I just sing to pass the time while looking after them!")
+        player(CALM_TALK, "Of course...")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Wurbel (standard dialogue).
+fun Player.wurbelDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "Gah! You play like a donkey, don't just sit there, get up and get the ball back!")
+        player(CONFUSED, "Hello?")
+        npc(npc, CALM_TALK, "That's more like it, get in there!")
+        player(CONFUSED, "Excuse me?")
+        npc(npc, CALM_TALK, "Oof. That's got to hurt.")
+        simple("You think this guy is far too engrossed in the sport to pay any attention to anything else.")
+    }
+}
+
 @ServerStartupEvent
 fun mapTreeGnomeStrongholdNpcs() {
     onNpcClick(4601, options = arrayOf("Talk-to")) { (player, npc) -> player.burkorDialogue(npc) }
@@ -173,4 +211,7 @@ fun mapTreeGnomeStrongholdNpcs() {
     onNpcClick(4600, options = arrayOf("Talk-to")) { (player, npc) -> player.guardVemmeldoDialogue(npc) }
     onNpcClick(4575, options = arrayOf("Talk-to")) { (player, npc) -> player.spangDialogue(npc) }
     onNpcClick(4574, options = arrayOf("Talk-to")) { (player, npc) -> player.tambleDialogue(npc) }
+    onNpcClick(672, options = arrayOf("Talk-to")) { (player, npc) -> player.anitaDialogue(npc) }
+    onNpcClick(4599, options = arrayOf("Talk-to")) { (player, npc) -> player.sarbleDialogue(npc) }
+    onNpcClick(4598, options = arrayOf("Talk-to")) { (player, npc) -> player.wurbelDialogue(npc) }
 }

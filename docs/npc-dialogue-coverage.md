@@ -366,6 +366,24 @@ Shop and exchange NPCs first, then other NPCs in the order they were done.
 | 3928 | Signy | OSRS Transcript:Signy | global/npcs/GlobalNpcs.kt |
 | 6167 | Sir Gawain | OSRS Transcript:Sir Gawain | global/npcs/GlobalNpcs.kt |
 | 1424 | Waymottin | OSRS Transcript:Waymottin | global/npcs/GlobalNpcs.kt |
+| 4541 | 'Beefy' Burns | OSRS Transcript:'Beefy' Burns | lunar_isle/npcs/LunarIsleNpcs.kt |
+| 4542 | 'Eagle-eye' Shultz | OSRS Transcript:'Eagle-eye' Shultz | lunar_isle/npcs/LunarIsleNpcs.kt |
+| 672 | Anita | OSRS Transcript:Anita | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
+| 2134 | Black Guard Berserker | OSRS Transcript:Black Guard Berserker | keldagrim/npcs/KeldagrimNpcs.kt |
+| 2135 | Black Guard Berserker | OSRS Transcript:Black Guard Berserker | keldagrim/npcs/KeldagrimNpcs.kt |
+| 2136 | Black Guard Berserker | OSRS Transcript:Black Guard Berserker | keldagrim/npcs/KeldagrimNpcs.kt |
+| 4358 | Cavey Davey | OSRS Transcript:Cavey Davey | mos_le_harmless/npcs/MosLeHarmlessNpcs.kt |
+| 3917 | Farmer Fromund | OSRS Transcript:Farmer Fromund | miscellania/npcs/MiscellaniaNpcs.kt |
+| 4543 | First mate 'Davey-boy' | OSRS Transcript:First mate 'Davey-boy' | lunar_isle/npcs/LunarIsleNpcs.kt |
+| 1427 | G.L.O. Caranock | OSRS Transcript:G.L.O. Caranock | karamja/npcs/KaramjaNpcs.kt |
+| 1703 | Ghost sailor | OSRS Transcript:Ghost sailor | port_phasmatys/npcs/PortPhasmatysNpcs.kt |
+| 5478 | King Gjuki Sorvott IV | OSRS Transcript:King Gjuki Sorvott IV | fremennik_isles/npcs/FremennikIslesNpcs.kt |
+| 1920 | Malak | OSRS Transcript:Malak | canifis/npcs/CanifisNpcs.kt |
+| 2621 | Olaf Hradson | OSRS Transcript:Olaf Hradson | rellekka/npcs/RellekkaNpcs.kt |
+| 4599 | Sarble | OSRS Transcript:Sarble | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
+| 4598 | Wurbel | OSRS Transcript:Wurbel | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
+| 5803 | Young 'un | OSRS Transcript:Young 'un | dorgeshuun/npcs/DorgeshuunNpcs.kt |
+| 2364 | Ysgawyn | OSRS Transcript:Ysgawyn | tirannwn/npcs/TirannwnNpcs.kt |
 
 ## Skipped (excluded systems)
 

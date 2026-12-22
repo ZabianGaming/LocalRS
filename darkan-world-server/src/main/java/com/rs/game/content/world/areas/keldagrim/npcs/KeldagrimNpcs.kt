@@ -4,6 +4,7 @@ import com.rs.engine.dialogue.HeadE.*
 import com.rs.engine.dialogue.startConversation
 import com.rs.game.model.entity.npc.NPC
 import com.rs.game.model.entity.player.Player
+import com.rs.lib.util.Utils
 import com.rs.plugin.annotations.ServerStartupEvent
 import com.rs.plugin.kts.onNpcClick
 
@@ -251,6 +252,31 @@ fun Player.wemundDialogue(npc: NPC) {
     }
 }
 
+// Source: OSRS wiki, Transcript:Black Guard Berserker (standard dialogue).
+fun Player.blackGuardBerserkerDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        when (Utils.random(5)) {
+            0 -> {
+                npc(npc, CALM_TALK, "Obey the law!")
+            }
+            1 -> {
+                npc(npc, CALM_TALK, "Stay out of trouble!")
+            }
+            2 -> {
+                npc(npc, CALM_TALK, "Out of the way, human!")
+            }
+            3 -> {
+                npc(npc, CALM_TALK, "I'm keeping an eye on you!")
+            }
+            4 -> {
+                simple("The guard ignores you.")
+            }
+        }
+    }
+}
+
 @ServerStartupEvent
 fun mapKeldagrimNpcs() {
     onNpcClick(2201, options = arrayOf("Talk-to")) { (player, npc) -> player.audmannDialogue(npc) }
@@ -268,4 +294,5 @@ fun mapKeldagrimNpcs() {
     onNpcClick(2199, options = arrayOf("Talk-to")) { (player, npc) -> player.tombarDialogue(npc) }
     onNpcClick(2193, options = arrayOf("Talk-to")) { (player, npc) -> player.ulifedDialogue(npc) }
     onNpcClick(2155, options = arrayOf("Talk-to")) { (player, npc) -> player.wemundDialogue(npc) }
+    onNpcClick(2134, 2135, 2136, options = arrayOf("Talk-to")) { (player, npc) -> player.blackGuardBerserkerDialogue(npc) }
 }

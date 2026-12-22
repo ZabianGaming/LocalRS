@@ -352,6 +352,31 @@ fun Player.urVassDialogue(npc: NPC) {
     }
 }
 
+// Source: OSRS wiki, Transcript:Young 'un (standard dialogue).
+fun Player.youngUnDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        when (Utils.random(5)) {
+            0 -> {
+                npc(npc, CALM_TALK, "Ga ga?")
+            }
+            1 -> {
+                npc(npc, CALM_TALK, "Heeheehee!")
+            }
+            2 -> {
+                npc(npc, CALM_TALK, "*cough*")
+            }
+            3 -> {
+                npc(npc, CALM_TALK, "*gurgle*")
+            }
+            4 -> {
+                npc(npc, CALM_TALK, "*hic*")
+            }
+        }
+    }
+}
+
 @ServerStartupEvent
 fun mapDorgeshuunNpcs() {
     onNpcClick(5807, options = arrayOf("Talk-to")) { (player, npc) -> player.bozinDialogue(npc) }
@@ -366,4 +391,5 @@ fun mapDorgeshuunNpcs() {
     onNpcClick(5805, 5806, options = arrayOf("Talk-to")) { (player, npc) -> player.nipperDialogue(npc) }
     onNpcClick(5804, options = arrayOf("Talk-to")) { (player, npc) -> player.tykeDialogue(npc) }
     onNpcClick(5771, options = arrayOf("Talk-to")) { (player, npc) -> player.urVassDialogue(npc) }
+    onNpcClick(5803, options = arrayOf("Talk-to")) { (player, npc) -> player.youngUnDialogue(npc) }
 }

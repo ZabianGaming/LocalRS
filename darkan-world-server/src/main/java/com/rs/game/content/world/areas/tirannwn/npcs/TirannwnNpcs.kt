@@ -83,6 +83,18 @@ fun Player.mawrthDialogue(npc: NPC) {
     }
 }
 
+// Source: OSRS wiki, Transcript:Ysgawyn (standard dialogue).
+fun Player.ysgawynDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        player(CALM_TALK, "Hey.")
+        npc(npc, CALM_TALK, "Can I help you?")
+        player(CALM_TALK, "Not really I just wanted to chat.")
+        npc(npc, CALM_TALK, "Sorry, I do not have time for idle gossip. Good day.")
+    }
+}
+
 @ServerStartupEvent
 fun mapTirannwnNpcs() {
     onNpcClick(2365, options = arrayOf("Talk-to")) { (player, npc) -> player.arvelDialogue(npc) }
@@ -91,4 +103,5 @@ fun mapTirannwnNpcs() {
     onNpcClick(2363, options = arrayOf("Talk-to")) { (player, npc) -> player.goreuDialogue(npc) }
     onNpcClick(2369, options = arrayOf("Talk-to")) { (player, npc) -> player.ionaDialogue(npc) }
     onNpcClick(2366, options = arrayOf("Talk-to")) { (player, npc) -> player.mawrthDialogue(npc) }
+    onNpcClick(2364, options = arrayOf("Talk-to")) { (player, npc) -> player.ysgawynDialogue(npc) }
 }
