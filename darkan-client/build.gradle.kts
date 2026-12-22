@@ -102,6 +102,12 @@ val escapeShortcutTest by tasks.registering(JavaExec::class) {
     mainClass.set("com.rs.jagex.EscapeShortcutTest")
 }
 
+val windowStateTest by tasks.registering(JavaExec::class) {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.rs.WindowStateTest")
+}
+
 tasks.test {
-    dependsOn(chatCameraControlsTest, cameraZoomControlsTest, shiftClickDropTest, clientPreferencesTest, escapeShortcutTest)
+    dependsOn(chatCameraControlsTest, cameraZoomControlsTest, shiftClickDropTest, clientPreferencesTest, escapeShortcutTest, windowStateTest)
 }
