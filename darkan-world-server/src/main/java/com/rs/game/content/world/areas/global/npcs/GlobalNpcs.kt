@@ -708,6 +708,92 @@ fun Player.wizardFrumsconeDialogue(npc: NPC) {
     }
 }
 
+// Source: RS3 wiki, Transcript:Strykewyrm hunter (standard dialogue).
+fun Player.strykewyrmHunterDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "Hey, are you going to the abbey?")
+        label("ops1")
+        options {
+            op("The abbey?") {
+                player(CONFUSED, "The abbey?")
+                npc(npc, CALM_TALK, "The Abbey of Saint Elspeth? It's the only place that path leads.")
+                npc(npc, CALM_TALK, "Well, if you're heading to the abbey, you should keep your ears open. Their music is famous all over the world.")
+                npc(npc, CALM_TALK, "I can hear 'em sometimes, when the wind is right. Times like that, I don't mind I'm not catching any strykewyrms.")
+            }
+            op("Yes.") {
+                player(CALM_TALK, "Yes.")
+                npc(npc, CALM_TALK, "Well, if you're heading to the abbey, you should keep your ears open. Their music is famous all over the world.")
+                npc(npc, CALM_TALK, "I can hear 'em sometimes, when the wind is right. Times like that, I don't mind I'm not catching any strykewyrms.")
+            }
+            op("No.") {
+                player(CALM_TALK, "No.")
+                npc(npc, CALM_TALK, "Well, you're going the wrong way, then. The only place that path leads is the abbey.")
+            }
+        }
+    }
+}
+
+// Source: OSRS wiki, Transcript:Millie Miller (standard dialogue).
+fun Player.millieMillerDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "Hello Adventurer. Welcome to Mill Lane Mill. Can I help you?")
+        label("ops1")
+        options {
+            op("Who are you?") {
+                player(CONFUSED, "Who are you?")
+                npc(npc, CALM_TALK, "I'm Miss Millicent Miller the Miller of Mill Lane Mill. Our family have been milling flour for generations.")
+                player(CALM_TALK, "It's a good business to be in. People will always need flour.")
+                player(CONFUSED, "How do I mill flour?")
+                goto("millFlour")
+            }
+            op("What is this place?") {
+                player(CONFUSED, "What is this place?")
+                npc(npc, CALM_TALK, "This is Mill Lane Mill. Millers of the finest flour in Gielinor, and home to the Miller family for many generations")
+                npc(npc, CALM_TALK, "We take grain from the field nearby and mill into flour.")
+                player(CONFUSED, "How do I mill flour?")
+                goto("millFlour")
+            }
+            op("How do I mill flour?") {
+                player(CONFUSED, "How do I mill flour?")
+                label("millFlour")
+                npc(npc, CALM_TALK, "Making flour is pretty easy. First of all you need to get some grain. You can pick some from wheat fields. There is one just outside the Mill, but there are many others scattered across Gielinor. Feel free to pick wheat")
+                npc(npc, CALM_TALK, "from our field! There always seems to be plenty of wheat there.")
+                player(CONFUSED, "Then I bring my wheat here?")
+                npc(npc, CALM_TALK, "Yes, or one of the other mills in Gielinor. They all work the same way. Just take your grain to the top floor of the mill (up two ladders, there are three floors including this one) and then place some grain into the hopper.")
+                npc(npc, CALM_TALK, "Then you need to start the grinding process by pulling the hopper lever. You can add more grain, but each time you add grain you have to pull the hopper lever again.")
+                player(CONFUSED, "So where does the flour go then?")
+                npc(npc, CALM_TALK, "The flour appears in this room here, you'll need a pot to put the flour into. One pot will hold the flour made by one load of grain")
+                npc(npc, CALM_TALK, "And that's it! You now have some pots of finely ground flour of the highest quality. Ideal for making tasty cakes or delicous bread. I'm not a cook so you'll have to ask a cook to find out how to bake things.")
+                player(CALM_TALK, "Great! Thanks for your help.")
+            }
+            op("I'm fine, thanks.") {
+                player(CALM_TALK, "I'm fine, thanks.")
+            }
+        }
+    }
+}
+
+// Source: OSRS wiki, Transcript:Local Gnome (standard dialogue).
+fun Player.localGnomeDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        player(CALM_TALK, "Hello.")
+        if (player.isQuestComplete(Quest.TREE_GNOME_VILLAGE)) {
+            npc(npc, CALM_TALK, "You're the best!")
+            player(CALM_TALK, "Thanks.")
+            npc(npc, CALM_TALK, "Well I'm better. Hee hee.")
+        } else {
+            npc(npc, CALM_TALK, "Lardi dee, lardi da.")
+            player(CONFUSED, "Are you alright?")
+            npc(npc, CALM_TALK, "Hee hee, lardi da, lardi dee.")
+        }
+    }
+}
+
 @ServerStartupEvent
 fun mapGlobalNpcs() {
     onNpcClick(5448, options = arrayOf("Talk-to")) { (player, npc) -> player.armyCommanderDialogue(npc) }
@@ -761,4 +847,7 @@ fun mapGlobalNpcs() {
     onNpcClick(1424, options = arrayOf("Talk-to")) { (player, npc) -> player.waymottinDialogue(npc) }
     onNpcClick(8204, options = arrayOf("Talk-to")) { (player, npc) -> player.babeDialogue(npc) }
     onNpcClick(460, options = arrayOf("Talk-to")) { (player, npc) -> player.wizardFrumsconeDialogue(npc) }
+    onNpcClick(14621, options = arrayOf("Talk-to")) { (player, npc) -> player.strykewyrmHunterDialogue(npc) }
+    onNpcClick(3806, options = arrayOf("Talk-to")) { (player, npc) -> player.millieMillerDialogue(npc) }
+    onNpcClick(485, options = arrayOf("Talk-to")) { (player, npc) -> player.localGnomeDialogue(npc) }
 }

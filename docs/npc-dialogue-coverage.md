@@ -405,6 +405,13 @@ Shop and exchange NPCs first, then other NPCs in the order they were done.
 | 5772 | Ur-taal | OSRS Transcript:Ur-taal | dorgeshuun/npcs/DorgeshuunNpcs.kt |
 | 5770 | Ur-zek | OSRS Transcript:Ur-zek | dorgeshuun/npcs/DorgeshuunNpcs.kt |
 | 460 | Wizard Frumscone | OSRS Transcript:Wizard Frumscone | global/npcs/GlobalNpcs.kt |
+| 202 | Black Heather | RS3 Transcript:Black Heather | wilderness/npcs/WildernessNpcs.kt |
+| 203 | Donny the Lad | RS3 Transcript:Donny the Lad | wilderness/npcs/WildernessNpcs.kt |
+| 204 | Speedy Keith | RS3 Transcript:Speedy Keith | wilderness/npcs/WildernessNpcs.kt |
+| 820 | Poison Salesman | OSRS Transcript:Poison Salesman | seers_village/npcs/SeersVillageNpcs.kt |
+| 14621 | Strykewyrm hunter | RS3 Transcript:Strykewyrm hunter | global/npcs/GlobalNpcs.kt |
+| 3806 | Millie Miller | OSRS Transcript:Millie Miller | global/npcs/GlobalNpcs.kt |
+| 485 | Local Gnome | OSRS Transcript:Local Gnome | global/npcs/GlobalNpcs.kt |
 
 ## Skipped (excluded systems)
 
