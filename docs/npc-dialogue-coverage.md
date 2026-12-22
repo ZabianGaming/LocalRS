@@ -260,6 +260,32 @@ Shop and exchange NPCs first, then other NPCs in the order they were done.
 | 452 | Seth Groats | OSRS Transcript:Seth Groats | lumbridge/npcs/LumbridgeNpcs.kt |
 | 4575 | Spang | OSRS Transcript:Spang | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
 | 4574 | Tamble | OSRS Transcript:Tamble | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
+| 968 | Afrah | OSRS Transcript:Afrah | al_kharid/npcs/AlKharidNpcs.kt |
+| 4580 | Ambassador Gimblewap | OSRS Transcript:Ambassador Gimblewap | ardougne/npcs/ArdougneNpcs.kt |
+| 1239 | Bedabin Nomad Fighter | OSRS Transcript:Bedabin Nomad Fighter | desert/npcs/DesertNpcs.kt |
+| 967 | Dalal | OSRS Transcript:Dalal | al_kharid/npcs/AlKharidNpcs.kt |
+| 1461 | Elder Guard | OSRS Transcript:Elder Guard | ape_atoll/npcs/ApeAtollNpcs.kt |
+| 1462 | Elder Guard | OSRS Transcript:Elder Guard | ape_atoll/npcs/ApeAtollNpcs.kt |
+| 870 | Enclave guard | OSRS Transcript:Enclave guard | feldip_hills/npcs/FeldipHillsNpcs.kt |
+| 3029 | Ghaslor the Elder | OSRS Transcript:Ghaslor the Elder | desert/npcs/DesertNpcs.kt |
+| 2041 | Grug | OSRS Transcript:Grug | feldip_hills/npcs/FeldipHillsNpcs.kt |
+| 2065 | Gruh | OSRS Transcript:Gruh | feldip_hills/npcs/FeldipHillsNpcs.kt |
+| 1438 | Hafuba | OSRS Transcript:Hafuba | ape_atoll/npcs/ApeAtollNpcs.kt |
+| 964 | Ima | OSRS Transcript:Ima | al_kharid/npcs/AlKharidNpcs.kt |
+| 966 | Jadid | OSRS Transcript:Jadid | al_kharid/npcs/AlKharidNpcs.kt |
+| 1413 | Lumo | OSRS Transcript:Lumo | ape_atoll/npcs/ApeAtollNpcs.kt |
+| 3035 | Meskhenet | OSRS Transcript:Meskhenet | desert/npcs/DesertNpcs.kt |
+| 1450 | Muruwoi | OSRS Transcript:Muruwoi | ape_atoll/npcs/ApeAtollNpcs.kt |
+| 1447 | Padulah | OSRS Transcript:Padulah | ape_atoll/npcs/ApeAtollNpcs.kt |
+| 2040 | Pilg | OSRS Transcript:Pilg | feldip_hills/npcs/FeldipHillsNpcs.kt |
+| 965 | Sabeil | OSRS Transcript:Sabeil | al_kharid/npcs/AlKharidNpcs.kt |
+| 877 | Tower guard | OSRS Transcript:Tower guard | yanille/npcs/YanilleNpcs.kt |
+| 1431 | Trefaji | OSRS Transcript:Trefaji | ape_atoll/npcs/ApeAtollNpcs.kt |
+| 3031 | Usi | OSRS Transcript:Usi | desert/npcs/DesertNpcs.kt |
+| 1449 | Uwogo | OSRS Transcript:Uwogo | ape_atoll/npcs/ApeAtollNpcs.kt |
+| 1152 | Weird Old Man | OSRS Transcript:Weird Old Man | desert/npcs/DesertNpcs.kt |
+| 3036 | Zahra | OSRS Transcript:Zahra | desert/npcs/DesertNpcs.kt |
+| 963 | Zahwa | OSRS Transcript:Zahwa | al_kharid/npcs/AlKharidNpcs.kt |
 
 ## Skipped (excluded systems)
 

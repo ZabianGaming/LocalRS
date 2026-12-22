@@ -1,0 +1,107 @@
+package com.rs.game.content.world.areas.feldip_hills.npcs
+
+import com.rs.engine.dialogue.HeadE.*
+import com.rs.engine.dialogue.startConversation
+import com.rs.game.model.entity.npc.NPC
+import com.rs.game.model.entity.player.Player
+import com.rs.lib.util.Utils
+import com.rs.plugin.annotations.ServerStartupEvent
+import com.rs.plugin.kts.onNpcClick
+
+// Dialogue drafted from the wiki transcripts named on each function and reviewed by hand.
+
+// Source: OSRS wiki, Transcript:Enclave guard (standard dialogue).
+fun Player.enclaveGuardDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "What do you want?")
+        label("ops1")
+        options {
+            op("I want to go in there.") {
+                player(CALM_TALK, "I want to go in there.")
+                npc(npc, CALM_TALK, "Oh you do, do you? How about 'no'?")
+            }
+            op("I want to rid the world of ogres!") {
+                player(CALM_TALK, "I want to rid the world of ogres.")
+                npc(npc, CALM_TALK, "You dare mock me, creature!")
+            }
+        }
+    }
+}
+
+// Source: OSRS wiki, Transcript:Grug (standard dialogue).
+fun Player.grugDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "Ukk...I's dun fer...me's don't feel legsies anymore!")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Gruh (standard dialogue).
+fun Player.gruhDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        when (Utils.random(10)) {
+            0 -> {
+                npc(npc, CALM_TALK, "Yous creature doesn't stick mee's chompy, else mee's squeeze creature till yous a deadun!")
+            }
+            1 -> {
+                npc(npc, CALM_TALK, "Yous creatures too weedy for da ogre stabby chucker, yous best stick wiv da cluks-cluks.")
+            }
+            2 -> {
+                npc(npc, CALM_TALK, "Chompy is bestest yumms...")
+            }
+            3 -> {
+                npc(npc, CALM_TALK, "Me'se can't wait for da chompy yumms...I's dribbling all down me's for da tasty chompy.")
+            }
+            4 -> {
+                npc(npc, CALM_TALK, "Da fatsy toadies geddin' all messy...")
+            }
+            5 -> {
+                npc(npc, CALM_TALK, "Me's gonna ged da pridy chompy hatsies...an looks like a good-un wiv da laydies.")
+            }
+            6 -> {
+                npc(npc, CALM_TALK, "Mee's scared of Jiggig and da zogries, deyz is not da right dead-uns.")
+            }
+            7 -> {
+                npc(npc, CALM_TALK, "Mee's got no stabbers no more...gonna go home wiv no chompy...")
+            }
+            8 -> {
+                npc(npc, CALM_TALK, "I's stickin' da chompy...")
+            }
+            9 -> {
+                npc(npc, CALM_TALK, "De'se stabbers are worser dan a dead dog....")
+            }
+        }
+    }
+}
+
+// Source: OSRS wiki, Transcript:Ogre trader (standard dialogue).
+fun Player.ogreTraderDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "Arr, small thing wants my food, does it? I'll teach you to deal with ogres!")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Pilg (standard dialogue).
+fun Player.pilgDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "Dey got me in da belly, mees gutsies feel like had a dead dead dog dinner.")
+    }
+}
+
+@ServerStartupEvent
+fun mapFeldipHillsNpcs() {
+    onNpcClick(870, options = arrayOf("Talk-to")) { (player, npc) -> player.enclaveGuardDialogue(npc) }
+    onNpcClick(2041, options = arrayOf("Talk-to")) { (player, npc) -> player.grugDialogue(npc) }
+    onNpcClick(2065, options = arrayOf("Talk-to")) { (player, npc) -> player.gruhDialogue(npc) }
+    onNpcClick(875, 876, options = arrayOf("Talk-to")) { (player, npc) -> player.ogreTraderDialogue(npc) }
+    onNpcClick(2040, options = arrayOf("Talk-to")) { (player, npc) -> player.pilgDialogue(npc) }
+}
