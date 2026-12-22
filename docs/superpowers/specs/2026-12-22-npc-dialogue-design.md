@@ -77,7 +77,8 @@ the role it plays in this game.
    OSRS. Prefer the oldest revision of the text that matches the 2012 game
    when the current text references later updates.
 3. If neither wiki has usable dialogue for the NPC's role, the NPC is left
-   unchanged and recorded as unresolved (see Tracking). Nothing is invented.
+   unchanged and listed under **Needs manual review** in the coverage
+   checklist (see Tracking). Nothing is invented.
 
 Wiki text is reproduced verbatim, including spelling and punctuation, except
 where it must be trimmed to the NPC's role or adjusted to remove references
@@ -146,8 +147,9 @@ Work proceeds in batches, each a focused commit:
 ### Tracking and release notes
 
 - Keep a checklist in `docs/npc-dialogue-coverage.md`: fixed NPCs, NPCs
-  skipped because their dialogue depends on excluded systems, and NPCs with no
-  usable wiki dialogue.
+  skipped because their dialogue depends on excluded systems, and a **Needs
+  manual review** section for NPCs with no usable wiki dialogue (id, name,
+  location, wiki pages checked).
 - Add a player-facing entry to `docs/releases/unreleased.md` per batch,
   tagged `#6`.
 - The pull request to `main` that completes the shop batches includes
