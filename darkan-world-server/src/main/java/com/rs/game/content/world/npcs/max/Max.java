@@ -1,6 +1,7 @@
 package com.rs.game.content.world.npcs.max;
 
 import com.rs.cache.loaders.ItemDefinitions;
+import com.rs.game.World;
 import com.rs.game.content.world.npcs.max.tasks.*;
 import com.rs.game.model.entity.actions.EntityFollow;
 import com.rs.game.model.entity.npc.NPC;
@@ -9,6 +10,7 @@ import com.rs.game.tasks.WorldTasks;
 import com.rs.lib.game.Animation;
 import com.rs.lib.game.Tile;
 import com.rs.plugin.annotations.PluginEventHandler;
+import com.rs.plugin.annotations.ServerStartupEvent;
 import com.rs.plugin.handlers.NPCClickHandler;
 import com.rs.plugin.handlers.NPCInstanceHandler;
 
@@ -21,18 +23,35 @@ import java.util.stream.Collectors;
 public class Max extends NPC {
 	
 	public static final int NORM = 3373, PESTLE = 3374, FLETCH = 3380, SMITH = 3399, ADZE = 3705;
+	private static final Tile START_TILE = Tile.of(3213, 3423, 0);
+	private static Max roamingMax;
 	
 	private Task task;
 	private int sleepTicks;
 	private int right = -1, left = -1;
 	
-	public Max(int id, Tile tile) {
+	private Max(int id, Tile tile) {
 		super(id, tile);
 		setRun(true);
 		setIgnoreNPCClipping(true);
 		transformIntoNPC(PESTLE);
 		nextTask();
 		setLoadsUpdateZones();
+	}
+
+	public static boolean isRoamingForm(int id) {
+		return id == NORM || id == PESTLE || id == FLETCH || id == SMITH || id == ADZE;
+	}
+
+	private static synchronized Max getOrCreate(int id, Tile tile) {
+		if (roamingMax == null || roamingMax.hasFinished())
+			roamingMax = new Max(id, tile);
+		return roamingMax;
+	}
+
+	@ServerStartupEvent(ServerStartupEvent.Priority.POST_PROCESS)
+	public static void spawnRoamingMax() {
+		World.spawnNPC(ADZE, START_TILE);
 	}
 	
 	public void setTask(Task task) {
@@ -100,11 +119,11 @@ public class Max extends NPC {
 			return;
 		switch(e.getOption()) {
 			case "Talk-to" -> e.getPlayer().startConversation(new MaxD(e.getPlayer(), max));
-			case "Trade" -> e.getPlayer().sendMessage("Sending trade request...");
+			case "Trade" -> MaxD.openTrade(e.getPlayer(), max);
 		}
 	});
 
 	public static NPCClickHandler clickDistance = new NPCClickHandler(false, new Object[] { NORM, PESTLE, FLETCH, SMITH, ADZE }, new String[] { "Follow" }, e -> e.getPlayer().getActionManager().setAction(new EntityFollow(e.getNPC())));
 	
-	public static NPCInstanceHandler toFunc = new NPCInstanceHandler(new Object[] { NORM, PESTLE, FLETCH, SMITH, ADZE }, Max::new);
+	public static NPCInstanceHandler toFunc = new NPCInstanceHandler(new Object[] { NORM, PESTLE, FLETCH, SMITH, ADZE }, Max::getOrCreate);
 }

@@ -1,7 +1,5 @@
 package com.rs.jagex;
 
-import com.rs.jagex.Camera.CamState;
-
 public abstract class Ground {
 
 	static int anInt4777;
@@ -9,17 +7,9 @@ public abstract class Ground {
 	static void method6728(IComponentDefinitions icomponentdefinitions_0, Class119 class119_1, int i_2, int i_3, int i_4, int i_5, int i_6, long long_7) {
 		int i_9 = i_5 * i_5 + i_4 * i_4;
 		if (i_9 <= long_7) {
-			int i_10;
-			if (Camera.STATE == CamState.IDK_4)
-				i_10 = (int) Camera.camAngleY & 0x3fff;
-			else
-				i_10 = (int) Camera.camAngleY + client.anInt7255 & 0x3fff;
-			int i_11 = Trig.SINE[i_10];
-			int i_12 = Trig.COSINE[i_10];
-			if (Camera.STATE != CamState.IDK_4) {
-				i_11 = i_11 * 256 / (client.anInt7203 + 256);
-				i_12 = i_12 * 256 / (client.anInt7203 + 256);
-			}
+			int i_10 = MinimapZoomControls.angle();
+			int i_11 = MinimapZoomControls.scaleForDisplay(Trig.SINE[i_10]);
+			int i_12 = MinimapZoomControls.scaleForDisplay(Trig.COSINE[i_10]);
 			int i_13 = i_12 * i_4 + i_5 * i_11 >> 14;
 		int i_14 = i_5 * i_12 - i_11 * i_4 >> 14;
 		NativeSprite nativesprite_15 = MaterialProp19.aNativeSpriteArray9838[i_6];

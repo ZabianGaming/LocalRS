@@ -21,12 +21,14 @@ import com.mongodb.client.model.FindOneAndReplaceOptions;
 import com.mongodb.client.model.Indexes;
 import com.rs.game.World;
 import com.rs.Settings;
+import com.rs.db.WorldDB;
 import com.rs.db.local.LocalFileStore;
 import com.rs.db.local.LocalSaves;
 import com.rs.game.model.entity.player.Player;
 import com.rs.lib.db.DBItemManager;
 import com.rs.lib.file.JsonFileManager;
 import com.rs.lib.util.Logger;
+import com.rs.net.guest.GuestSaveLinks;
 import org.bson.Document;
 
 import java.io.IOException;
@@ -73,11 +75,17 @@ public class PlayerManager extends DBItemManager {
 	 */
 	public void getByUsernameForLogin(String username, Consumer<PlayerResult> func) {
 		if (Settings.getConfig().isSinglePlayer()) {
-			try { func.accept(PlayerResult.of(loadAndDecodeUsername(username))); }
-			catch (Throwable e) {
-				Logger.handle(PlayerManager.class, "getByUsernameForLogin", "Failed to load local player: " + username, e);
-				func.accept(PlayerResult.error());
-			}
+			WorldDB.getGE().withMarketLock(() -> {
+				if (GuestSaveLinks.isAway(username)) {
+					func.accept(PlayerResult.error());
+					return;
+				}
+				try { func.accept(PlayerResult.of(loadAndDecodeUsername(username))); }
+				catch (Throwable e) {
+					Logger.handle(PlayerManager.class, "getByUsernameForLogin", "Failed to load local player: " + username, e);
+					func.accept(PlayerResult.error());
+				}
+			});
 			return;
 		}
 		execute(() -> {
@@ -110,7 +118,7 @@ public class PlayerManager extends DBItemManager {
 	public void saveSync(Player account) {
 		try {
 			if (Settings.getConfig().isSinglePlayer()) {
-				LocalSaves.router().write(account.getUsername(), account.isGuestSave(), JsonFileManager.toJson(account));
+				WorldDB.getGE().withMarketLock(() -> LocalSaves.router().write(account.getUsername(), account.isGuestSave(), JsonFileManager.toJson(account)));
 				return;
 			}
 			getDocs().findOneAndReplace(eq("username", account.getUsername()), Document.parse(JsonFileManager.toJson(account)), new FindOneAndReplaceOptions().upsert(true));

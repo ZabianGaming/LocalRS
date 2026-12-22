@@ -1,7 +1,9 @@
 package com.rs.net.guest
 
 import com.google.gson.JsonParser
+import com.rs.db.WorldDB
 import com.rs.db.local.LocalFileStore
+import com.rs.game.World
 import com.rs.lib.util.Logger
 import java.io.BufferedInputStream
 import java.io.DataInputStream
@@ -18,6 +20,7 @@ class GuestSaveLink(
     private val write: (String, String) -> Unit,
 ) {
     private var socket: Socket? = null
+    private var activeUsername: String? = null
 
     /** Returns null once the host accepts the save, otherwise a message for the player. */
     @Synchronized
@@ -40,6 +43,7 @@ class GuestSaveLink(
             }
             connection.soTimeout = 0
             socket = connection
+            activeUsername = username
             Thread({ receive(connection, input, username, path) }, "guest-save-link-$username")
                 .apply { isDaemon = true }
                 .start()
@@ -55,22 +59,38 @@ class GuestSaveLink(
     fun close() {
         socket?.close()
         socket = null
+        activeUsername = null
     }
+
+    @Synchronized
+    fun isAway(username: String): Boolean = activeUsername == username
+
+    @Synchronized
+    fun hasActiveLink(): Boolean = activeUsername != null
 
     private fun receive(connection: Socket, input: DataInputStream, username: String, path: String) {
         try {
             while (true) {
                 val json = GuestSaveWire.readFrame(input) ?: break
-                if (isSave(json))
-                    write(path, json)
-                else
-                    Logger.warn(GuestSaveLink::class.java, "receive", "Ignored an unreadable save for $username from the host.")
+                synchronized(this) {
+                    if (socket !== connection) return
+                    if (isSave(json))
+                        write(path, json)
+                    else
+                        Logger.warn(GuestSaveLink::class.java, "receive", "Ignored an unreadable save for $username from the host.")
+                }
             }
         } catch (error: IOException) {
             if (!connection.isClosed)
                 Logger.handle(GuestSaveLink::class.java, "receive", "Guest save link for $username closed", error)
         } finally {
             connection.close()
+            synchronized(this) {
+                if (socket === connection) {
+                    socket = null
+                    activeUsername = null
+                }
+            }
         }
     }
 
@@ -89,4 +109,22 @@ object GuestSaveLinks {
 
     @JvmStatic
     fun local(): GuestSaveLink = link
+
+    @JvmStatic
+    fun isAway(username: String): Boolean = link.isAway(username)
+
+    @JvmStatic
+    fun open(target: InetSocketAddress, username: String): String? {
+        var result: String? = null
+        WorldDB.getGE().withMarketLock {
+            if (link.hasActiveLink() || World.containsPlayer(username))
+                result = "Your local character is still logging out. Try again shortly."
+            else {
+                // Migrate old world-owned GE records before uploading this character's save.
+                WorldDB.getGE().getSync(username)
+                result = link.open(target, username)
+            }
+        }
+        return result
+    }
 }

@@ -18,6 +18,10 @@ public class CustomCursorsPreference extends Preference {
 		super(class282_sub54_2);
 	}
 
+	public CustomCursorsPreference(int value, GamePreferences preferences) {
+		super(value, preferences);
+	}
+
 	@Override
 	int checkValid(int i_1) {
 		return 1;

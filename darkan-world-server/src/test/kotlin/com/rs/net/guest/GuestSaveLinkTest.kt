@@ -2,6 +2,7 @@ package com.rs.net.guest
 
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -51,9 +52,13 @@ class GuestSaveLinkTest {
     fun uploadsLocalSaveAndWritesPushedFrames() {
         host(GuestSaveWire.ACCEPTED, GuestSaveWire.encodeFrame("{\"v\":2}"))
         assertNull(link.open(target, "zabian"))
+        assertTrue(link.isAway("zabian"))
+        assertFalse(link.isAway("another"))
         assertEquals("players/zabian.json" to "{\"v\":2}", writes.poll(2, TimeUnit.SECONDS))
         assertEquals("zabian", uploads.single().username)
         assertEquals("{\"v\":1}", uploads.single().json)
+        link.close()
+        assertFalse(link.isAway("zabian"))
     }
 
     @Test
@@ -67,6 +72,7 @@ class GuestSaveLinkTest {
     fun rejectionReturnsMessage() {
         host(GuestSaveWire.HOST_CHARACTER)
         assertEquals("The host already has a character with that name.", link.open(target, "zabian"))
+        assertFalse(link.isAway("zabian"))
         assertNull(writes.poll(200, TimeUnit.MILLISECONDS))
     }
 

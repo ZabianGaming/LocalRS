@@ -951,6 +951,7 @@ public class client extends Engine {
 
 					if (iCompDef.aBool1424 || leftBound < rightBound && lowerBound < upperBound) {
 						if (iCompDef.noClickThrough && mouseX >= leftBound && mouseY >= lowerBound && mouseX < rightBound && mouseY < upperBound) {
+							CameraZoomControls.hoverInterface();
 							for (HookRequest hookrequest_37 = (HookRequest) PENDING_HOOK_REQUESTS.head(); hookrequest_37 != null; hookrequest_37 = (HookRequest) PENDING_HOOK_REQUESTS.next())
 								if (hookrequest_37.hasMousePosition) {
 									hookrequest_37.unlink();
@@ -1094,6 +1095,7 @@ public class client extends Engine {
 
 						if (iCompDef.usesScripts || iCompDef.contentType != null) {
 							if (bool_48 && anInt7191 != 0 && iCompDef.anObjectArray1412 != null) {
+								CameraZoomControls.hoverInterface();
 								HookRequest hookRequest = new HookRequest();
 								hookRequest.hasMousePosition = true;
 								hookRequest.source = iCompDef;
@@ -1120,6 +1122,7 @@ public class client extends Engine {
 										class535_59.method11451().method4217(Renderers.CURRENT_RENDERER, iCompDef.height, Class393.preferences.skyBoxes.method12728());
 
 									if (iCompDef.contentType == ContentType.MAIN_GAME_SCENE && !Class20.aBool161 && mouseX >= leftBound && mouseY >= lowerBound && mouseX < rightBound && mouseY < upperBound) {
+										CameraZoomControls.hoverScene();
 										GraphNode_Sub1_Sub4_Sub1.iComponentOnGroundTile(Renderers.CURRENT_RENDERER, mouseX, mouseY);
 
 										for (EntityNode_Sub2 class275_sub2_57 = (EntityNode_Sub2) aClass457_7290.method7659(); class275_sub2_57 != null; class275_sub2_57 = (EntityNode_Sub2) aClass457_7290.method7650())
@@ -1152,6 +1155,8 @@ public class client extends Engine {
 								}
 
 								if (iCompDef.contentType == ContentType.CONTENT_TYPE_1338) {
+									if (bool_48)
+										CameraZoomControls.hoverInterface();
 									class119_40 = iCompDef.method2046(Renderers.CURRENT_RENDERER);
 									if (class119_40 == null || Class187.anInt2363 != 0 && Class187.anInt2363 != 3 || Class20.aBool161 || mouseX < leftBound || mouseY < lowerBound || mouseX >= rightBound || mouseY >= upperBound)
 										continue;
@@ -1161,20 +1166,14 @@ public class client extends Engine {
 									i_27 = class119_40.anIntArray1457[i_26];
 									if (i_25 < i_27 || i_25 > i_27 + class119_40.anIntArray1455[i_26])
 										continue;
+									if (anInt7341 == 1)
+										CameraZoomControls.hoverMinimap();
 
 									i_25 -= iCompDef.width / 2;
 									i_26 -= iCompDef.height / 2;
-									if (Camera.STATE == CamState.IDK_4)
-										i_52 = (int) Camera.camAngleY & 0x3fff;
-									else
-										i_52 = (int) Camera.camAngleY + anInt7255 & 0x3fff;
-
-									int i_29 = Trig.SINE[i_52];
-									int i_30 = Trig.COSINE[i_52];
-									if (Camera.STATE != CamState.IDK_4) {
-										i_29 = (anInt7203 + 256) * i_29 >> 8;
-									i_30 = i_30 * (anInt7203 + 256) >> 8;
-									}
+									i_52 = MinimapZoomControls.angle();
+									int i_29 = MinimapZoomControls.scaleForWorld(Trig.SINE[i_52]);
+									int i_30 = MinimapZoomControls.scaleForWorld(Trig.COSINE[i_52]);
 
 									int i_31 = i_29 * i_26 + i_25 * i_30 >> 14;
 										int i_32 = i_26 * i_30 - i_29 * i_25 >> 14;
@@ -1265,6 +1264,8 @@ public class client extends Engine {
 								}
 
 								if (iCompDef.contentType == ContentType.MINIMAP) {
+									if (bool_48)
+										CameraZoomControls.hoverInterface();
 									if (bool_38)
 										Class306.method5458(Class163.mouseRecorder.getMouseX() - x, Class163.mouseRecorder.getMouseY() - y, iCompDef.width, iCompDef.height);
 									continue;
@@ -2396,6 +2397,8 @@ public class client extends Engine {
 
 			int type;
 			for (KeyRecord record = PlaySoundJingleCutsceneAction.keyRecorder.getNext(); record != null; record = PlaySoundJingleCutsceneAction.keyRecorder.getNext()) {
+				if (EscapeShortcut.consume(record))
+					continue;
 				type = record.getType();
 				if (type != 2 && type != 3) {
 					if (type == 0)

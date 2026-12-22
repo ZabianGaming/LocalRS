@@ -1109,15 +1109,19 @@ public final class Skills {
 	}
 
 	public boolean isMaxed(boolean compCape) {
+		return isMaxed(compCape, true);
+	}
+
+	public boolean isMaxed(boolean compCape, boolean sendMessages) {
 		boolean maxed = true;
 		for (int i = 0; i < level.length; i++)
 			if (getLevelForXp(i) < 99) {
-				if (player != null)
+				if (sendMessages && player != null)
 					player.sendMessage("You need a " + Constants.SKILL_NAME[i] + " level of 99.");
 				maxed = false;
 			}
 		if (compCape && (getLevelForXp(Constants.DUNGEONEERING) < 120)) {
-			if (player != null)
+			if (sendMessages && player != null)
 				player.sendMessage("You need a Dungeoneering level of 120.");
 			maxed = false;
 		}

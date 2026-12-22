@@ -132,7 +132,7 @@ object SinglePlayerLauncher {
         Class.forName("com.rs.jagex.LocalMultiplayerMenu")
             .getMethod("configureGuestSaves", BiFunction::class.java)
             .invoke(null, BiFunction<InetSocketAddress, String, String?> { target, name ->
-                GuestSaveLinks.local().open(target, name)
+                GuestSaveLinks.open(target, name)
             })
     }
 

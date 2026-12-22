@@ -72,31 +72,14 @@ public class FixedTileStrategy extends RouteStrategy {
 	}
 
 	static GamePreferences method12791() {
-		Class442 class442_1 = null;
-		GamePreferences class282_sub54_2 = new GamePreferences(client.CURRENT_GAME);
-
 		try {
-			class442_1 = ParticleArchive1Def.method6137("", client.CURRENT_GAME.name, false);
-			byte[] bytes_3 = new byte[(int) class442_1.method7388()];
-
-			int i_4;
-			for (int i_5 = 0; i_5 < bytes_3.length; i_5 += i_4) {
-				i_4 = class442_1.method7389(bytes_3, i_5, bytes_3.length - i_5);
-				if (i_4 == -1)
-					throw new IOException();
-			}
-
-			class282_sub54_2 = new GamePreferences(new ByteBuf(bytes_3), client.CURRENT_GAME);
-		} catch (Exception ignored) {
+			byte[] bytes = ClientPreferenceFiles.read("");
+			if (bytes != null)
+				return new GamePreferences(new ByteBuf(bytes), client.CURRENT_GAME);
+		} catch (IOException | RuntimeException error) {
+			System.err.println("Could not load client graphics preferences: " + error);
 		}
-
-		try {
-			if (class442_1 != null)
-				class442_1.method7385();
-		} catch (Exception ignored) {
-		}
-
-		return class282_sub54_2;
+		return new GamePreferences(client.CURRENT_GAME);
 	}
 
 	@Override

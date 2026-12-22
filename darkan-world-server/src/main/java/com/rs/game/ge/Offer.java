@@ -31,8 +31,12 @@ public class Offer {
 	private final int itemId;
 	private final int amount;
 	private final int price;
+	private long placedAt;
+	private long deliveryAt;
+	private int deliveryPrice;
+	private boolean saleDeliveryInitialized;
 	private int completedAmount;
-	private int totalGold;
+	private long totalGold;
 	private GE.GrandExchangeType currentType;
 	private final GE.OfferType offerType;
 	private boolean aborted = false;
@@ -106,6 +110,39 @@ public class Offer {
 		return price;
 	}
 
+	public boolean initializeDelivery(long now, int guidePrice) {
+		if (selling ? saleDeliveryInitialized : placedAt != 0)
+			return false;
+		if (placedAt == 0)
+			placedAt = now;
+		if (selling)
+			saleDeliveryInitialized = true;
+		GEDeliveryPricing.Quote quote = selling ? GEDeliveryPricing.quoteSale(guidePrice, amount, price)
+				: GEDeliveryPricing.quote(guidePrice, amount, price);
+		if (quote != null) {
+			deliveryAt = placedAt + quote.delayMillis();
+			deliveryPrice = quote.price();
+		}
+		return true;
+	}
+
+	public long getPlacedAt() {
+		return placedAt;
+	}
+
+	public long getDeliveryAt() {
+		return deliveryAt;
+	}
+
+	public boolean fulfillDelivery(long now) {
+		if (state != State.STABLE || deliveryPrice <= 0 || deliveryAt > now || amountLeft() <= 0)
+			return false;
+		Offer marketOffer = new Offer("ge_market", 0, !selling, itemId, amountLeft(), deliveryPrice,
+				selling ? GE.OfferType.BUY : GE.OfferType.SELL);
+		marketOffer.setState(State.STABLE);
+		return process(marketOffer);
+	}
+
 	public int getBox() {
 		return box;
 	}
@@ -149,10 +186,22 @@ public class Offer {
 			return false;
 		if ((!selling && price < other.getPrice()) || (itemId != other.getItemId()))
 			return false;
+		if (selling == other.selling || price <= 0 || other.price <= 0)
+			return false;
 		int numTransact = Math.min(amountLeft(), other.amountLeft());
+		// An offer's collection box contains one coin stack. Collect it before further sales would exceed the stack limit.
+		Offer seller = selling ? this : other;
+		int sellerCoinCapacity = Integer.MAX_VALUE - seller.processedItems.getNumberOf(995);
+		numTransact = Math.min(numTransact, sellerCoinCapacity / other.price);
+		if (!selling && price > other.price) {
+			int refundCapacity = Integer.MAX_VALUE - processedItems.getNumberOf(995);
+			numTransact = Math.min(numTransact, refundCapacity / (price - other.price));
+		}
+		if (numTransact <= 0)
+			return false;
 		int finalPrice = numTransact * other.price;
 
-		WorldDB.getLogs().logGE(this, other, numTransact, price);
+		WorldDB.getLogs().logGE(this, other, numTransact, other.price);
 
 		addCompleted(numTransact);
 		totalGold += finalPrice;
@@ -164,7 +213,7 @@ public class Offer {
 			processedItems.add(new Item(995, finalPrice));
 			other.processedItems.add(new Item(itemId, numTransact));
 		} else {
-			int diff = (price * numTransact) - finalPrice;
+			int diff = (price - other.price) * numTransact;
 			if (diff > 0)
 				processedItems.add(new Item(995, diff));
 			processedItems.add(new Item(itemId, numTransact));
@@ -181,7 +230,8 @@ public class Offer {
 	}
 
 	public int getTotalGold() {
-		return totalGold;
+		// The original client displays a signed 32-bit total, while cumulative sale proceeds may be larger.
+		return (int) Math.min(Integer.MAX_VALUE, totalGold);
 	}
 
 	public GE.GrandExchangeType getCurrentType() {

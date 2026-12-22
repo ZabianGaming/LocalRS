@@ -117,6 +117,11 @@ public class DuelArenaController extends Controller {
 					player.getControllerManager().startController(new DuelController());
 				}
 			});
+			int coinSlot = player.getLastDuelRules().getStake().getThisItemSlot(995);
+			if (coinSlot != -1) {
+				player.getInventory().addCoins(player.getLastDuelRules().getStake().get(coinSlot).getAmount());
+				player.getLastDuelRules().getStake().set(coinSlot, null);
+			}
 			player.getInventory().getItems().addAll(player.getLastDuelRules().getStake());
 			player.getInventory().init();
 			player.getLastDuelRules().getStake().clear();
@@ -252,7 +257,7 @@ public class DuelArenaController extends Controller {
 	public boolean nextStage() {
 		if (!hasTarget())
 			return false;
-		if (player.getInventory().getItems().getUsedSlots() + target.getLastDuelRules().getStake().getUsedSlots() > 28) {
+		if (!player.getInventory().hasRoomFor(target.getLastDuelRules().getStake().getItemsNoNull())) {
 			player.setCloseInterfacesEvent(null);
 			player.closeInterfaces();
 			closeDuelInteraction(true, DuelStage.NO_SPACE);

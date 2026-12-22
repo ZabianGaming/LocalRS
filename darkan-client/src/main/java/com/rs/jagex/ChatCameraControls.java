@@ -55,6 +55,10 @@ final class ChatCameraControls {
 		return chatFocused || privateMessageActive();
 	}
 
+	static boolean chatInputActive() {
+		return chatAvailable() && !dialogueOpen() && typing();
+	}
+
 	private static boolean hasDraft() {
 		String draft = Class462.VARC_STRING[CHAT_TEXT_VARC];
 		return draft != null && !draft.isEmpty();
@@ -66,7 +70,7 @@ final class ChatCameraControls {
 				|| client.OPEN_INTERFACES.get(CHAT_TOP << 16 | 13) != null;
 	}
 
-	private static boolean centralInterfaceOpen() {
+	static boolean centralInterfaceOpen() {
 		return client.OPEN_INTERFACES.get(548 << 16 | 29) != null
 				|| client.OPEN_INTERFACES.get(746 << 16 | 44) != null;
 	}

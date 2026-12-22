@@ -2,9 +2,6 @@ package com.rs.jagex;
 
 import com.rs.Loader;
 
-import java.io.File;
-import java.io.IOException;
-
 public class ParticleArchive1Def {
 
 	public static ParticleArchive1Def[] aClass345Array4025 = new ParticleArchive1Def[16];
@@ -12,34 +9,6 @@ public class ParticleArchive1Def {
 	static Index PARTICLE_INDEX;
 	static int anInt4028;
 	static LRUCache aClass229_4031 = new LRUCache(64);
-	public static Class442 method6137(String string_0, String string_1, boolean bool_2) {
-		File file_4 = new File(Engine.aFile3264, "preferences" + string_0 + ".dat");
-		if (file_4.exists())
-			try {
-				Class442 class442_12 = new Class442(file_4, 10000L);
-				return class442_12;
-			} catch (IOException ignored) {
-			}
-		String str_5 = "";
-		if (Class514.INSTANCE_NUMBER == 33)
-			str_5 = "_rc";
-		else if (Class514.INSTANCE_NUMBER == 34)
-			str_5 = "_wip";
-		File file_6 = new File(Class110.aString1103 + File.separatorChar + Loader.CACHE_DIR, "dk_" + string_1 + "_preferences" + string_0 + str_5 + ".dat");
-		Class442 class442_8;
-		if (!bool_2 && file_6.exists())
-			try {
-				class442_8 = new Class442(file_6, 10000L);
-				return class442_8;
-			} catch (IOException ignored) {
-			}
-		try {
-			class442_8 = new Class442(file_4, 10000L);
-			return class442_8;
-		} catch (IOException ioexception_9) {
-			throw new RuntimeException();
-		}
-	}
 	public static boolean method6140() {
 		return Class148.anInt1730 != 0;
 	}

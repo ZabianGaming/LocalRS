@@ -356,6 +356,7 @@ public class Player extends Entity {
 	private MiniquestManager miniquestManager;
 	private final TreasureTrailsManager treasureTrailsManager;
 	private Map<Integer, Offer> geOffers = new HashMap<>();
+	private boolean portableGEOffers;
 
 	public int reaperPoints;
 
@@ -562,6 +563,7 @@ public class Player extends Entity {
 		super(Tile.of(Settings.getConfig().getPlayerStartTile()));
 		this.account = account;
 		username = account.getUsername();
+		portableGEOffers = true;
 		setHitpoints(100);
 		dateJoined = Date.from(Clock.systemUTC().instant());
 		house = new House();
@@ -3957,7 +3959,16 @@ public class Player extends Entity {
 
 	public void setGEOffers(List<Offer> offers) {
 		for (Offer offer : offers)
-			geOffers.put(offer.getBox(), offer);
+			if (offer != null)
+				getGEOffers().put(offer.getBox(), offer);
+	}
+
+	public boolean hasPortableGEOffers() {
+		return portableGEOffers;
+	}
+
+	public void setPortableGEOffers(boolean portableGEOffers) {
+		this.portableGEOffers = portableGEOffers;
 	}
 
 	public int getLsp() {

@@ -16,20 +16,16 @@ public class Item extends Node {
 				CoordGrid coordgrid_7 = IndexLoaders.MAP_REGION_DECODER.getBase();
 				int i_8;
 				int i_9;
-				int i_10;
-				int i_11;
 				if (Camera.STATE == CamState.IDK_4) {
 					i_8 = client.anInt7262;
 					i_9 = client.anInt7376;
-					i_10 = (int) (-Camera.camAngleY) & 0x3fff;
-					i_11 = 4096;
 				} else {
 					Vector3 vector3_22 = VertexNormal.MY_PLAYER.method11166().coords;
 					i_8 = (int) vector3_22.x;
 					i_9 = (int) vector3_22.z;
-					i_10 = (int) (-Camera.camAngleY) + client.anInt7255 & 0x3fff;
-					i_11 = 4096 - client.anInt7203 * 16;
 				}
+				int i_10 = -MinimapZoomControls.angle() & 0x3fff;
+				int i_11 = MinimapZoomControls.spriteScale();
 
 				int i_12 = i_8 / 128 + 48;
 				int i_13 = 48 + IndexLoaders.MAP_REGION_DECODER.getSizeY() * 4 - i_9 / 128;

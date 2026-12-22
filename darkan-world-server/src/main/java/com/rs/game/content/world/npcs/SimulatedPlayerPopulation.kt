@@ -46,7 +46,6 @@ data class SimulatedPlayerPopulation(
     val bots: List<SimulatedPlayerDefinition> = emptyList(),
     val regions: List<SimulatedPlayerRegion> = emptyList(),
     val companions: SimulatedPlayerCompanionSettings = SimulatedPlayerCompanionSettings(),
-    val economy: SimulatedPlayerEconomySettings = SimulatedPlayerEconomySettings(),
     val activities: SimulatedPlayerActivitySettings = SimulatedPlayerActivitySettings(),
     val ollama: SimulatedPlayerOllamaSettings = SimulatedPlayerOllamaSettings()
 )
@@ -66,8 +65,6 @@ data class SimulatedPlayerOllamaSettings(
 
 object SimulatedPlayerPopulationManager {
 	private val spawnedBots = mutableListOf<SimulatedPlayerBot>()
-    var economySettings = SimulatedPlayerEconomySettings()
-        private set
     var companionSettings = SimulatedPlayerCompanionSettings()
         private set
     var activitySettings = SimulatedPlayerActivitySettings()
@@ -94,7 +91,6 @@ object SimulatedPlayerPopulationManager {
             return
         }
 
-        economySettings = population.economy
         companionSettings = population.companions
         activitySettings = population.activities
         ollamaSettings = population.ollama

@@ -78,6 +78,30 @@ val chatCameraControlsTest by tasks.registering(JavaExec::class) {
     mainClass.set("com.rs.jagex.ChatCameraControlsTest")
 }
 
+val cameraZoomControlsTest by tasks.registering(JavaExec::class) {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.rs.jagex.CameraZoomControlsTest")
+}
+
+val shiftClickDropTest by tasks.registering(JavaExec::class) {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.rs.jagex.ShiftClickDropTest")
+}
+
+val clientPreferencesTest by tasks.registering(JavaExec::class) {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.rs.jagex.ClientPreferencesTest")
+}
+
+val escapeShortcutTest by tasks.registering(JavaExec::class) {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.rs.jagex.EscapeShortcutTest")
+}
+
 tasks.test {
-    dependsOn(chatCameraControlsTest)
+    dependsOn(chatCameraControlsTest, cameraZoomControlsTest, shiftClickDropTest, clientPreferencesTest, escapeShortcutTest)
 }

@@ -1,7 +1,5 @@
 package com.rs.jagex;
 
-import com.rs.jagex.Camera.CamState;
-
 import java.awt.*;
 
 public class Class241 {
@@ -28,20 +26,12 @@ public class Class241 {
 	}
 
 	static void method4152(IComponentDefinitions icomponentdefinitions_0, Class455 class455_1, int i_2, int i_3, int i_4, int i_5, int i_6, String string_7, FontRenderer fontrenderer_8, FontMetrics fontmetrics_9, int i_10) {
-		int i_12;
-		if (Camera.STATE == CamState.IDK_4)
-			i_12 = (int) Camera.camAngleY & 0x3fff;
-		else
-			i_12 = (int) Camera.camAngleY + client.anInt7255 & 0x3fff;
-		int i_13 = Math.max(icomponentdefinitions_0.width / 2, icomponentdefinitions_0.height / 2) + 10;
+		int i_12 = MinimapZoomControls.angle();
+		int i_13 = MinimapZoomControls.visibleWorldRadius(Math.max(icomponentdefinitions_0.width / 2, icomponentdefinitions_0.height / 2) + 10);
 		int i_14 = i_5 * i_5 + i_4 * i_4;
 		if (i_14 <= i_13 * i_13) {
-			int i_15 = Trig.SINE[i_12];
-			int i_16 = Trig.COSINE[i_12];
-			if (Camera.STATE != CamState.IDK_4) {
-				i_15 = i_15 * 256 / (client.anInt7203 + 256);
-				i_16 = i_16 * 256 / (client.anInt7203 + 256);
-			}
+			int i_15 = MinimapZoomControls.scaleForDisplay(Trig.SINE[i_12]);
+			int i_16 = MinimapZoomControls.scaleForDisplay(Trig.COSINE[i_12]);
 			int i_17 = i_16 * i_4 + i_5 * i_15 >> 14;
 		int i_18 = i_5 * i_16 - i_15 * i_4 >> 14;
 		int i_19 = fontmetrics_9.method6951(string_7, 100, null);

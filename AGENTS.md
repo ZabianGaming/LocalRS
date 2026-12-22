@@ -1,5 +1,12 @@
 # LocalRS project instructions
 
+## Release notes and issue tracking
+
+- Add a concise player-facing entry to `docs/releases/unreleased.md` as part of each completed change. Include the issue number when there is one.
+- When preparing an official release, copy the included entries into `docs/releases/vX.Y.Z.md` and remove those entries from the unreleased list. The release workflow appends GitHub-generated pull request summaries to the published notes.
+- For a completed issue, include `Closes #123` (using its actual issue number) in the description of the pull request that targets `main`. Use a `## Summary` section with a brief player-facing explanation. GitHub closes the linked issues when the pull request merges into the default branch.
+- The merged-issue workflow posts one summary comment per explicitly linked issue in this repository after a pull request merges into `main`. A merge comment indicates integration; describe a fix as released only once the official player release has been published.
+
 ## Windows development lab
 
 - Use `C:\Tools\LocalRS-lab\Run-Fork.ps1 -SmokeTest` for a background-safe launch check. Add `-Rebuild` when game code changed and the lab needs fresh JARs.

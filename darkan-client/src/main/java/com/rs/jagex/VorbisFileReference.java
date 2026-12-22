@@ -9,8 +9,7 @@ public class VorbisFileReference extends Class278 {
 		if (class119_4 != null) {
 			Renderers.CURRENT_RENDERER.r(i_1, i_2, icomponentdefinitions_0.width + i_1, i_2 + icomponentdefinitions_0.height);
 			if (Class187.anInt2363 < 3) {
-				int i_5 = (int) (-Camera.camAngleY);
-				i_5 = i_5 + client.anInt7255 * 2 & 0x3fff;
+				int i_5 = -MinimapZoomControls.angle() & 0x3fff;
 				i_5 <<= 2;
 				Class16.aNativeSprite_146.method2761(icomponentdefinitions_0.width / 2.0F + i_1, icomponentdefinitions_0.height / 2.0F + i_2, i_5, class119_4.aClass455_1456, i_1, i_2);
 			} else

@@ -391,13 +391,13 @@ public class Trade {
 	}
 
 	public int getTradeWealth() {
-		int wealth = 0;
+		long wealth = 0;
 		for (Item item : items.array()) {
 			if (item == null)
 				continue;
-			wealth += EconomyPrices.getPrice(item.getId()) * item.getAmount();
+			wealth = Math.min(Integer.MAX_VALUE, wealth + (long) EconomyPrices.getPrice(item.getId()) * item.getAmount());
 		}
-		return wealth;
+		return (int) wealth;
 	}
 
 	public ItemsContainer<Item> getItems() {
