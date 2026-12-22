@@ -105,10 +105,14 @@ to content not in this game.
   implemented (`Quest.X.isImplemented()`), and is gated on the player's
   progress (`isQuestComplete`, `questManager.getStage`). Branches for quests
   that are not implemented are left out, not stubbed.
-- When the greeting itself depends on a quest (for example the Rellekka
-  traders before and after The Fremennik Trials), choose the variant from the
-  player's progress if the quest is implemented, otherwise use the
-  before-quest variant, which is what a player who has not done it would see.
+- When the greeting or role dialogue depends on whether a quest is complete
+  (for example the Rellekka traders before and after The Fremennik Trials),
+  choose the variant with `isQuestComplete`, as the rest of the game does. For
+  a quest that is not implemented, it returns true once the player meets the
+  quest's requirements or has cheat-completed it with `::admincommands`, which
+  is how the game already unlocks content behind missing quests.
+- Mid-quest branches (talking to the NPC during a quest step) are written only
+  for implemented quests.
 - Each NPC's Talk-to is registered in exactly one place, its dialogue file.
   Quest work later adds its branch to that dialogue (or exposes a function the
   dialogue calls) instead of registering a second Talk-to handler, which would
