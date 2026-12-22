@@ -449,6 +449,84 @@ unchanged.
 | 875 | Ogre trader | 2513,3034,0 | OSRS Transcript:Ogre trader. Lines depend on whether he runs a food or empty stall, which the data does not show |
 | 876 | Ogre trader | 2525,3043,0 | OSRS Transcript:Ogre trader. Lines depend on whether he runs a food or empty stall, which the data does not show |
 
+## Backlog: single NPCs with short transcripts
+
+Transcripts exist but need hand work (services, travel, item checks, disguises
+or mid-quest stages). Listed so the next pass starts here.
+
+| Ids | Name | Transcript | What it needs |
+|---|---|---|---|
+| 5591 | 'Gummy' | Transcript:'Gummy' | Tower of Life variants |
+| 959 | A'abla | Transcript:A'abla | action: A'abla heals you for 21 Hitpoints. |
+| 1257, 1258, 1261, 1262 | Afflicted | Transcript:Afflicted | action: The Afflicted says one random phrase as described below. |
+| 1902 | Ali the Operator | Transcript:Ali the Operator | action: above |
+| 6787 | Assistant archaeologist Kerner | Transcript:Assistant archaeologist Kerner | unparsed: ''(continues with [[Transcript:Lead archaeologist Abigail/Lead archaeo |
+| 3155 | Bill Teach | Transcript:Bill Teach | action: Continues in [[Transcript:Cabin Fever]] |
+| 2094 | Blue Opal Secretary | Transcript:Blue Opal Secretary | action: The player is offered a task; see [[Transcript:The Giant Dwa |
+| 2098 | Brown Engine Secretary | Transcript:Brown Engine Secretary | action: The player is offered a task; see [[Transcript:The Giant Dwa |
+| 6522 | Brugsen Bursen | Transcript:Brugsen Bursen | action: (Brugsen's price checker interface opens.) |
+| 407 | Captain Bentley | Transcript:Captain Bentley | Travel between Pirates' Cove and Lunar Isle |
+| 831 | Captain Siad | Transcript:Captain Siad | conditional option: If the player has completed Pandemonium |
+| 2073, 2074 | Cave goblin guard | Transcript:Cave goblin guard | The Lost Tribe stages and city gate |
+| 3104, 3105, 3106, 3107 | Charmed Warrior | Transcript:Charmed Warrior | Variant depends on the warrior's colour and shield |
+| 1439 | Denadu | Transcript:Denadu | Depends on monkeyspeak or a greegree disguise |
+| 6769 | Doorman | Transcript:Doorman | Gated on Icthlarin's Little Helper |
+| 2169 | Dromund | Transcript:Dromund | Forgettable Tale stages |
+| 2140 | Dromund's cat | Transcript:Dromund's cat | Forgettable Tale stages |
+| 1429 | Dugopul | Transcript:Dugopul | unparsed: (guards appear and try to apprehend the player) |
+| 8329, 8330 | Elite Black Knight | Transcript:Elite Black Knight | no dialogue parsed |
+| 958 | Fadli | Transcript:Fadli | action: previous2 |
+| 6523 | Farid Morrisane (ores) | Transcript:Farid Morrisane (ores) | unparsed: '''Farid Morrisane (ores):{{anchor/new-trader}}''' Hmmm, a new trader. |
+| 231 | Forester | Transcript:Forester | template: {{RSFont/He doesn't seem interested in talking to you.}} |
+| 9709 | Fremennik warrior | Transcript:Fremennik warrior | action: above |
+| 2196 | Gauss | Transcript:Gauss | action: An animation plays when the player and Gauss clink glasses t |
+| 1702 | Ghost banker | Transcript:Ghost banker | action: (Collection Box interface opens.) |
+| 66, 67, 68 | Gnome | Transcript:Gnome | unparsed: The gnome is too busy to talk. |
+| 168, 169 | Gnome woman | Transcript:Gnome woman | template: {{tbox/pic=King worm detail.png/The gnome gives you a worm}} |
+| 2095 | Green Gemstone Secretary | Transcript:Green Gemstone Secretary | action: The player is offered a task; see [[Transcript:The Giant Dwa |
+| 792 | Grip | Transcript:Grip | action: above |
+| 902 | Gundai | Transcript:Gundai | opens shop but NPC has no shop data |
+| 1383 | Halla | Transcript:Halla | Duplicate of the Miscellania dungeon Halla |
+| 263 | Hengrad | Transcript:Hengrad | Depends on Khazard armour disguise |
+| 698, 700 | Holgart | Transcript:Holgart | Mid-quest Sea Slug and Slug Menace states |
+| 962 | Jaraah | Transcript:Jaraah | action: Jaraah heals you for 21 Hitpoints. |
+| 2195 | Karl | Transcript:Karl | template: {{tcond/During The Giant Dwarf:}} |
+| 260 | Kelvin | Transcript:Kelvin | Depends on Khazard armour disguise |
+| 2198 | Kjut | Transcript:Kjut | action: receives=kebab |
+| 1440 | Lofu | Transcript:Lofu | Depends on monkeyspeak or a greegree disguise |
+| 4537 | Lokar Searunner | Transcript:Lokar Searunner | Fremennik Trials travel dialogue |
+| 1278 | Longhall Bouncer | Transcript:Longhall Bouncer | Fremennik Trials stage dialogue |
+| 1171 | Lubufu | Transcript:Lubufu | Tai Bwo Wannai first-meeting state |
+| 830 | Mercenary Captain | Transcript:Mercenary Captain | The Tourist Trap stages |
+| 5782 | Mernik | Transcript:Mernik | conditional option: After Another Slice of H.A.M. |
+| 5988 | Miazrqa | Transcript:Miazrqa | Grim Tales stages |
+| 1452 | Monkey Child | Transcript:Monkey Child | Monkey Madness talisman exchange |
+| 2197 | Myndill | Transcript:Myndill | template: {{Tcond/If the player is partway through The Giant Dwarf:}} |
+| 15085 | Nails Newton | Transcript:Nails Newton | action: see/Let Them Eat Pie#Hired to steal |
+| 3046 | Nardah Banker | Transcript:Nardah Banker | action: Bank interface opens. |
+| 2943 | Pox | Transcript:Pox | Needs a catspeak amulet check |
+| 1982 | Raetul | Transcript:Raetul | template: {{tact/opens=Raetul and Co's Cloth Store}}<!-- This name opened, witho |
+| 6526 | Relobo Blinyo (logs) | Transcript:Relobo Blinyo (logs) | action: Grand Exchange: Logs opens |
+| 3103 | Rewards Guardian | Transcript:Rewards Guardian | placeholder/template in line: You have [number] catalytic energy and [number] elemental energy. You can use th |
+| 960 | Sabreen | Transcript:Sabreen | action: Sabreen heals you for 21 Hitpoints. |
+| 514 | Seravel | Transcript:Seravel | template: {{tcond/If the player has at least 25gp:}} |
+| 1983 | Siamun | Transcript:Siamun | no dialogue parsed |
+| 2097 | Silver Cog Secretary | Transcript:Silver Cog Secretary | action: The player is offered a task; see [[Transcript:The Giant Dwa |
+| 4519 | Sirsal Banker | Transcript:Sirsal Banker | action: (Collect interface opens.) |
+| 262 | Slave fighter | Transcript:Slave fighter | Fight Arena stages |
+| 5531 | Sorceress | Transcript:Sorceress | action: The player is teleported outside the Sorceress's house |
+| 5987 | Sylas | Transcript:Sylas | template: {{tcond/If the player doesn't have the dwarven helmet in their invento |
+| 5944, 5947 | Teacher and pupil | Transcript:Teacher and pupil | other speaker: Pupil |
+| 1454 | The Monkey's Aunt | Transcript:The Monkey's Aunt | unparsed: (monkey guards appear and attempt to capture the player) |
+| 1276 | Torbrund | Transcript:Torbrund | Fremennik Trials stage dialogue |
+| 684, 685, 686, 687 | Tower Advisor | Transcript:Tower Advisor | template: {{tcond/If the player's Ranged level is 50 or lower:}} |
+| 2127 | Trade Referee | Transcript:Trade Referee | other speaker: Octagon Referee |
+| 7767, 7768 | TzHaar-Hur | Transcript:TzHaar-Hur | no dialogue parsed |
+| 7753 | TzHaar-Mej | Transcript:TzHaar-Mej | no dialogue parsed |
+| 2096 | White Chisel Secretary | Transcript:White Chisel Secretary | action: The player is offered a task; see [[Transcript:The Giant Dwa |
+| 2093 | Yellow Fortune Secretary | Transcript:Yellow Fortune Secretary | action: The player is offered a task; see [[Transcript:The Giant Dwa |
+| 3037 | Zahur | Transcript:Zahur | template: {{tcond/First time dialogue:}} |
+
 ## Open: shop and exchange NPCs
 
 All shop and exchange NPCs from the baseline are fixed, skipped or awaiting
