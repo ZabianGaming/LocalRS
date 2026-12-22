@@ -1,5 +1,9 @@
 # LocalRS project instructions
 
+## Long-lived branches
+
+- `Majr_Main` is Majrdestroy's ongoing work branch. Keep it after merging it into `main`: do not delete it locally or on GitHub, even though merged feature branches are normally deleted. Merge `main` back into it only when asked.
+
 ## Release notes and issue tracking
 
 - Add a concise player-facing entry to `docs/releases/unreleased.md` as part of each completed change. Include the issue number when there is one.
