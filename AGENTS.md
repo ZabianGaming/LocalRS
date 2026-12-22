@@ -2,7 +2,7 @@
 
 ## Long-lived branches
 
-- `Majr_Main` is Majrdestroy's ongoing work branch. Keep it after merging it into `main`: do not delete it locally or on GitHub, even though merged feature branches are normally deleted. Merge `main` back into it only when asked.
+- `Majr_Main` is Majrdestroy's ongoing work branch. Keep it after merging it into `main`: do not delete it locally or on GitHub, even though merged feature branches are normally deleted.
 
 ## Release notes and issue tracking
 
