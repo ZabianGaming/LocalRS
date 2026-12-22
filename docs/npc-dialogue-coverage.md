@@ -412,6 +412,10 @@ Shop and exchange NPCs first, then other NPCs in the order they were done.
 | 14621 | Strykewyrm hunter | RS3 Transcript:Strykewyrm hunter | global/npcs/GlobalNpcs.kt |
 | 3806 | Millie Miller | OSRS Transcript:Millie Miller | global/npcs/GlobalNpcs.kt |
 | 485 | Local Gnome | OSRS Transcript:Local Gnome | global/npcs/GlobalNpcs.kt |
+| 5794 | Durgok | OSRS Transcript:Durgok (sells frogburgers) | global/npcs/FoodAndWaterSellers.kt |
+| 5796 | Gundik | OSRS Transcript:Gundik (sells bat shish kebabs) | global/npcs/FoodAndWaterSellers.kt |
+| 1378 | Flower Girl | OSRS Transcript:Flower Girl (sells flowers; before/after Throne of Miscellania) | global/npcs/FoodAndWaterSellers.kt |
+| 3030 | Ali the Carter | OSRS Transcript:Ali the Carter (sells waterskins; before/after Spirits of the Elid) | global/npcs/FoodAndWaterSellers.kt |
 
 ## Skipped (excluded systems)
 
