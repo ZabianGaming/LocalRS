@@ -23,3 +23,4 @@
 - Press Esc to toggle logout options using the same action as the X button. Open dialogs and inventory or central interfaces close first, while chat and native text-entry prompts retain their existing keyboard behavior (#23).
 - The game window reopens at its last size and position, or maximized if it was maximized. A window saved on a disconnected monitor reopens centered on the main screen (#21).
 - Talk to the ten Wilderness team cape sellers, including Richard north of Edgeville, for their original dialogue instead of an error (#6).
+- Talk to 23 more shopkeepers for their original dialogue, including Horvik, Lowe, the Varrock sword shop, Party Pete, Trader Stan, Fat Tony, the farming shops, and the Legends' and Heroes' Guild shops. Trader Stan can also charter a ship from his dialogue (#6).
