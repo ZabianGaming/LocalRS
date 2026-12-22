@@ -286,6 +286,53 @@ Shop and exchange NPCs first, then other NPCs in the order they were done.
 | 1152 | Weird Old Man | OSRS Transcript:Weird Old Man | desert/npcs/DesertNpcs.kt |
 | 3036 | Zahra | OSRS Transcript:Zahra | desert/npcs/DesertNpcs.kt |
 | 963 | Zahwa | OSRS Transcript:Zahwa | al_kharid/npcs/AlKharidNpcs.kt |
+| 5448 | Army Commander | OSRS Transcript:Army Commander | global/npcs/GlobalNpcs.kt |
+| 695 | Bailey | OSRS Transcript:Bailey | global/npcs/GlobalNpcs.kt |
+| 3931 | Beigarth | OSRS Transcript:Beigarth | global/npcs/GlobalNpcs.kt |
+| 5580 | Bonafido | OSRS Transcript:Bonafido | global/npcs/GlobalNpcs.kt |
+| 2588 | Brother Althric | OSRS Transcript:Brother Althric | global/npcs/GlobalNpcs.kt |
+| 2827 | Captain Braindeath | OSRS Transcript:Captain Braindeath | global/npcs/GlobalNpcs.kt |
+| 2830 | Captain Donnie | OSRS Transcript:Captain Donnie | global/npcs/GlobalNpcs.kt |
+| 7051 | Chief Tess | OSRS Transcript:Chief Tess | global/npcs/GlobalNpcs.kt |
+| 6129 | Creakyknees | OSRS Transcript:Creakyknees | global/npcs/GlobalNpcs.kt |
+| 3237 | Cuffs | OSRS Transcript:Cuffs | global/npcs/GlobalNpcs.kt |
+| 3825 | Devin Mendelberg | OSRS Transcript:Devin Mendelberg | piscatoris/npcs/PiscatorisNpcs.kt |
+| 806 | Donovan the Family Handyman | OSRS Transcript:Donovan the Family Handyman | global/npcs/GlobalNpcs.kt |
+| 2939 | Dron | OSRS Transcript:Dron | rellekka/npcs/RellekkaNpcs.kt |
+| 3823 | Franklin Caranos | OSRS Transcript:Franklin Caranos | piscatoris/npcs/PiscatorisNpcs.kt |
+| 1277 | Fridgeir | OSRS Transcript:Fridgeir | rellekka/npcs/RellekkaNpcs.kt |
+| 3826 | George Laxmeister | OSRS Transcript:George Laxmeister | piscatoris/npcs/PiscatorisNpcs.kt |
+| 6127 | Greasycheeks | OSRS Transcript:Greasycheeks | global/npcs/GlobalNpcs.kt |
+| 5511 | Gunnar Holdstrom | OSRS Transcript:Gunnar Holdstrom | fremennik_isles/npcs/FremennikIslesNpcs.kt |
+| 808 | Hobbes | OSRS Transcript:Hobbes | global/npcs/GlobalNpcs.kt |
+| 3240 | Jeff | OSRS Transcript:Jeff | global/npcs/GlobalNpcs.kt |
+| 477 | Khazard warlord | OSRS Transcript:Khazard warlord | global/npcs/GlobalNpcs.kt |
+| 809 | Louisa | OSRS Transcript:Louisa | global/npcs/GlobalNpcs.kt |
+| 3114 | Mazion | OSRS Transcript:Mazion | global/npcs/GlobalNpcs.kt |
+| 4597 | Meegle | OSRS Transcript:Meegle | global/npcs/GlobalNpcs.kt |
+| 2322 | Metarialus | OSRS Transcript:Metarialus | global/npcs/GlobalNpcs.kt |
+| 3238 | Narf | OSRS Transcript:Narf | global/npcs/GlobalNpcs.kt |
+| 852 | Ogre chieftain | OSRS Transcript:Ogre chieftain | global/npcs/GlobalNpcs.kt |
+| 1274 | Ospak | OSRS Transcript:Ospak | rellekka/npcs/RellekkaNpcs.kt |
+| 807 | Pierre | OSRS Transcript:Pierre | global/npcs/GlobalNpcs.kt |
+| 5034 | Private Paldon | OSRS Transcript:Private Paldon | global/npcs/GlobalNpcs.kt |
+| 5032 | Private Pendron | OSRS Transcript:Private Pendron | global/npcs/GlobalNpcs.kt |
+| 5033 | Private Pierreb | OSRS Transcript:Private Pierreb | global/npcs/GlobalNpcs.kt |
+| 4585 | Professor Onglewip | OSRS Transcript:Professor Onglewip | global/npcs/GlobalNpcs.kt |
+| 3827 | Ramara du Croissant | OSRS Transcript:Ramara du Croissant | piscatoris/npcs/PiscatorisNpcs.kt |
+| 5945 | Schoolboy | OSRS Transcript:Schoolboy | global/npcs/GlobalNpcs.kt |
+| 5946 | Schoolboy | OSRS Transcript:Schoolboy | global/npcs/GlobalNpcs.kt |
+| 10 | Schoolgirl | OSRS Transcript:Schoolgirl | global/npcs/GlobalNpcs.kt |
+| 5984 | Schoolgirl | OSRS Transcript:Schoolgirl | global/npcs/GlobalNpcs.kt |
+| 6168 | Sir Kay | OSRS Transcript:Sir Kay | global/npcs/GlobalNpcs.kt |
+| 6166 | Sir Pelleas | OSRS Transcript:Sir Pelleas | global/npcs/GlobalNpcs.kt |
+| 6128 | Smellytoes | OSRS Transcript:Smellytoes | global/npcs/GlobalNpcs.kt |
+| 811 | Stanford | OSRS Transcript:Stanford | global/npcs/GlobalNpcs.kt |
+| 1275 | Styrmir | OSRS Transcript:Styrmir | rellekka/npcs/RellekkaNpcs.kt |
+| 1054 | Ulizius | OSRS Transcript:Ulizius | morytania/npcs/MorytaniaNpcs.kt |
+| 9716 | Wiglaf | RS3 Transcript:Wiglaf | global/npcs/GlobalNpcs.kt |
+| 5027 | Wizard Shug | RS3 Transcript:Wizard Shug | global/npcs/GlobalNpcs.kt |
+| 3308 | Zandar Horfyre | OSRS Transcript:Zandar Horfyre | global/npcs/GlobalNpcs.kt |
 
 ## Skipped (excluded systems)
 
