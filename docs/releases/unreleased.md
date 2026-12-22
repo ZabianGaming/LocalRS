@@ -24,3 +24,4 @@
 - The game window reopens at its last size and position, or maximized if it was maximized. A window saved on a disconnected monitor reopens centered on the main screen (#21).
 - Talk to the ten Wilderness team cape sellers, including Richard north of Edgeville, for their original dialogue instead of an error (#6).
 - Talk to 23 more shopkeepers for their original dialogue, including Horvik, Lowe, the Varrock sword shop, Party Pete, Trader Stan, Fat Tony, the farming shops, and the Legends' and Heroes' Guild shops. Trader Stan can also charter a ship from his dialogue (#6).
+- Talk to 28 more shopkeepers across Keldagrim, Miscellania and Etceteria, Ape Atoll, Karamja, Mos Le'Harmless and the TzHaar city. The Mos Le'Harmless pirates only speak plainly while you carry the Book o' Piracy (#6).
