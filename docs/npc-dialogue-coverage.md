@@ -234,6 +234,32 @@ Shop and exchange NPCs first, then other NPCs in the order they were done.
 | 2193 | Ulifed | OSRS Transcript:Ulifed | keldagrim/npcs/KeldagrimNpcs.kt |
 | 5771 | Ur-vass | OSRS Transcript:Ur-vass | dorgeshuun/npcs/DorgeshuunNpcs.kt |
 | 2155 | Wemund | OSRS Transcript:Wemund | keldagrim/npcs/KeldagrimNpcs.kt |
+| 4582 | Ambassador Ferrnook | OSRS Transcript:Ambassador Ferrnook | varrock/npcs/VarrockNpcs.kt |
+| 2365 | Arvel | OSRS Transcript:Arvel | tirannwn/npcs/TirannwnNpcs.kt |
+| 3115 | Blaec | OSRS Transcript:Blaec | zanaris/npcs/ZanarisNpcs.kt |
+| 4601 | Burkor | OSRS Transcript:Burkor | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
+| 3302 | Co-ordinator | OSRS Transcript:Co-ordinator | zanaris/npcs/ZanarisNpcs.kt |
+| 4584 | Damwin | OSRS Transcript:Damwin | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
+| 4591 | Eebel | OSRS Transcript:Eebel | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
+| 1199 | Elf Tracker | OSRS Transcript:Elf Tracker | tirannwn/npcs/TirannwnNpcs.kt |
+| 2368 | Eoin | OSRS Transcript:Eoin | tirannwn/npcs/TirannwnNpcs.kt |
+| 4592 | Ermin | OSRS Transcript:Ermin | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
+| 4455 | Fairy Fixit | OSRS Transcript:Fairy Fixit | zanaris/npcs/ZanarisNpcs.kt |
+| 3322 | Fairy chef | OSRS Transcript:Fairy chef | zanaris/npcs/ZanarisNpcs.kt |
+| 676 | Femi | OSRS Transcript:Femi | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
+| 4602 | Froono | OSRS Transcript:Froono | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
+| 479 | Gnome troop | OSRS Transcript:Gnome troop | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
+| 480 | Gnome troop | OSRS Transcript:Gnome troop | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
+| 2363 | Goreu | OSRS Transcript:Goreu | tirannwn/npcs/TirannwnNpcs.kt |
+| 4600 | Guard Vemmeldo | OSRS Transcript:Guard Vemmeldo | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
+| 2369 | Iona | OSRS Transcript:Iona | tirannwn/npcs/TirannwnNpcs.kt |
+| 447 | Jail guard | OSRS Transcript:Jail guard | draynor/npcs/DraynorNpcs.kt |
+| 448 | Jail guard | OSRS Transcript:Jail guard | draynor/npcs/DraynorNpcs.kt |
+| 449 | Jail guard | OSRS Transcript:Jail guard | draynor/npcs/DraynorNpcs.kt |
+| 2366 | Mawrth | OSRS Transcript:Mawrth | tirannwn/npcs/TirannwnNpcs.kt |
+| 452 | Seth Groats | OSRS Transcript:Seth Groats | lumbridge/npcs/LumbridgeNpcs.kt |
+| 4575 | Spang | OSRS Transcript:Spang | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
+| 4574 | Tamble | OSRS Transcript:Tamble | tree_gnome_stronghold/npcs/TreeGnomeStrongholdNpcs.kt |
 
 ## Skipped (excluded systems)
 
