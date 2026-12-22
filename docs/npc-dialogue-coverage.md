@@ -146,6 +146,22 @@ Shop and exchange NPCs first, then other NPCs in the order they were done.
 | 889 | Henryeta Carnillean | OSRS Transcript:Henryeta Carnillean (layered: Carnillean side after quest) | ardougne/npcs/CarnilleanFamily.kt |
 | 2580 | Bernald | OSRS Transcript:Bernald (layered: before/after Garden of Tranquillity) | global/npcs/QuestFollowUpResidents.kt |
 | 3292 | Maris | OSRS Transcript:Maris (before/after Vampyre Slayer) | global/npcs/QuestFollowUpResidents.kt |
+| 662 | Lucy | OSRS Transcript:Lucy (sells beer) | falador/npcs/FaladorResidents.kt |
+| 11 | Tramp | OSRS Transcript:Tramp (asked-again variant omitted) | varrock/npcs/Tramp.kt |
+| 28 | Zookeeper | RS3 Transcript:Zookeeper | ardougne/npcs/ArdougneZoo.kt |
+| 7570 | Zookeeper | RS3 Transcript:Zookeeper | ardougne/npcs/ArdougneZoo.kt |
+| 7571 | Zookeeper | RS3 Transcript:Zookeeper | ardougne/npcs/ArdougneZoo.kt |
+| 1469 | Monkey minder | OSRS Transcript:Monkey minder (greegree branches omitted) | ardougne/npcs/ArdougneZoo.kt |
+| 7572 | Monkey minder | OSRS Transcript:Monkey minder | ardougne/npcs/ArdougneZoo.kt |
+| 7573 | Monkey minder | OSRS Transcript:Monkey minder | ardougne/npcs/ArdougneZoo.kt |
+| 6891 | Penguin keeper | RS3 Transcript:Penguin keeper (penguin egg offer deferred) | ardougne/npcs/ArdougneZoo.kt |
+| 2059 | Zavistic Rarve | OSRS Transcript:Zavistic Rarve (layered: greeting after The Hand in the Sand) | yanille/npcs/WizardsGuild.kt |
+| 4586 | Professor Imblewyn | OSRS Transcript:Professor Imblewyn | yanille/npcs/WizardsGuild.kt |
+| 1798 | Phantuwti Fanstuwi Farsight | OSRS Transcript:Phantuwti Fanstuwi Farsight | seers_village/npcs/PhantuwtiFanstuwiFarsight.kt |
+| 14852 | Drill Sergeant Hartman | RS3 Transcript:Drill Sergeant Hartman (skills-menu option omitted) | burthorpe/npcs/BurthorpeTutors.kt |
+| 14887 | Chaplain Sarah | RS3 Transcript:Sister Sarah (skills-menu option omitted) | burthorpe/npcs/BurthorpeTutors.kt |
+| 14912 | Fred Binder | RS3 Transcript:Fred Binder (gives a rope) | burthorpe/npcs/BurthorpeTutors.kt |
+| 15086 | Foppish Pierre | RS3 Transcript:Foppish Pierre (before Let Them Eat Pie) | burthorpe/npcs/BurthorpeTutors.kt |
 
 ## Skipped (excluded systems)
 

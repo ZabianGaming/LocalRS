@@ -28,3 +28,4 @@
 - Talk to 34 more shopkeepers and traders, including the Gnome Stronghold, Lletya, Lunar Isle, Dorgesh-Kaan, Zanaris and Darkmeyer traders, the Void Knights' Outpost, Roavar in Canifis (who now sells Moonlight mead), and the Hunting expert, who offers the Hunter skillcape (#6).
 - Talk to the Rellekka traders, Sir Vyvin, Rasolo, Uglug Nar, Aurel, and the Sophanem carpenter and embalmer. Their dialogue follows your quest progress: the Rellekka traders only deal with Fremenniks (#6).
 - Talk to more townsfolk, including the Falador workmen and Megan in the Party Room (who sells beer), the Burthorpe villagers, Wizard Distentor (who teleports you to the rune essence after Rune Mysteries), Colonel Radick, the Carnillean family, Bernald and Maris (#6).
+- Talk to the Ardougne Zoo staff, the Wizards' Guild, Seers' Village and Burthorpe tutors, Lucy in the Party Room, the Varrock tramp, and Fred Binder, who hands out free rope (#6).

@@ -8,6 +8,7 @@ import com.rs.plugin.annotations.ServerStartupEvent
 import com.rs.plugin.kts.onNpcClick
 
 private const val MEGAN = 661
+private const val LUCY = 662
 private const val APPRENTICE_WORKMAN = 3235
 private const val WORKMAN = 3236
 private const val BEER = 1917
@@ -70,8 +71,28 @@ fun Player.meganDialogue(npc: NPC) {
     }
 }
 
+// Source: OSRS wiki, Transcript:Lucy (standard dialogue).
+fun Player.lucyDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        npc(npc, HAPPY_TALKING, "Hi! I'm Lucy. Welcome to the Party Room!")
+        player(HAPPY_TALKING, "One beer please Lucy!")
+        npc(npc, HAPPY_TALKING, "Coming right up! That's two gold please.")
+        if (player.inventory.hasCoins(BEER_PRICE))
+            item(BEER, "Lucy has given you a beer.") {
+                if (player.inventory.hasCoins(BEER_PRICE)) {
+                    player.inventory.removeCoins(BEER_PRICE)
+                    player.inventory.addItem(BEER, 1)
+                }
+            }
+        else
+            player(SAD_MILD, "I'm sorry but I don't have enough money!")
+    }
+}
+
 @ServerStartupEvent
 fun mapFaladorResidents() {
+    onNpcClick(LUCY, options = arrayOf("Talk-to")) { (player, npc) -> player.lucyDialogue(npc) }
     onNpcClick(WORKMAN, options = arrayOf("Talk-to")) { (player, npc) -> player.workmanDialogue(npc) }
     onNpcClick(APPRENTICE_WORKMAN, options = arrayOf("Talk-to")) { (player, npc) -> player.apprenticeWorkmanDialogue(npc) }
     onNpcClick(MEGAN, options = arrayOf("Talk-to")) { (player, npc) -> player.meganDialogue(npc) }
