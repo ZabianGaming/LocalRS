@@ -162,6 +162,26 @@ Shop and exchange NPCs first, then other NPCs in the order they were done.
 | 14887 | Chaplain Sarah | RS3 Transcript:Sister Sarah (skills-menu option omitted) | burthorpe/npcs/BurthorpeTutors.kt |
 | 14912 | Fred Binder | RS3 Transcript:Fred Binder (gives a rope) | burthorpe/npcs/BurthorpeTutors.kt |
 | 15086 | Foppish Pierre | RS3 Transcript:Foppish Pierre (before Let Them Eat Pie) | burthorpe/npcs/BurthorpeTutors.kt |
+| 6036 | Alexis | OSRS Transcript:Alexis | canifis/npcs/CanifisNpcs.kt |
+| 6026 | Boris | OSRS Transcript:Boris | canifis/npcs/CanifisNpcs.kt |
+| 6031 | Eduard | OSRS Transcript:Eduard | canifis/npcs/CanifisNpcs.kt |
+| 6038 | Galina | OSRS Transcript:Galina | canifis/npcs/CanifisNpcs.kt |
+| 6033 | Georgy | OSRS Transcript:Georgy | canifis/npcs/CanifisNpcs.kt |
+| 6027 | Imre | OSRS Transcript:Imre | canifis/npcs/CanifisNpcs.kt |
+| 6035 | Irina | OSRS Transcript:Irina | canifis/npcs/CanifisNpcs.kt |
+| 6029 | Joseph | OSRS Transcript:Joseph | canifis/npcs/CanifisNpcs.kt |
+| 6040 | Ksenia | OSRS Transcript:Ksenia | canifis/npcs/CanifisNpcs.kt |
+| 6032 | Lev | OSRS Transcript:Lev | canifis/npcs/CanifisNpcs.kt |
+| 6045 | Liliya | OSRS Transcript:Liliya | canifis/npcs/CanifisNpcs.kt |
+| 6037 | Milla | OSRS Transcript:Milla | canifis/npcs/CanifisNpcs.kt |
+| 6042 | Nikita | OSRS Transcript:Nikita | canifis/npcs/CanifisNpcs.kt |
+| 6030 | Nikolai | OSRS Transcript:Nikolai | canifis/npcs/CanifisNpcs.kt |
+| 6039 | Sofiya | OSRS Transcript:Sofiya | canifis/npcs/CanifisNpcs.kt |
+| 6034 | Svetlana | OSRS Transcript:Svetlana | canifis/npcs/CanifisNpcs.kt |
+| 6043 | Vera | OSRS Transcript:Vera | canifis/npcs/CanifisNpcs.kt |
+| 6041 | Yadviga | OSRS Transcript:Yadviga | canifis/npcs/CanifisNpcs.kt |
+| 6028 | Yuri | OSRS Transcript:Yuri | canifis/npcs/CanifisNpcs.kt |
+| 6044 | Zoja | OSRS Transcript:Zoja | canifis/npcs/CanifisNpcs.kt |
 
 ## Skipped (excluded systems)
 
