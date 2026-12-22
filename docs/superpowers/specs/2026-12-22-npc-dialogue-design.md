@@ -38,8 +38,10 @@ the role it plays in this game.
 ## Non-goals
 
 - Covering every NPC in the audit, or every branch of an NPC's dialogue.
-- Quest, minigame, achievement-diary, holiday-event, treasure-trail or other
-  branches that depend on systems unrelated to the NPC's everyday role.
+- Minigame, achievement-diary, holiday-event, treasure-trail or other
+  branches that depend on systems unrelated to the NPC's everyday role, and
+  quest branches for quests that are not implemented (see Layered
+  quest-dependent dialogue).
 - Changing shop stock, prices or the existing **Trade** behaviour.
 - Converting existing Java dialogue to Kotlin.
 
@@ -90,9 +92,32 @@ to content not in this game.
   location or background.
 - Options that open the shop call `ShopsHandler.openShop(player, "<key>")`
   with the NPC's existing shop key from `data/items/shops`.
-- Drop branches that need quest stages, minigame state, diaries, items or
-  systems not tied to the NPC's role. If an option exists only for such a
-  branch, omit the option.
+- Drop branches that need minigame state, diaries, items or systems not tied
+  to the NPC's role. If an option exists only for such a branch, omit the
+  option.
+- Do not skip an NPC because some of its dialogue is quest-related. Ship its
+  generic options now and layer the quest-dependent parts (see below).
+
+### Layered quest-dependent dialogue
+
+- Generic greetings and role options ship unconditionally.
+- A quest-specific option or branch is written only when its quest is
+  implemented (`Quest.X.isImplemented()`), and is gated on the player's
+  progress (`isQuestComplete`, `questManager.getStage`). Branches for quests
+  that are not implemented are left out, not stubbed.
+- When the greeting itself depends on a quest (for example the Rellekka
+  traders before and after The Fremennik Trials), choose the variant from the
+  player's progress if the quest is implemented, otherwise use the
+  before-quest variant, which is what a player who has not done it would see.
+- Each NPC's Talk-to is registered in exactly one place, its dialogue file.
+  Quest work later adds its branch to that dialogue (or exposes a function the
+  dialogue calls) instead of registering a second Talk-to handler, which would
+  log a duplicate or shadow the first.
+- Omitted branches are recorded in the NPC's file comment and the coverage
+  checklist with the transcript section that holds them, so they can be filled
+  in when the quest is implemented.
+- Register by the same key type (id or name) as any existing handler for that
+  NPC's other options: an id-keyed handler hides name-keyed ones.
 - Where a transcript has several variants for the same role (for example a
   random greeting), keep them when they are simple to reproduce.
 
