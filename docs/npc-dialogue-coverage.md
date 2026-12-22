@@ -14,6 +14,12 @@ Baseline on 2026-12-22: 4,233 spawned NPC ids; 1,222 with an unhandled
 Talk-to (including 18 spelled `Talk-To`); 121 of those are shop or exchange
 NPCs whose other options already work.
 
+After the shop pass: 1,127 Talk-to rows remain (95 shop NPCs fixed) and other
+unhandled options are unchanged at 173. Compare both numbers after each batch:
+a handler registered by NPC id hides handlers registered by that NPC's name, so
+an id registration can break another option (the Void Knights' Exchange is
+registered by name, so their Talk-to is too).
+
 ## Fixed
 
 | Id | Name | Source | File |
@@ -79,6 +85,40 @@ NPCs whose other options already work.
 | 3163 | Joe | OSRS Transcript:Joe | mos_le_harmless/npcs/MosLeHarmlessShopkeepers.kt |
 | 3164 | Mama | OSRS Transcript:Mama | mos_le_harmless/npcs/MosLeHarmlessShopkeepers.kt |
 | 3162 | Smith | OSRS Transcript:Smith (cutlass sales omitted) | mos_le_harmless/npcs/MosLeHarmlessShopkeepers.kt |
+| 851 | Gnome Waiter | OSRS Transcript:Gnome Waiter (sell-dishes option omitted) | tree_gnome_stronghold/npcs/GnomeStrongholdShopkeepers.kt |
+| 602 | Gulluck | OSRS Transcript:Gulluck | tree_gnome_stronghold/npcs/GnomeStrongholdShopkeepers.kt |
+| 601 | Rometti | OSRS Transcript:Rometti | tree_gnome_stronghold/npcs/GnomeStrongholdShopkeepers.kt |
+| 471 | Bolkoy | OSRS Transcript:Bolkoy (before and after Tree Gnome Village) | tree_gnome_village/npcs/Bolkoy.kt |
+| 11674 | Shopkeeper Kofi | RS3 Transcript:Shopkeeper Kofi (before and after A Void Dance) | karamja/npcs/ShopkeeperKofi.kt |
+| 874 | Ogre merchant | OSRS Transcript:Ogre merchant | gu_tanoth/npcs/OgreMerchant.kt |
+| 3038 | Seddu | OSRS Transcript:Seddu | nardah/npcs/Seddu.kt |
+| 544 | Ranael | OSRS Transcript:Ranael | al_kharid/npcs/Ranael.kt |
+| 566 | Irksol | OSRS Transcript:Irksol | zanaris/npcs/ZanarisMarket.kt |
+| 564 | Jukat | OSRS Transcript:Jukat | zanaris/npcs/ZanarisMarket.kt |
+| 903 | Lundail | OSRS Transcript:Lundail (diary rune claim omitted) | wilderness/npcs/Lundail.kt |
+| 1038 | Rufus | OSRS Transcript:Rufus | canifis/npcs/Rufus.kt |
+| 1042 | Roavar | OSRS Transcript:Roavar (pre-Blood Moon Rises gossip) | canifis/npcs/Roavar.kt |
+| 5798 | Lurgon | OSRS Transcript:Lurgon (food-market options omitted) | dorgeshuun/npcs/DorgeshKaanMarket.kt |
+| 5781 | Miltog | OSRS Transcript:Miltog | dorgeshuun/npcs/DorgeshKaanMarket.kt |
+| 5780 | Reldak | OSRS Transcript:Reldak | dorgeshuun/npcs/DorgeshKaanMarket.kt |
+| 4516 | Melana Moonlander | OSRS Transcript:Melana Moonlander | lunar_isle/npcs/MoonClanShopkeepers.kt |
+| 4518 | Rimae Sirsalis | OSRS Transcript:Rimae Sirsalis | lunar_isle/npcs/MoonClanShopkeepers.kt |
+| 2564 | Ordan | OSRS Transcript:Ordan | keldagrim/npcs/Ordan.kt |
+| 2356 | Dalldav | OSRS Transcript:Dalldav | tirannwn/npcs/LletyaShopkeepers.kt |
+| 2352 | Eudav | OSRS Transcript:Eudav | tirannwn/npcs/LletyaShopkeepers.kt |
+| 2353 | Oronwen | OSRS Transcript:Oronwen | tirannwn/npcs/LletyaShopkeepers.kt |
+| 5112 | Hunting expert | OSRS Transcript:Hunting expert (cape uses the game's skillcape offer; Hunter kit omitted) | rellekka/npcs/HuntingExpert.kt |
+| 14866 | Magestix | RS3 Transcript:Magestix (historical dialogue) | taverley/npcs/TaverleyShopkeepers.kt |
+| 14881 | Mess Sergeant Ramsey | RS3 Transcript:Cook Ramsey (skill-menu option omitted) | taverley/npcs/TaverleyShopkeepers.kt |
+| 14164 | Darkmeyer trader | RS3 Transcript:Darkmeyer trader | meiyerditch/npcs/DarkmeyerTraders.kt |
+| 14165 | Darkmeyer blood trader | RS3 Transcript:Darkmeyer blood trader | meiyerditch/npcs/DarkmeyerTraders.kt |
+| 3786 | Void Knight | OSRS Transcript:Void Knight (registered by name with their Exchange option) | void_knights_outpost/npcs/VoidKnightsOutpost.kt |
+| 3788 | Void Knight | OSRS Transcript:Void Knight (registered by name with their Exchange option) | void_knights_outpost/npcs/VoidKnightsOutpost.kt |
+| 3789 | Void Knight | OSRS Transcript:Void Knight (registered by name with their Exchange option) | void_knights_outpost/npcs/VoidKnightsOutpost.kt |
+| 5956 | Void Knight | OSRS Transcript:Void Knight (registered by name with their Exchange option) | void_knights_outpost/npcs/VoidKnightsOutpost.kt |
+| 3796 | Squire | OSRS Transcript:Squire (Void Knights ranged shop) | void_knights_outpost/npcs/VoidKnightsOutpost.kt |
+| 3798 | Squire | OSRS Transcript:Squire (Void Knights magic shop) | void_knights_outpost/npcs/VoidKnightsOutpost.kt |
+| 3799 | Squire | OSRS Transcript:Squire (Void Knights general store) | void_knights_outpost/npcs/VoidKnightsOutpost.kt |
 
 ## Skipped (excluded systems)
 
@@ -93,6 +133,14 @@ clues that are outside this work.
 | 1316 | Fur trader | Dialogue depends on The Fremennik Trials (outerlander refusal before, Fremennik dialogue after); revisit with a quest check |
 | 1282 | Sigmund The Merchant | Dialogue depends on The Fremennik Trials (outerlander refusal before, Fremennik dialogue after); revisit with a quest check |
 | 1303 | Skulgrimen | Dialogue depends on The Fremennik Trials (outerlander refusal before, Fremennik dialogue after); revisit with a quest check |
+| 2520 | Gabooty | Dialogue is built around the Tai Bwo Wannai favour and trading-stick system |
+| 2039 | Uglug Nar | Dialogue depends on Zogre Flesh Eaters progress |
+| 3541 | Aurel | Standard dialogue assumes In Aid of the Myreque is complete |
+| 12195 | Captain Ethar | Dialogue belongs to the Conquest minigame |
+| 1981 | Carpenter | Dialogue depends on Icthlarin's Little Helper |
+| 1980 | Embalmer | Dialogue depends on Icthlarin's Little Helper |
+| 4362 | Honest Jimmy | Dialogue belongs to the Trouble Brewing minigame |
+| 11226 | Smuggler | Dialogue belongs to Dungeoneering |
 
 ## Needs manual review
 
@@ -105,58 +153,19 @@ unchanged.
 | 6892 | Pet shop owner | 2576,3078,0 | RS3 Transcript:Pet shop owner (Yanille) (no OSRS page). Main option sells puppies through the Pick a Puppy interface, which this game does not implement |
 | 3166 | Mike | 3695,2978,0 | OSRS Transcript:Mike. Dialogue opens Dodgy Mike's Second Hand Clothing, which has no shop data in this game |
 | 2623 | TzHaar-Hur-Roh | 4655,5172,0 | RS3 Transcript:TzHaar-Hur-Roh only (no OSRS page). Its dialogue honours players as TokHaar after the Fight Kiln, which needs a caste check |
+| 5111 | Leon | 2567,3085,0 | OSRS Transcript:Leon. His own crossbow shop and bolt-making service are not implemented; Trade opens Aleck's Hunter Emporium |
+| 14862 | Alfred Stonemason | 2894,3453,0 | RS3 Transcript:Alfred Stonemason only covers the later house redecoration service |
+| 14868 | Jacquelyn Manslaughter | 2909,3423,0 | No transcript on either wiki |
+| 14620 | Merchant | 4623,5453,3 | RS3 Transcript:Merchant (Polypore Dungeon). Long dialogue with spore and flake services and a costume sale that are not implemented |
+| 2357 | Gethin | 2335,3158,1 | OSRS Transcript:Gethin. Dialogue opens a shop that has no data in this game |
+| 7601 | Reggie | 1697,5605,0 | RS3 Transcript:Reggie. Dialogue opens his Fist of Guthix shop, which has no data in this game |
+| 875 | Ogre trader | 2513,3034,0 | OSRS Transcript:Ogre trader. Lines depend on whether he runs a food or empty stall, which the data does not show |
+| 876 | Ogre trader | 2525,3043,0 | OSRS Transcript:Ogre trader. Lines depend on whether he runs a food or empty stall, which the data does not show |
 
 ## Open: shop and exchange NPCs
 
+All shop and exchange NPCs from the baseline are fixed, skipped or awaiting
+manual review.
+
 | Id | Name | Location (x,y,plane) | Working options |
 |---|---|---|---|
-| 14862 | Alfred Stonemason | 2894,3453,0 | Trade |
-| 3541 | Aurel | 3517,3241,0 | Trade |
-| 471 | Bolkoy | 2527,3161,1 | Trade |
-| 12195 | Captain Ethar | 2644,2676,0 | Exchange |
-| 1981 | Carpenter | 3313,2770,0 | Trade |
-| 2356 | Dalldav | 2324,3164,0 | Trade |
-| 14165 | Darkmeyer blood trader | 3603,3345,0 | Trade |
-| 14164 | Darkmeyer trader | 3669,3380,0 | Trade |
-| 1980 | Embalmer | 3287,2754,0 | Trade |
-| 2352 | Eudav | 2334,3182,0 | Trade |
-| 2520 | Gabooty | 2785,3066,0 | Trade-Co-op|Trade-Drinks |
-| 2357 | Gethin | 2335,3158,1 | Trade |
-| 851 | Gnome Waiter | 2448,3503,1 | Trade |
-| 602 | Gulluck | 2468,3486,2 | Trade |
-| 4362 | Honest Jimmy | 3812,3021,0 | Trade |
-| 5112 | Hunting expert | 2710,3830,1 | Trade |
-| 566 | Irksol | 2481,4471,0 | Trade |
-| 14868 | Jacquelyn Manslaughter | 2909,3423,0 | Trade |
-| 564 | Jukat | 2483,4453,0 | Trade |
-| 5111 | Leon | 2567,3085,0 | Trade |
-| 903 | Lundail | 2535,4719,0 | Trade |
-| 5798 | Lurgon | 2717,5315,0 | Trade |
-| 14866 | Magestix | 2931,3449,0 | Trade |
-| 4516 | Melana Moonlander | 2095,3906,0 | Trade |
-| 14620 | Merchant | 4623,5453,3 | Trade|Exchange |
-| 14881 | Mess Sergeant Ramsey | 2896,3442,0 | Trade |
-| 5781 | Miltog | 2723,5321,0 | Trade |
-| 874 | Ogre merchant | 2528,3048,0 | Trade |
-| 875 | Ogre trader | 2513,3034,0 | Trade |
-| 876 | Ogre trader | 2525,3043,0 | Trade |
-| 2564 | Ordan | 1935,4967,0 | Trade |
-| 2353 | Oronwen | 2324,3179,0 | Trade |
-| 544 | Ranael | 3316,3164,0 | Trade |
-| 7601 | Reggie | 1697,5605,0 | Trade |
-| 5780 | Reldak | 2722,5313,0 | Trade |
-| 4518 | Rimae Sirsalis | 2104,3907,0 | Trade |
-| 1042 | Roavar | 3493,3471,0 | Trade |
-| 601 | Rometti | 2482,3510,1 | Trade |
-| 1038 | Rufus | 3507,3496,0 | Trade |
-| 3038 | Seddu | 3407,2926,0 | Trade |
-| 11674 | Shopkeeper Kofi | 2902,3150,0 | Trade |
-| 11226 | Smuggler | 983,1125,0 | Trade |
-| 3799 | Squire | 2646,2663,0 | Trade |
-| 3798 | Squire | 2659,2652,0 | Trade |
-| 3796 | Squire | 2667,2659,0 | Trade |
-| 2039 | Uglug Nar | 2442,3049,0 | Trade |
-| 3786 | Void Knight | 2647,2660,0 | Exchange |
-| 5956 | Void Knight | 2652,2660,0 | Exchange |
-| 3789 | Void Knight | 2653,2652,0 | Exchange |
-| 3788 | Void Knight | 2658,2647,0 | Exchange |
