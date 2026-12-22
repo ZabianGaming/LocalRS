@@ -79,15 +79,6 @@ fun Player.gruhDialogue(npc: NPC) {
     }
 }
 
-// Source: OSRS wiki, Transcript:Ogre trader (standard dialogue).
-fun Player.ogreTraderDialogue(npc: NPC) {
-    val player = this
-    startConversation {
-        label("start")
-        npc(npc, CALM_TALK, "Arr, small thing wants my food, does it? I'll teach you to deal with ogres!")
-    }
-}
-
 // Source: OSRS wiki, Transcript:Pilg (standard dialogue).
 fun Player.pilgDialogue(npc: NPC) {
     val player = this
@@ -97,11 +88,25 @@ fun Player.pilgDialogue(npc: NPC) {
     }
 }
 
+// Source: OSRS wiki, Transcript:Longramble (standard dialogue).
+fun Player.longrambleDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "Hello there.")
+        player(CONFUSED, "Hello, Longramble. How goes the hunt for the edge of the world?")
+        npc(npc, CALM_TALK, "Truth be told, I've found myself getting a bit side- tracked. The potential discovery of Arposandra is quite an exciting one!")
+        player(CALM_TALK, "And also quite dangerous.")
+        npc(npc, CALM_TALK, "Yes, that's why I've not dared go inside again. It's much safer out here. Slightly less smelly as well.")
+        player(CALM_TALK, "Slightly being the key word there.")
+    }
+}
+
 @ServerStartupEvent
 fun mapFeldipHillsNpcs() {
     onNpcClick(870, options = arrayOf("Talk-to")) { (player, npc) -> player.enclaveGuardDialogue(npc) }
     onNpcClick(2041, options = arrayOf("Talk-to")) { (player, npc) -> player.grugDialogue(npc) }
     onNpcClick(2065, options = arrayOf("Talk-to")) { (player, npc) -> player.gruhDialogue(npc) }
-    onNpcClick(875, 876, options = arrayOf("Talk-to")) { (player, npc) -> player.ogreTraderDialogue(npc) }
     onNpcClick(2040, options = arrayOf("Talk-to")) { (player, npc) -> player.pilgDialogue(npc) }
+    onNpcClick(6318, options = arrayOf("Talk-to")) { (player, npc) -> player.longrambleDialogue(npc) }
 }

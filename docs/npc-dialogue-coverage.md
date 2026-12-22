@@ -333,6 +333,25 @@ Shop and exchange NPCs first, then other NPCs in the order they were done.
 | 9716 | Wiglaf | RS3 Transcript:Wiglaf | global/npcs/GlobalNpcs.kt |
 | 5027 | Wizard Shug | RS3 Transcript:Wizard Shug | global/npcs/GlobalNpcs.kt |
 | 3308 | Zandar Horfyre | OSRS Transcript:Zandar Horfyre | global/npcs/GlobalNpcs.kt |
+| 1871 | Ali the Hag | OSRS Transcript:Ali the Hag | desert/npcs/DesertNpcs.kt |
+| 3040 | Awusah the Mayor | OSRS Transcript:Awusah the Mayor | desert/npcs/DesertNpcs.kt |
+| 834 | Bedabin Nomad Guard | OSRS Transcript:Bedabin Nomad Guard | desert/npcs/DesertNpcs.kt |
+| 1766 | Female slave | OSRS Transcript:Female slave | desert/npcs/DesertNpcs.kt |
+| 1791 | Female slave | OSRS Transcript:Female slave | desert/npcs/DesertNpcs.kt |
+| 4977 | Female slave | OSRS Transcript:Female slave | desert/npcs/DesertNpcs.kt |
+| 4978 | Female slave | OSRS Transcript:Female slave | desert/npcs/DesertNpcs.kt |
+| 3034 | Habibah | OSRS Transcript:Habibah | desert/npcs/DesertNpcs.kt |
+| 1008 | Hamid | OSRS Transcript:Hamid | al_kharid/npcs/AlKharidNpcs.kt |
+| 1420 | Karam | OSRS Transcript:Karam | ape_atoll/npcs/ApeAtollNpcs.kt |
+| 1422 | Karam | OSRS Transcript:Karam | ape_atoll/npcs/ApeAtollNpcs.kt |
+| 6318 | Longramble | OSRS Transcript:Longramble | feldip_hills/npcs/FeldipHillsNpcs.kt |
+| 1753 | Male slave | OSRS Transcript:Male slave | desert/npcs/DesertNpcs.kt |
+| 1768 | Male slave | OSRS Transcript:Male slave | desert/npcs/DesertNpcs.kt |
+| 4975 | Male slave | OSRS Transcript:Male slave | desert/npcs/DesertNpcs.kt |
+| 4976 | Male slave | OSRS Transcript:Male slave | desert/npcs/DesertNpcs.kt |
+| 3032 | Nkuku | OSRS Transcript:Nkuku | desert/npcs/DesertNpcs.kt |
+| 1451 | Sleeping Monkey | OSRS Transcript:Sleeping Monkey | ape_atoll/npcs/ApeAtollNpcs.kt |
+| 1453 | The Monkey's Uncle | OSRS Transcript:The Monkey's Uncle | ape_atoll/npcs/ApeAtollNpcs.kt |
 
 ## Skipped (excluded systems)
 

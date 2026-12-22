@@ -451,6 +451,36 @@ fun Player.zahwaDialogue(npc: NPC) {
     }
 }
 
+// Source: OSRS wiki, Transcript:Hamid (standard dialogue).
+fun Player.hamidDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        player(CALM_TALK, "Hi!")
+        npc(npc, CALM_TALK, "Hello traveller. How can I be of assistance?")
+        label("ops1")
+        options {
+            op("Can you heal me?") {
+                player(CONFUSED, "Can you heal me?")
+                npc(npc, CALM_TALK, "You'd be better off speaking to one of the nurses.")
+                npc(npc, CALM_TALK, "They are so... nice... afterall!")
+            }
+            op("What's a Monk doing in a place such as this?") {
+                player(CONFUSED, "What's a Monk doing in a place such as this?")
+                npc(npc, CALM_TALK, "Well don't tell anyone but I came here because of the nurses!")
+                player(CONFUSED, "Really?")
+                npc(npc, CALM_TALK, "It beats being stuck in the monastery!")
+            }
+            op("Which monastery do you come from?") {
+                player(CONFUSED, "Which monastery do you come from?")
+                npc(npc, CALM_TALK, "I belong to the monastery north of Falador.")
+                player(CONFUSED, "You're a long way from home?")
+                npc(npc, CALM_TALK, "Yeh. I miss the guys.")
+            }
+        }
+    }
+}
+
 @ServerStartupEvent
 fun mapAlKharidNpcs() {
     onNpcClick(968, options = arrayOf("Talk-to")) { (player, npc) -> player.afrahDialogue(npc) }
@@ -459,4 +489,5 @@ fun mapAlKharidNpcs() {
     onNpcClick(966, options = arrayOf("Talk-to")) { (player, npc) -> player.jadidDialogue(npc) }
     onNpcClick(965, options = arrayOf("Talk-to")) { (player, npc) -> player.sabeilDialogue(npc) }
     onNpcClick(963, options = arrayOf("Talk-to")) { (player, npc) -> player.zahwaDialogue(npc) }
+    onNpcClick(1008, options = arrayOf("Talk-to")) { (player, npc) -> player.hamidDialogue(npc) }
 }

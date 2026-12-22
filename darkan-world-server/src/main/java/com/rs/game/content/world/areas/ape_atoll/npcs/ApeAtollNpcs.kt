@@ -97,6 +97,36 @@ fun Player.uwogoDialogue(npc: NPC) {
     }
 }
 
+// Source: OSRS wiki, Transcript:Karam (standard dialogue).
+fun Player.karamDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        player(CONFUSED, "What are you doing now?")
+        npc(npc, CALM_TALK, "My squad and I are to remain on this island in secret. The monkeys think we are trying to break our friends out of the jail, but we are just biding our time.")
+    }
+}
+
+// Source: OSRS wiki, Transcript:Sleeping Monkey (standard dialogue).
+fun Player.sleepingMonkeyDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        simple("The monkey looks a little too sleepy to talk to.")
+    }
+}
+
+// Source: OSRS wiki, Transcript:The Monkey's Uncle (standard dialogue).
+fun Player.theMonkeySUncleDialogue(npc: NPC) {
+    val player = this
+    startConversation {
+        label("start")
+        npc(npc, CALM_TALK, "What are you doing in my house?")
+        player(CALM_TALK, "I'm just passing through!")
+        npc(npc, CALM_TALK, "Well I don't give a monkey's uncle!")
+    }
+}
+
 @ServerStartupEvent
 fun mapApeAtollNpcs() {
     onNpcClick(1461, 1462, options = arrayOf("Talk-to")) { (player, npc) -> player.elderGuardDialogue(npc) }
@@ -106,4 +136,7 @@ fun mapApeAtollNpcs() {
     onNpcClick(1447, options = arrayOf("Talk-to")) { (player, npc) -> player.padulahDialogue(npc) }
     onNpcClick(1431, options = arrayOf("Talk-to")) { (player, npc) -> player.trefajiDialogue(npc) }
     onNpcClick(1449, options = arrayOf("Talk-to")) { (player, npc) -> player.uwogoDialogue(npc) }
+    onNpcClick(1420, 1422, options = arrayOf("Talk-to")) { (player, npc) -> player.karamDialogue(npc) }
+    onNpcClick(1451, options = arrayOf("Talk-to")) { (player, npc) -> player.sleepingMonkeyDialogue(npc) }
+    onNpcClick(1453, options = arrayOf("Talk-to")) { (player, npc) -> player.theMonkeySUncleDialogue(npc) }
 }
