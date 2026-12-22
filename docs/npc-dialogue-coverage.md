@@ -18,6 +18,16 @@ NPCs whose other options already work.
 
 | Id | Name | Source | File |
 |---|---|---|---|
+| 1778 | William | OSRS Transcript:Richard (merchant) (shared cape seller text) | wilderness/npcs/WildernessCapeSellers.kt |
+| 1779 | Ian | OSRS Transcript:Richard (merchant) (shared cape seller text) | wilderness/npcs/WildernessCapeSellers.kt |
+| 1780 | Larry | OSRS Transcript:Richard (merchant) (shared cape seller text) | wilderness/npcs/WildernessCapeSellers.kt |
+| 1781 | Darren | OSRS Transcript:Richard (merchant) (shared cape seller text; Darren has no OSRS transcript) | wilderness/npcs/WildernessCapeSellers.kt |
+| 1782 | Edward | OSRS Transcript:Richard (merchant) (shared cape seller text) | wilderness/npcs/WildernessCapeSellers.kt |
+| 1783 | Richard | OSRS Transcript:Richard (merchant) (shared cape seller text) | wilderness/npcs/WildernessCapeSellers.kt |
+| 1784 | Neil | OSRS Transcript:Richard (merchant) (shared cape seller text) | wilderness/npcs/WildernessCapeSellers.kt |
+| 1785 | Edmond | OSRS Transcript:Richard (merchant) (shared cape seller text) | wilderness/npcs/WildernessCapeSellers.kt |
+| 1786 | Simon | OSRS Transcript:Richard (merchant) (shared cape seller text) | wilderness/npcs/WildernessCapeSellers.kt |
+| 1787 | Sam | OSRS Transcript:Richard (merchant) (shared cape seller text) | wilderness/npcs/WildernessCapeSellers.kt |
 
 ## Skipped (excluded systems)
 
@@ -51,9 +61,6 @@ unchanged.
 | 2356 | Dalldav | 2324,3164,0 | Trade |
 | 14165 | Darkmeyer blood trader | 3603,3345,0 | Trade |
 | 14164 | Darkmeyer trader | 3669,3380,0 | Trade |
-| 1781 | Darren | 3007,3860,0 | Trade |
-| 1785 | Edmond | 3092,3798,0 | Trade |
-| 1782 | Edward | 3354,3884,0 | Trade |
 | 1980 | Embalmer | 3287,2754,0 | Trade |
 | 2352 | Eudav | 2334,3182,0 | Trade |
 | 4856 | Ezekial Lovecraft | 2732,3290,0 | Shop |
@@ -82,14 +89,12 @@ unchanged.
 | 4362 | Honest Jimmy | 3812,3021,0 | Trade |
 | 549 | Horvik | 3229,3438,0 | Trade |
 | 5112 | Hunting expert | 2710,3830,1 | Trade |
-| 1779 | Ian | 2967,3765,0 | Trade |
 | 566 | Irksol | 2481,4471,0 | Trade |
 | 14868 | Jacquelyn Manslaughter | 2909,3423,0 | Trade |
 | 587 | Jatix | 2888,3415,0 | Trade |
 | 560 | Jiminua | 2766,3122,0 | Trade |
 | 3163 | Joe | 3666,2990,0 | Trade |
 | 564 | Jukat | 2483,4453,0 | Trade |
-| 1780 | Larry | 2993,9686,0 | Trade |
 | 5111 | Leon | 2567,3085,0 | Trade |
 | 550 | Lowe | 3232,3423,0 | Trade |
 | 903 | Lundail | 2535,4719,0 | Trade |
@@ -102,7 +107,6 @@ unchanged.
 | 14881 | Mess Sergeant Ramsey | 2896,3442,0 | Trade |
 | 3166 | Mike | 3695,2978,0 | Trade |
 | 5781 | Miltog | 2723,5321,0 | Trade |
-| 1784 | Neil | 3016,3704,0 | Trade |
 | 874 | Ogre merchant | 2528,3048,0 | Trade |
 | 875 | Ogre trader | 2513,3034,0 | Trade |
 | 876 | Ogre trader | 2525,3043,0 | Trade |
@@ -117,7 +121,6 @@ unchanged.
 | 7601 | Reggie | 1697,5605,0 | Trade |
 | 5780 | Reldak | 2722,5313,0 | Trade |
 | 2306 | Richard | 2646,3364,0 | Trade |
-| 1783 | Richard | 3099,3519,0 | Trade |
 | 4518 | Rimae Sirsalis | 2104,3907,0 | Trade |
 | 592 | Roachey | 2588,3405,0 | Trade |
 | 1042 | Roavar | 3493,3471,0 | Trade |
@@ -125,7 +128,6 @@ unchanged.
 | 3205 | Romily Weaklax | 3139,3448,0 | Trade |
 | 1038 | Rufus | 3507,3496,0 | Trade |
 | 3920 | Runa | 2528,10259,0 | Trade |
-| 1787 | Sam | 3046,3628,0 | Trade |
 | 2152 | Santiri | 2830,10230,0 | Trade |
 | 2153 | Saro | 2827,10199,0 | Trade |
 | 3038 | Seddu | 3407,2926,0 | Trade |
@@ -134,7 +136,6 @@ unchanged.
 | 551 | Shopkeeper | 3203,3397,0 | Trade |
 | 933 | Siegfried Erkle | 2725,3381,2 | Trade |
 | 1282 | Sigmund The Merchant | 2641,3680,0 | Trade |
-| 1786 | Simon | 3236,3600,0 | Trade |
 | 605 | Sir Vyvin | 2983,3335,2 | Trade |
 | 1303 | Skulgrimen | 2663,3694,0 | Trade |
 | 3162 | Smith | 3689,2954,0 | Trade |
@@ -158,5 +159,4 @@ unchanged.
 | 5956 | Void Knight | 2652,2660,0 | Exchange |
 | 3789 | Void Knight | 2653,2652,0 | Exchange |
 | 3788 | Void Knight | 2658,2647,0 | Exchange |
-| 1778 | William | 3218,3879,0 | Trade |
 | 589 | Zenesha | 2660,3291,0 | Trade |
