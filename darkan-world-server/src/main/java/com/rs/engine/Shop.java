@@ -43,6 +43,7 @@ import static com.rs.engine.variables.VarPlayer.shopfreebie;
 public class Shop {
 
 	private static final int MAIN_STOCK_ITEMS_KEY = 0;
+	private static final int PRICE_LAYER = 23;
 	private static final int NOTED_BUTTON = 52;
 	private static final int NOTED_LABEL = 53;
 	private static final String BUY_NOTED = "shop_buy_noted";
@@ -259,7 +260,7 @@ public class Shop {
 		sendNotedMode(player);
 		sendInventory(player);
 		player.getTempAttribs().setB("shop_buying", true);
-		WorldTasks.delay(1, () -> sendCustomPrices(player));
+		sendCustomPricesAfterRedraw(player);
 	}
 
 	protected boolean supportsNotedPurchases() {
@@ -278,6 +279,32 @@ public class Shop {
 		return item == null ? null : item.getItem();
 	}
 
+	/**
+	 * The client draws default prices whenever the shop opens or its stock changes, after handling every
+	 * packet sent that tick. Custom prices only last if sent on the next tick, so hide the numbers until then.
+	 */
+	private void sendCustomPricesAfterRedraw(Player player) {
+		boolean customPrices = hasCustomPrices();
+		player.getPackets().setIFHidden(1265, PRICE_LAYER, customPrices);
+		if (!customPrices)
+			return;
+		WorldTasks.delay(0, () -> {
+			if (player.getTempAttribs().<Shop>getO("Shop") != this)
+				return;
+			sendCustomPrices(player);
+			player.getPackets().setIFHidden(1265, PRICE_LAYER, false);
+		});
+	}
+
+	private boolean hasCustomPrices() {
+		if (isGeneralStore() && currency == 995)
+			return true;
+		for (ShopItem item : mainStock)
+			if (item != null && item.getCustomPrice() > 0)
+				return true;
+		return false;
+	}
+
 	public void sendCustomPrices(Player player) {
 		if (player.getTempAttribs().<Shop>getO("Shop") != this)
 			return;
@@ -285,14 +312,14 @@ public class Shop {
 			for (int i = 0; i < getStoreSize(); i++) {
 				ShopItem item = i < mainStock.length ? mainStock[i] : generalStock[i - mainStock.length];
 				if (item != null && (item.getCustomPrice() > 0 || (isGeneralStore() && currency == 995)))
-					player.getPackets().setIFText(1265, 23, i, Utils.kmify(getBuyPrice(item)));
+					player.getPackets().setIFText(1265, PRICE_LAYER, i, Utils.kmify(getBuyPrice(item)));
 			}
 		} else if (isGeneralStore() && currency == 995) {
 			Item[] inventory = player.getInventory().getItems().array();
 			for (int i = 0; i < inventory.length; i++) {
 				Item item = inventory[i];
 				if (item != null && item.getId() != currency && ItemConstants.isTradeable(item))
-					player.getPackets().setIFText(1265, 23, i, Utils.kmify(getSellPrice(item)));
+					player.getPackets().setIFText(1265, PRICE_LAYER, i, Utils.kmify(getSellPrice(item)));
 			}
 		}
 	}
@@ -399,11 +426,8 @@ public class Shop {
 				if (generalStock[i].getItem().getAmount() <= 0)
 					generalStock[i] = null;
 			}
-		if (needRefresh) {
+		if (needRefresh)
 			refreshShop();
-			for (Player player : viewingPlayers)
-				WorldTasks.delay(0, () -> sendCustomPrices(player));
-		}
 	}
 
 	private boolean addItem(int itemId, int quantity) {
@@ -592,7 +616,7 @@ public class Shop {
 			}
 			sendStore(player);
 			player.getPackets().setIFEvents(new IFEvents(620, 25, 0, getStoreSize() * 6).enableRightClickOptions(0,1,2,3,4,5,9));
-			sendCustomPrices(player);
+			sendCustomPricesAfterRedraw(player);
 		}
 	}
 
