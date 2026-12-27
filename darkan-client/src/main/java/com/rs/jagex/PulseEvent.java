@@ -274,6 +274,14 @@ public class PulseEvent extends CacheableNode {
 				break;
 			case IF_SETTEXT: {
 				IComponentDefinitions component = IComponentDefinitions.getDefs((int) value);
+				if (component.idHash == ((1265 << 16) | 53)) {
+					// The server reuses the shop's general-store badge as a button on bot stalls.
+					boolean notedButton = event.string.equals("Noted: On") || event.string.equals("Noted: Off");
+					IComponentDefinitions button = IComponentDefinitions.getDefs((1265 << 16) | 52);
+					button.method1994(0, notedButton ? "Toggle noted purchases" : null);
+					if (button.popupScript != null && button.popupScript.length > 4)
+						button.popupScript[4] = notedButton ? "Toggle buying items as bank notes." : "General stores will buy most items from you.";
+				}
 				if (!event.string.equals(component.text)) {
 					component.text = event.string;
 					IComponentDefinitions.redrawComponent(component);

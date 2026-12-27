@@ -1,0 +1,11 @@
+[
+  {
+    "comment": "Fishing spot (small net and bait)",
+    "npcId": 327,
+    "tile": {
+      "x": 2840,
+      "y": 3431,
+      "plane": 0
+    }
+  }
+]

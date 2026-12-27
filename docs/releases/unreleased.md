@@ -1,5 +1,16 @@
 # Unreleased changes
 
+- Gathering players keep the items they are carrying when the game closes, up to the moment it closes, and bank partly filled loads before selling at the Grand Exchange (#7).
+- Fix gathering players who never left their starting spot, or who stood by the Varrock east gate or the Catherby shore without gathering. They now find long routes across town, teleport out if walled in, and move on from a tree or rock they can't reach (#7).
+- Catherby has a net and bait fishing spot for low-level fishers (#7).
+- Shops with their own prices, including player stalls and general stores, no longer flash an item's default price when opened. Prices also stay correct when stock changes while the shop is open (#7).
+- Some Varrock players now mine at the Varrock East mine (copper, tin and iron) or the Varrock West mine (clay, tin, iron and silver). They restock their lowest ore, move to the other mine when theirs is worked out, and bank at the nearest Varrock bank. Woodcutters on the west side of Varrock now chop near the Varrock West bank and bank there (#7).
+- Some Lumbridge players now fish the River Lum for trout, salmon and pike, or Lumbridge Swamp for shrimp, anchovies, sardines and herring. They pick the spot that refills their lowest stock, climb the castle stairs to bank upstairs, and visit the Grand Exchange by lodestone (#7).
+- Woodcutters unlock Draynor willows at level 30 and Seers' Village maples at level 45. They use the local lodestone for cross-region logging trips, bank what they chop, and bring the stock back to the Grand Exchange (#7).
+- Catherby fishers choose fishing methods based on low stall stock. Unlocked fish appear in the stall, and real catches refill it when banked. Fishers keep training when stock is full (#7).
+- Catherby fishers take their banked catch to the Grand Exchange. For trips between regions, they use the Varrock and Catherby lodestones and walk to their destination (#7).
+- Varrock woodcutters make regular trading visits to the Grand Exchange. Individual gatherer stalls can sell eligible items as bank notes (#7).
+- Varrock woodcutters replenish their log and oak log stalls by gathering what is low. They train when stock is full, adjust prices based on supply, and keep the coins from sales (#7).
 - Give Max his own NPC name and combat level without looking up player highscores (#26).
 - Preserve progress when leaving and rejoining the Elder Kiln egg-hatching scene, and remove its duplicate controller warning at startup (#26).
 - Use the game's native loading artwork without probing the legacy JPEG decoder. Allow the game's native libraries to load and run Netty without deprecated Unsafe memory access (#26).

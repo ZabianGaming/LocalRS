@@ -43,6 +43,10 @@ import static com.rs.engine.variables.VarPlayer.shopfreebie;
 public class Shop {
 
 	private static final int MAIN_STOCK_ITEMS_KEY = 0;
+	private static final int PRICE_LAYER = 23;
+	private static final int NOTED_BUTTON = 52;
+	private static final int NOTED_LABEL = 53;
+	private static final String BUY_NOTED = "shop_buy_noted";
 
 	private static final int MAX_SHOP_ITEMS = 40;
 
@@ -104,7 +108,10 @@ public class Shop {
 				return;
 			int slot = e.getPlayer().getTempAttribs().getI("ShopSelectedSlot");
 			boolean isBuying = e.getPlayer().getTempAttribs().getB("shop_buying");
-			if (e.getComponentId() == 20) {
+			if (e.getComponentId() == NOTED_BUTTON && e.getPacket() == ClientPacket.IF_OP1 && shop.supportsNotedPurchases()) {
+				e.getPlayer().getTempAttribs().setB(BUY_NOTED, !e.getPlayer().getTempAttribs().getB(BUY_NOTED));
+				shop.sendNotedMode(e.getPlayer());
+			} else if (e.getComponentId() == 20) {
 				e.getPlayer().getTempAttribs().setI("ShopSelectedSlot", e.getSlotId());
 				if (e.getPacket() == ClientPacket.IF_OP1)
 					shop.sendInfo(e.getPlayer(), e.getSlotId(), isBuying);
@@ -151,11 +158,13 @@ public class Shop {
 				e.getPlayer().getTempAttribs().setI("shopAmt", 1);
 				e.getPlayer().getPackets().setIFText(1265, 67, String.valueOf(e.getPlayer().getTempAttribs().getI("shopAmt", 0)));
 			} else if (e.getComponentId() == 211) {
-				if ((slot == -1) || (shop.getMainStock() == null) || (slot > shop.getMainStock().length - 1) || (shop.getMainStock()[slot] == null))
+				if (slot < 0)
 					return;
-				if (e.getPlayer().getInventory().getItems().array()[slot] == null)
+				Item selected = isBuying ? shop.getStockItem(slot) : e.getPlayer().getInventory().getItem(slot);
+				if (selected == null)
 					return;
-				e.getPlayer().getTempAttribs().setI("shopAmt", Utils.clampI(isBuying ? shop.getMainStock()[slot].getItem().getAmount() : e.getPlayer().getInventory().getItems().array()[slot].getAmount(), 1, 5000));
+				int max = shop.supportsNotedPurchases() && isBuying ? selected.getAmount() : Utils.clampI(selected.getAmount(), 1, 5000);
+				e.getPlayer().getTempAttribs().setI("shopAmt", max);
 				e.getPlayer().getPackets().setIFText(1265, 67, String.valueOf(e.getPlayer().getTempAttribs().getI("shopAmt", 0)));
 			} else if (e.getComponentId() == 29) {
 				e.getPlayer().getVars().setVar(shop_last_viewed_inventory, 93);
@@ -215,9 +224,13 @@ public class Shop {
 	public void addPlayer(final Player player) {
 		viewingPlayers.add(player);
 		player.getTempAttribs().setO("Shop", this);
+		player.getTempAttribs().removeB(BUY_NOTED);
+		player.getTempAttribs().setI("ShopSelectedSlot", -1);
+		player.getTempAttribs().setI("shopAmt", 1);
 		player.setCloseInterfacesEvent(() -> {
 			viewingPlayers.remove(player);
 			player.getTempAttribs().removeO("Shop");
+			player.getTempAttribs().removeB(BUY_NOTED);
 		});
 		player.getVars().setVar(shop, MAIN_STOCK_ITEMS_KEY);
 		player.getVars().setVar(shopfreebie, -1);
@@ -240,11 +253,56 @@ public class Shop {
 				.enableDepthFlagIgnoring()
 				.enableUseTargetability());
 		player.getPackets().setIFText(1265, 85, name);
-		if (isGeneralStore())
-			player.getPackets().setIFHidden(1265, 52, false);
+		player.getPackets().setIFHidden(1265, NOTED_BUTTON, !supportsNotedPurchases() && !isGeneralStore());
+		player.getPackets().setIFHidden(1265, 4, supportsNotedPurchases());
+		if (supportsNotedPurchases())
+			player.getPackets().setIFRightClickOps(1265, NOTED_BUTTON, -1, -1, 0);
+		sendNotedMode(player);
 		sendInventory(player);
 		player.getTempAttribs().setB("shop_buying", true);
-		WorldTasks.delay(1, () -> sendCustomPrices(player));
+		sendCustomPricesAfterRedraw(player);
+	}
+
+	protected boolean supportsNotedPurchases() {
+		return false;
+	}
+
+	private void sendNotedMode(Player player) {
+		String label = supportsNotedPurchases() ? (player.getTempAttribs().getB(BUY_NOTED) ? "Noted: On" : "Noted: Off") : "General store";
+		player.getPackets().setIFText(1265, NOTED_LABEL, label);
+	}
+
+	private Item getStockItem(int slot) {
+		if (slot < 0 || slot >= getStoreSize())
+			return null;
+		ShopItem item = slot < mainStock.length ? mainStock[slot] : generalStock[slot - mainStock.length];
+		return item == null ? null : item.getItem();
+	}
+
+	/**
+	 * The client draws default prices whenever the shop opens or its stock changes, after handling every
+	 * packet sent that tick. Custom prices only last if sent on the next tick, so hide the numbers until then.
+	 */
+	private void sendCustomPricesAfterRedraw(Player player) {
+		boolean customPrices = hasCustomPrices();
+		player.getPackets().setIFHidden(1265, PRICE_LAYER, customPrices);
+		if (!customPrices)
+			return;
+		WorldTasks.delay(0, () -> {
+			if (player.getTempAttribs().<Shop>getO("Shop") != this)
+				return;
+			sendCustomPrices(player);
+			player.getPackets().setIFHidden(1265, PRICE_LAYER, false);
+		});
+	}
+
+	private boolean hasCustomPrices() {
+		if (isGeneralStore() && currency == 995)
+			return true;
+		for (ShopItem item : mainStock)
+			if (item != null && item.getCustomPrice() > 0)
+				return true;
+		return false;
 	}
 
 	public void sendCustomPrices(Player player) {
@@ -254,14 +312,14 @@ public class Shop {
 			for (int i = 0; i < getStoreSize(); i++) {
 				ShopItem item = i < mainStock.length ? mainStock[i] : generalStock[i - mainStock.length];
 				if (item != null && (item.getCustomPrice() > 0 || (isGeneralStore() && currency == 995)))
-					player.getPackets().setIFText(1265, 23, i, Utils.kmify(getBuyPrice(item)));
+					player.getPackets().setIFText(1265, PRICE_LAYER, i, Utils.kmify(getBuyPrice(item)));
 			}
 		} else if (isGeneralStore() && currency == 995) {
 			Item[] inventory = player.getInventory().getItems().array();
 			for (int i = 0; i < inventory.length; i++) {
 				Item item = inventory[i];
 				if (item != null && item.getId() != currency && ItemConstants.isTradeable(item))
-					player.getPackets().setIFText(1265, 23, i, Utils.kmify(getSellPrice(item)));
+					player.getPackets().setIFText(1265, PRICE_LAYER, i, Utils.kmify(getSellPrice(item)));
 			}
 		}
 	}
@@ -298,11 +356,23 @@ public class Shop {
 			buyQ = maxQuantity;
 		} else if (quantity > buyQ)
 			player.sendMessage("The shop has run out of stock.");
-		if (item.getItem().getDefinitions().isStackable()) {
-			if (player.getInventory().getFreeSlots() < 1) {
+		ItemDefinitions definitions = item.getItem().getDefinitions();
+		int deliveryId = item.getItem().getId();
+		if (supportsNotedPurchases() && player.getTempAttribs().getB(BUY_NOTED) && !definitions.isNoted()) {
+			if (definitions.getCertId() < 0 || !ItemDefinitions.getDefs(definitions.getCertId()).isNoted()) {
+				player.sendMessage("This item has no noted form. Turn off Noted to buy it.");
+				return;
+			}
+			deliveryId = definitions.getCertId();
+			definitions = ItemDefinitions.getDefs(deliveryId);
+		}
+		if (definitions.isStackable()) {
+			int existing = supportsNotedPurchases() ? player.getInventory().getAmountOf(deliveryId) : 0;
+			if (existing == 0 && player.getInventory().getFreeSlots() < 1) {
 				player.sendMessage("Not enough space in your inventory.");
 				return;
 			}
+			buyQ = Math.min(buyQ, Integer.MAX_VALUE - existing);
 		} else {
 			int freeSlots = player.getInventory().getFreeSlots();
 			if (buyQ > freeSlots) {
@@ -312,7 +382,7 @@ public class Shop {
 		}
 		if (buyQ <= 0)
 			return;
-		int purchased = transferPurchase(player, item, buyQ, price);
+		int purchased = transferPurchase(player, item, deliveryId, buyQ, price);
 		if (purchased == 0)
 			return;
 		item.getItem().setAmount(item.getItem().getAmount() - purchased);
@@ -323,7 +393,7 @@ public class Shop {
 		sendInventory(player);
 	}
 
-	protected int transferPurchase(Player player, ShopItem item, int quantity, int unitPrice) {
+	protected int transferPurchase(Player player, ShopItem item, int deliveryId, int quantity, int unitPrice) {
 		int totalPrice = unitPrice * quantity;
 		if (currency == 995)
 			player.getInventory().removeCoins(totalPrice);
@@ -332,7 +402,7 @@ public class Shop {
 		if (item.getItem().getId() == 36 && quantity == 5)
 			player.getInventory().addItem(24170, 1);
 		else
-			player.getInventory().addItem(item.getItem().getId(), quantity);
+			player.getInventory().addItem(deliveryId, quantity);
 		return quantity;
 	}
 
@@ -356,11 +426,8 @@ public class Shop {
 				if (generalStock[i].getItem().getAmount() <= 0)
 					generalStock[i] = null;
 			}
-		if (needRefresh) {
+		if (needRefresh)
 			refreshShop();
-			for (Player player : viewingPlayers)
-				WorldTasks.delay(0, () -> sendCustomPrices(player));
-		}
 	}
 
 	private boolean addItem(int itemId, int quantity) {
@@ -549,7 +616,7 @@ public class Shop {
 			}
 			sendStore(player);
 			player.getPackets().setIFEvents(new IFEvents(620, 25, 0, getStoreSize() * 6).enableRightClickOptions(0,1,2,3,4,5,9));
-			sendCustomPrices(player);
+			sendCustomPricesAfterRedraw(player);
 		}
 	}
 

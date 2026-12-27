@@ -177,11 +177,17 @@ public class Fishing extends PlayerAction {
         return "You manage to catch a " + ItemDefinitions.getDefs(fish.getFishId()).getName().toLowerCase() + ".";
     }
 
+    public static FishingSpot getSpotForOption(int npcId, int option) {
+        FishingSpot[] spots = FISHING_SPOTS.get(npcId);
+        int index = option == 1 ? 0 : option - 2;
+        return spots != null && index >= 0 && index < spots.length ? spots[index] : null;
+    }
+
     public static NPCClickHandler handleFishingSpots = new NPCClickHandler(FISHING_SPOTS.keySet().toArray(), e -> {
         e.getNPC().resetDirection();
-        int op = e.getOpNum() == 1 ? 0 : e.getOpNum() - 2;
-        if (op >= 0 && op < FISHING_SPOTS.get(e.getNPC().getId()).length)
-            e.getPlayer().getActionManager().setAction(new Fishing(FISHING_SPOTS.get(e.getNPC().getId())[op], e.getNPC()));
+        FishingSpot spot = getSpotForOption(e.getNPC().getId(), e.getOpNum());
+        if (spot != null)
+            e.getPlayer().getActionManager().setAction(new Fishing(spot, e.getNPC()));
     });
 
     public static ObjectClickHandler handleBarbarianBed = new ObjectClickHandler(new Object[]{25268}, e -> {

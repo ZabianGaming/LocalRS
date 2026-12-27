@@ -1,6 +1,9 @@
 package com.rs.game.content.world.npcs
 
 import com.rs.cache.loaders.EnumDefinitions
+import com.rs.engine.pathfinder.PathFinder
+import com.rs.engine.pathfinder.WorldCollision
+import com.rs.engine.pathfinder.addSteps
 import com.rs.game.World
 import com.rs.game.content.world.areas.wilderness.WildernessController
 import com.rs.game.tasks.WorldTasks
@@ -52,11 +55,19 @@ internal fun safeSimulatedPlayerTile(preferred: Tile, seed: Int, maxRadius: Int 
     return null
 }
 
+/** Walks routes that leave the ordinary 128-tile search area, such as a trip across Varrock. */
+internal fun Player.walkLongRoute(target: Tile) {
+    val route = PathFinder(flags = WorldCollision.allFlags, useRouteBlockerFlags = true, searchMapSize = 256)
+        .findPath(x, y, target.x, target.y, plane, collision = collisionStrategy, maxTurns = 32)
+    if (route.success) addSteps(this, route, true, 32)
+}
+
 /** A real, server-controlled Player entity with no attached game client. */
 class SimulatedPlayerBot(val definition: SimulatedPlayerDefinition) : Player(simulatedPlayerAccount(definition.name)) {
     val personality = personalityFor(definition)
     private val seed = definition.name.hashCode().let { if (it == Int.MIN_VALUE) 0 else abs(it) }
     internal val routineKind = BotRoutineKind.forBot(definition, seed)
+    internal val fishStock = if (routineKind == BotRoutineKind.FISHING) FishStock.forLocation(definition.location) else null
     private var home = Tile.of(definition.x, definition.y, definition.plane)
     internal val routine by lazy { BotRoutine(this, home, seed) }
     private val stall by lazy { SimulatedPlayerStall.forBot(this) }
