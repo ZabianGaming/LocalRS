@@ -2,7 +2,9 @@ package com.rs
 
 import com.rs.db.local.LocalAccountStore
 import com.rs.db.local.LocalCharacters
+import com.rs.game.content.world.npcs.SimulatedPlayerActivityManager
 import com.rs.game.content.world.npcs.simulatedPlayerAccount
+import com.rs.game.tasks.WorldTasks
 import com.rs.net.LocalPeerAccess
 import com.rs.net.guest.GuestSaveLinks
 import java.io.File
@@ -11,6 +13,8 @@ import java.net.InetAddress
 import java.net.Socket
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.function.BiFunction
 import java.util.function.BooleanSupplier
 import java.util.function.Consumer
@@ -84,7 +88,7 @@ object SinglePlayerLauncher {
             waitForWorld(Settings.getConfig().worldInfo.port())
             Runtime.getRuntime().addShutdownHook(Thread({
                 try {
-                    Launcher.saveFilesSync()
+                    saveBeforeClosing()
                 } catch (_: Throwable) {
                     // The 30-second autosave remains the fallback if shutdown is abrupt.
                 }
@@ -96,7 +100,7 @@ object SinglePlayerLauncher {
                     .getMethod("configure", BooleanSupplier::class.java, Runnable::class.java)
                     .invoke(null, BooleanSupplier { LocalPeerAccess.invitedAddress().isNotEmpty() }, Runnable {
                         check(LocalPeerAccess.invitedAddress().isEmpty()) { "Stop hosting before restarting." }
-                        Launcher.saveFilesSync()
+                        saveBeforeClosing()
                         awaitUpdateWindow()
                         exitProcess(RESTART_FOR_UPDATE)
                     })
@@ -119,6 +123,21 @@ object SinglePlayerLauncher {
             runCatching { startup.getMethod("showFailure", String::class.java).invoke(null, stage) }
             exitProcess(1)
         }
+    }
+
+    /** The world is still ticking here, so bots are recorded on its thread before the files are written. */
+    private fun saveBeforeClosing() {
+        val recorded = CountDownLatch(1)
+        WorldTasks.delay(0) {
+            try {
+                SimulatedPlayerActivityManager.saveAll()
+            } finally {
+                recorded.countDown()
+            }
+        }
+        // A stalled world must not stop the game closing. The last periodic record is saved instead.
+        recorded.await(2, TimeUnit.SECONDS)
+        Launcher.saveFilesSync()
     }
 
     private fun configureCharacterMenu() {

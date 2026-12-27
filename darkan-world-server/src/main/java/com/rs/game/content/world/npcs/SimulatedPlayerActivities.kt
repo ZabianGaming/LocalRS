@@ -595,7 +595,10 @@ object SimulatedPlayerActivityManager {
     }
 
     private fun saveRealProgress(bot: SimulatedPlayerBot) {
-        if (bot.tickCounter % 20L != 0L) return
+        if (bot.tickCounter % 20L == 0L) recordProgress(bot)
+    }
+
+    private fun recordProgress(bot: SimulatedPlayerBot) {
         recordCarriedItems(bot)
         val state = progress.getOrPut(bot.username.lowercase()) { SavedBotProgress(statGeneration = 2) }
         var changed = false
@@ -837,6 +840,12 @@ object SimulatedPlayerActivityManager {
         if (!loaded || !dirty) return
         World.data.attribs.setO<String>(PROGRESS_ATTR, gson.toJson(progress, progressType))
         dirty = false
+    }
+
+    /** Records every bot's current items and XP. Call on the world thread, between bot actions. */
+    fun saveAll() {
+        SimulatedPlayerPopulationManager.activeBots().filterNot { it.routineKind.isSocial }.forEach(::recordProgress)
+        flush()
     }
 
     fun onBotFinished() {
