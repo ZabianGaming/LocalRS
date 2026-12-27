@@ -32,7 +32,9 @@ private data class SavedBotProgress(
     var actions: Long = 0,
     var statGeneration: Int = 2,
     val bankedItems: MutableMap<Int, Int>? = mutableMapOf(),
-    var coins: Long = 0
+    var coins: Long = 0,
+    // Null in saves made before unbanked loads were kept.
+    var carriedItems: Map<Int, Int>? = null
 )
 
 private data class ActivityGroup(
@@ -47,6 +49,8 @@ private data class BotActivity(val skill: Int, val name: String, val animation: 
 
 /** Gives headless players visible routines, persistent XP, and stable regional training groups. */
 object SimulatedPlayerActivityManager {
+    private const val APPROACH_LIMIT_TICKS = 60L
+    private const val AVOID_TARGET_TICKS = 300L
     private const val PROGRESS_ATTR = "simulatedPlayerProgressV1"
     private const val PLAYER_JOINED_KEY = "singleRsJoinedActivityGroup"
     private const val PLAYER_GROUP_NAME_KEY = "singleRsOwnedActivityGroup"
@@ -63,6 +67,9 @@ object SimulatedPlayerActivityManager {
     private val soloAnchors = mutableMapOf<String, Tile>()
     private val activeTaskDescriptions = mutableMapOf<String, String>()
     private val failedMovementAttempts = mutableMapOf<String, Int>()
+    private val approachStarted = mutableMapOf<String, Long>()
+    private val approachTargets = mutableMapOf<String, Tile>()
+    private val avoidedTargets = mutableMapOf<String, Pair<Tile, Long>>()
     private var loaded = false
     private var dirty = false
     private var lastSaveTick = 0L
@@ -148,6 +155,23 @@ object SimulatedPlayerActivityManager {
             if (id >= 0 && amount > 0)
                 bot.bank.addItem(Item(id, amount), false)
         }
+        if (gathers(bot)) state.carriedItems?.forEach { (id, amount) ->
+            if (id >= 0 && amount > 0) bot.inventory.addItem(id, amount)
+        }
+    }
+
+    private fun gathers(bot: SimulatedPlayerBot): Boolean = when (bot.routineKind) {
+        BotRoutineKind.WOODCUTTING, BotRoutineKind.FISHING, BotRoutineKind.MINING -> true
+        else -> false
+    }
+
+    private fun recordCarriedItems(bot: SimulatedPlayerBot) {
+        if (!gathers(bot)) return
+        val state = progress.getOrPut(bot.username.lowercase()) { SavedBotProgress(statGeneration = 2) }
+        val carried = bot.inventory.items.array().filterNotNull().groupingBy { it.id }.fold(0) { sum, item -> sum + item.amount }
+        if (carried == state.carriedItems.orEmpty()) return
+        state.carriedItems = carried
+        dirty = true
     }
 
     fun initialize(bots: List<SimulatedPlayerBot>) {
@@ -159,6 +183,9 @@ object SimulatedPlayerActivityManager {
         soloAnchors.clear()
         activeTaskDescriptions.clear()
         failedMovementAttempts.clear()
+        approachStarted.clear()
+        approachTargets.clear()
+        avoidedTargets.clear()
         val size = SimulatedPlayerPopulationManager.activitySettings.groupSize.coerceIn(2, 8)
         val labels = listOf("Adventurers", "Training Crew", "Regulars", "Wayfarers", "Skill Team", "Raid Friends")
         val regionalGroups = bots.filterNot { it.routineKind.isSocial }
@@ -197,6 +224,24 @@ object SimulatedPlayerActivityManager {
         Logger.info(javaClass, "initialize", "Organized ${bots.size} simulated players into ${groups.values.distinct().size} activity groups and ${soloActivities.size} solo routines")
     }
 
+    /** Drops a walk to a tree, rock or door that has gone on too long, and avoids that target for a while. */
+    private fun abandonStalledApproach(bot: SimulatedPlayerBot, key: String) {
+        if (!bot.hasRouteEvent()) {
+            approachStarted.remove(key)
+            return
+        }
+        val started = approachStarted.getOrPut(key) { bot.tickCounter }
+        if (bot.tickCounter - started < APPROACH_LIMIT_TICKS) return
+        bot.setRouteEvent(null)
+        bot.resetWalkSteps()
+        approachStarted.remove(key)
+        activeTaskDescriptions.remove(key)
+        approachTargets.remove(key)?.let { avoidedTargets[key] = it to bot.tickCounter + AVOID_TARGET_TICKS }
+    }
+
+    private fun avoids(bot: SimulatedPlayerBot, tile: Tile): Boolean =
+        avoidedTargets[bot.username.lowercase()]?.let { (avoided, until) -> avoided == tile && bot.tickCounter < until } == true
+
     fun controlsMovement(bot: SimulatedPlayerBot): Boolean =
         SimulatedPlayerPopulationManager.activitySettings.enabled &&
             (bot.routineKind != BotRoutineKind.LOCAL || groups.containsKey(bot.username.lowercase()) ||
@@ -206,6 +251,7 @@ object SimulatedPlayerActivityManager {
         val settings = SimulatedPlayerPopulationManager.activitySettings
         if (!settings.enabled || bot.inCombat()) return
         val key = bot.username.lowercase()
+        abandonStalledApproach(bot, key)
         if (bot.actionManager.action != null || bot.interactionManager.interaction != null || bot.hasRouteEvent()) {
             saveRealProgress(bot)
             maybeSave(settings)
@@ -451,10 +497,11 @@ object SimulatedPlayerActivityManager {
         val level = bot.skills.getLevelForXp(Skills.WOODCUTTING)
         val tree = closestObject(bot) { obj ->
             val type = TreeType.forObject(bot, obj)
-            type != null && type.level <= level && (allowedTrees == null || type in allowedTrees)
+            type != null && type.level <= level && (allowedTrees == null || type in allowedTrees) && !avoids(bot, obj.tile)
         } ?: return false
         if (!bot.inventory.containsItem(1351)) bot.inventory.addItem(1351)
         activeTaskDescriptions[bot.username.lowercase()] = "woodcutting at ${tree.definitions.name}"
+        approachTargets[bot.username.lowercase()] = tree.tile
         ObjectHandler.handleOption1(bot, tree)
         return true
     }
@@ -462,10 +509,12 @@ object SimulatedPlayerActivityManager {
     private fun tryMining(bot: SimulatedPlayerBot, allowedRocks: List<RockType>? = null): Boolean {
         val rock = closestObject(bot) { obj ->
             val type = rockType(obj.definitions.name)
-            type != null && type.level <= bot.skills.getLevelForXp(Skills.MINING) && (allowedRocks == null || type in allowedRocks)
+            type != null && type.level <= bot.skills.getLevelForXp(Skills.MINING) && (allowedRocks == null || type in allowedRocks) &&
+                !avoids(bot, obj.tile)
         } ?: return false
         if (!bot.inventory.containsItem(1265)) bot.inventory.addItem(1265)
         activeTaskDescriptions[bot.username.lowercase()] = "mining at ${rock.definitions.name}"
+        approachTargets[bot.username.lowercase()] = rock.tile
         ObjectHandler.handleOption1(bot, rock)
         return true
     }
@@ -547,6 +596,7 @@ object SimulatedPlayerActivityManager {
 
     private fun saveRealProgress(bot: SimulatedPlayerBot) {
         if (bot.tickCounter % 20L != 0L) return
+        recordCarriedItems(bot)
         val state = progress.getOrPut(bot.username.lowercase()) { SavedBotProgress(statGeneration = 2) }
         var changed = false
         for (skill in 0 until Skills.SIZE) {
@@ -580,6 +630,8 @@ object SimulatedPlayerActivityManager {
             deposited = true
         }
         if (!deposited) return
+        // Save both sides of the deposit together, so a restart cannot duplicate or lose the load.
+        recordCarriedItems(bot)
         flush()
         bot.refreshStallStock()
     }

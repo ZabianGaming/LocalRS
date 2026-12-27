@@ -1,6 +1,9 @@
 package com.rs.game.content.world.npcs
 
 import com.rs.cache.loaders.EnumDefinitions
+import com.rs.engine.pathfinder.PathFinder
+import com.rs.engine.pathfinder.WorldCollision
+import com.rs.engine.pathfinder.addSteps
 import com.rs.game.World
 import com.rs.game.content.world.areas.wilderness.WildernessController
 import com.rs.game.tasks.WorldTasks
@@ -50,6 +53,13 @@ internal fun safeSimulatedPlayerTile(preferred: Tile, seed: Int, maxRadius: Int 
         }
     }
     return null
+}
+
+/** Walks routes that leave the ordinary 128-tile search area, such as a trip across Varrock. */
+internal fun Player.walkLongRoute(target: Tile) {
+    val route = PathFinder(flags = WorldCollision.allFlags, useRouteBlockerFlags = true, searchMapSize = 256)
+        .findPath(x, y, target.x, target.y, plane, collision = collisionStrategy, maxTurns = 32)
+    if (route.success) addSteps(this, route, true, 32)
 }
 
 /** A real, server-controlled Player entity with no attached game client. */

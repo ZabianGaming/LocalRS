@@ -1,5 +1,8 @@
 # Unreleased changes
 
+- Gathering players keep the items they are carrying when the game closes, and bank partly filled loads before selling at the Grand Exchange (#7).
+- Fix gathering players who never left their starting spot, or who stood by the Varrock east gate or the Catherby shore without gathering. They now find long routes across town, teleport out if walled in, and move on from a tree or rock they can't reach (#7).
+- Catherby has a net and bait fishing spot for low-level fishers (#7).
 - Shops with their own prices, including player stalls and general stores, no longer flash an item's default price when opened. Prices also stay correct when stock changes while the shop is open (#7).
 - Some Varrock players now mine at the Varrock East mine (copper, tin and iron) or the Varrock West mine (clay, tin, iron and silver). They restock their lowest ore, move to the other mine when theirs is worked out, and bank at the nearest Varrock bank. Woodcutters on the west side of Varrock now chop near the Varrock West bank and bank there (#7).
 - Some Lumbridge players now fish the River Lum for trout, salmon and pike, or Lumbridge Swamp for shrimp, anchovies, sardines and herring. They pick the spot that refills their lowest stock, climb the castle stairs to bank upstairs, and visit the Grand Exchange by lodestone (#7).

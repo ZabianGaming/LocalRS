@@ -1,5 +1,6 @@
 package com.rs.game.content.world.npcs
 
+import com.rs.engine.pathfinder.routeEntityToTile
 import com.rs.game.World
 import com.rs.game.content.skills.fishing.FishingSpot
 import com.rs.game.content.skills.magic.LodestoneAction
@@ -13,6 +14,7 @@ import com.rs.lib.game.Tile
 import com.rs.lib.util.Utils
 import com.rs.net.decoders.handlers.ObjectHandler
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.random.Random
 
 internal enum class BotRoutineKind(val isSocial: Boolean = false) {
@@ -202,6 +204,7 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
     private var exchangeLeg = 0
     private var nextExchangeVisit = 150L + seed % 180
     private var climbAttempts = 0
+    private var nextEscape = 0L
 
     fun process(gather: (Int, List<TreeType>) -> Boolean, deposit: () -> Unit, clearSurplus: () -> Unit) {
         if (exchange != null) {
@@ -219,11 +222,12 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
                 if (bot.inventory.freeSlots < 4) {
                     advance(Stop.BANK)
                 } else if (exchangeVisitDue(tick)) {
-                    startExchangeVisit()
+                    // Bank a partly filled load first, so it is for sale during the visit.
+                    if (saleProducts.any { bot.inventory.containsItem(it) }) advance(Stop.BANK) else startExchangeVisit()
                 } else if (!chooseGatheringSite() || !reachWorkRegion() || !reachPlane(work.plane)) {
                     return
-                } else if (Utils.getDistance(bot.tile, work) > 12) {
-                    if (!walkTo(siteApproach(work))) rest()
+                } else if (!atWorkSite()) {
+                    if (!walkTo(siteApproach(work))) escapeOrRest()
                 } else if (gather(gatheringSkill ?: return, refillTree?.let(::listOf) ?: woodcuttingSite.trees)) {
                     failures = 0
                 } else if (++failures >= 4) {
@@ -247,7 +251,7 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
                         (bot.bank.getItem(restocked)?.amount ?: 0) > before
                     if (remoteRestock || exchangeVisitDue(tick)) startExchangeVisit() else rest()
                 } else if (!walkTo(siteApproach(bank))) {
-                    rest()
+                    escapeOrRest()
                 }
             }
             Stop.REST -> {
@@ -336,6 +340,36 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
         exchangeLeg = if (BotTravelRegion.VARROCK.canWalkFrom(bot.tile))
             exchangeRoute.indices.minBy { Utils.getDistance(bot.tile, exchangeRoute[it]) } else 0
         advance(Stop.TO_EXCHANGE)
+    }
+
+    /** A site behind a wall is only reached once the walk around it is short. */
+    private fun atWorkSite(): Boolean {
+        if (bot.plane != work.plane || Utils.getDistance(bot.tile, work) > 12) return false
+        val route = routeEntityToTile(bot, work)
+        if (!route.success) return false
+        var steps = 0
+        var x = bot.x
+        var y = bot.y
+        for (corner in route.coords) {
+            steps += maxOf(abs(corner.x - x), abs(corner.y - y))
+            x = corner.x
+            y = corner.y
+        }
+        return steps <= 20
+    }
+
+    /** Uses the home teleport when the bot is walled in, instead of retrying the same walk forever. */
+    private fun escapeOrRest() {
+        val region = workRegion
+        val tick = bot.tickCounter
+        if (region == null || tick < nextEscape) {
+            rest()
+            return
+        }
+        nextEscape = tick + 500
+        failures = 0
+        previousTile = null
+        castLodestone(region)
     }
 
     private fun reachWorkRegion(): Boolean = workRegion?.let(::reachRegion) ?: true
@@ -447,11 +481,15 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
 
     private fun reachRegion(region: BotTravelRegion): Boolean {
         if (region.canWalkFrom(bot.tile)) return true
+        castLodestone(region)
+        return false
+    }
+
+    private fun castLodestone(region: BotTravelRegion) {
         if (!bot.unlockedLodestone(region.lodestone)) bot.unlockLodestone(region.lodestone, null)
         bot.actionManager.setAction(LodestoneAction(region.lodestone.tile))
         // The activity manager waits for the cast and arrival to finish. Back off if it is interrupted.
         nextAction = bot.tickCounter + 30
-        return false
     }
 
     private fun walkExchangeLeg(direction: Int): Boolean {
@@ -491,7 +529,7 @@ internal class BotRoutine(private val bot: SimulatedPlayerBot, private val home:
         previousTile = current
         if (failures >= 4) return false
         val target = safeSimulatedPlayerTile(destination, seed + failures, 2)
-        if (target != null) bot.calcFollow(target, 32, true)
+        if (target != null) bot.walkLongRoute(target)
         return true
     }
 
