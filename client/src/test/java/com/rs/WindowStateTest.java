@@ -38,6 +38,18 @@ public final class WindowStateTest {
 
 			Files.writeString(file, "x=12\ny=oops\n");
 			check(WindowState.load(file) == null, "An unreadable file is ignored");
+
+			System.clearProperty("darkan.save.path");
+			System.setProperty("user.home", temporary.toString());
+			Path legacy = temporary.resolve(".darkanrs/window.properties");
+			WindowState.save(legacy, new WindowState(onSecondary, true));
+			Path standalone = WindowState.file();
+			check(standalone.equals(temporary.resolve(".localrs/window.properties")), "Standalone writes to the LocalRS profile");
+			WindowState recovered = WindowState.loadSaved(standalone);
+			check(recovered != null && recovered.maximized && recovered.bounds.equals(onSecondary), "Legacy window placement is restored");
+			WindowState.save(standalone, new WindowState(primary, false));
+			check(WindowState.loadSaved(standalone).bounds.equals(primary), "LocalRS window placement takes precedence");
+			check(WindowState.load(legacy).bounds.equals(onSecondary), "Legacy window placement is preserved");
 			System.out.println("Window size, position, maximized state and off-screen fallback passed");
 		} finally {
 			try (var files = Files.walk(temporary)) {

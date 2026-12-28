@@ -90,6 +90,41 @@ public final class ClientPreferencesTest {
 			Files.write(profile.resolve("preferences.dat"), new byte[] {27, 0});
 			check(FixedTileStrategy.method12791().restoreGraphicsSetupStatus(varcs), "Unreadable graphics preferences reset the setup status");
 			check(varcs[GamePreferences.GRAPHICS_SETUP_STATUS_VARC] == -1, "Setup is offered if saved graphics are unavailable");
+
+			System.clearProperty("darkan.save.path");
+			Engine.aFile3264 = Files.createDirectory(temporary.resolve("empty-cache")).toFile();
+			Path legacyDirectory = Files.createDirectories(temporary.resolve(".darkanrs/caches"));
+			Class514.INSTANCE_NUMBER = 33;
+			Path legacyPreferences = legacyDirectory.resolve("dk_darkan_preferences_rc.dat");
+			Files.write(legacyPreferences, original);
+			check(Arrays.equals(ClientPreferenceFiles.read(""), original), "Standalone reads the legacy RC preferences");
+			Path standalone = temporary.resolve(".localrs/preferences.dat");
+			check(Arrays.equals(Files.readAllBytes(standalone), original), "Legacy settings are copied into the LocalRS profile");
+			Files.write(standalone, customSettings);
+			check(Arrays.equals(ClientPreferenceFiles.read(""), customSettings), "LocalRS preferences take precedence");
+			check(Arrays.equals(Files.readAllBytes(legacyPreferences), original), "Legacy preferences keep their original bytes");
+
+			Path cacheSource = Files.createDirectory(temporary.resolve("old-custom-cache"));
+			Path previousCache = Files.createDirectory(temporary.resolve("older-cache"));
+			Path untouched = Files.writeString(previousCache.resolve("legacy-marker"), "keep");
+			ByteBuf locator = new ByteBuf(1000);
+			locator.writeByte(3);
+			locator.writeByte(1);
+			locator.method13071(cacheSource.toString());
+			locator.method13071(previousCache.toString());
+			byte[] locatorBytes = Arrays.copyOf(locator.buffer, locator.index);
+			Path oldLocator = Files.write(legacyDirectory.resolve("dk_cl_darkan_live.dat"), locatorBytes);
+			client engine = new client();
+			check(engine.method4657(Game.LOCAL_RS.name, "live", 0).toPath().equals(cacheSource), "Legacy cache location is reused");
+			Path newLocator = temporary.resolve(".localrs/caches/localrs_cl_localrs_live.dat");
+			check(Files.isRegularFile(newLocator), "Cache pointer is saved in the LocalRS profile");
+			check(Arrays.equals(Files.readAllBytes(oldLocator), locatorBytes), "Legacy locator is read without rewriting it");
+			check(Files.isRegularFile(untouched), "Files from a legacy secondary cache are left in place");
+			Files.write(newLocator, new byte[] {3, 0});
+			check(engine.method4657(Game.LOCAL_RS.name, "live", 0).toPath().equals(cacheSource), "An unreadable new pointer falls back to the old locator");
+			Files.move(oldLocator, oldLocator.resolveSibling("old-locator-backup"));
+			check(engine.method4657(Game.LOCAL_RS.name, "live", 0).toPath().equals(cacheSource), "The new pointer works without the old locator");
+			check(engine.method4657(Game.LOCAL_RS.name, "live", 1).toPath().equals(temporary.resolve(".localrs/caches1/localrs/live")), "Fresh caches use the new directory names");
 			System.out.println("Graphics settings, setup state, legacy migration and release updates passed");
 		} finally {
 			client.LOBBY_CONNECTION_CONTEXT.pinger.finishPingRequest();

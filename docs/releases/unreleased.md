@@ -1,5 +1,6 @@
 # Unreleased changes
 
+- New standalone client profiles use `.localrs`. Existing cache locations, graphics preferences, and window settings can still be read from legacy profiles (#25).
 - Launch settings now use the `localrs.*` prefix, with support for existing `darkan.*` flags and updater rollback to older builds (#25).
 - Use LocalRS source build names, remove retired upstream deployment and support links, and preserve support for existing release layouts and source-checkout caches (#25).
 - Use Single RS 2012 in welcome messages and window titles, give Tutorial Island directions that fit the mainland arrival, and remove obsolete service prompts and the Voter title listing (#25).

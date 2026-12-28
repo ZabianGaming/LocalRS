@@ -441,6 +441,16 @@ on Linux, Windows, and Intel macOS. A gameplay check requires a complete cache.
 | `saves/` | Local characters and persistent world data |
 | `docs/` | Maintainer docs, release notes, and project website |
 
+Standalone client profiles now use `.localrs` in the user's home directory.
+The client still reads preferences and cache location records from `.darkanrs`,
+and continues using an existing cache at its current location. Packaged installs
+store client preferences with their shared saves.
+
+Hosted worlds continue to use the database named by `mongoDbName` in their world
+configuration. The default remains `darkan-server` for existing installations.
+If you want to rename a hosted database, migrate its data and update
+`mongoDbName` together.
+
 ## License and attribution
 
 Single RS 2012 is distributed under the GNU General Public License v3.0. It is a

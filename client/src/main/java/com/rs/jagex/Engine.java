@@ -12,7 +12,9 @@ import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.RandomAccessFile;
+import java.nio.file.Files;
 
 public abstract class Engine implements Interface24, Runnable, FocusListener, WindowListener {
 
@@ -388,87 +390,89 @@ public abstract class Engine implements Interface24, Runnable, FocusListener, Wi
 				throw new RuntimeException("Unable to create offline cache directory: " + offlineCache);
 			return offlineCache;
 		}
-		String str_5 = i_3 == 0 ? "" : "" + i_3;
-		Canvas_Sub1.aFile9453 = new File(Class110.aString1103 + File.separatorChar + Loader.CACHE_DIR, "dk_cl_" + string_1 + "_" + string_2 + str_5 + ".dat");
-		String string_6 = null;
-		String string_7 = null;
-		boolean bool_8 = false;
-		int i_10;
-		File file_22;
-		if (Canvas_Sub1.aFile9453.exists()) {
-			try {
-				Class442 class442_9 = new Class442(Canvas_Sub1.aFile9453, 10000L);
-				ByteBuf rsbytebuffer_11;
-				for (rsbytebuffer_11 = new ByteBuf((int) class442_9.method7388()); rsbytebuffer_11.index < rsbytebuffer_11.buffer.length; rsbytebuffer_11.index += i_10) {
-					i_10 = class442_9.method7389(rsbytebuffer_11.buffer, rsbytebuffer_11.index, rsbytebuffer_11.buffer.length - rsbytebuffer_11.index);
-					if (i_10 == -1)
-						throw new IOException();
+		String instance = i_3 == 0 ? "" : Integer.toString(i_3);
+		String cacheGame = Game.LOCAL_RS.name.equals(string_1) ? "localrs" : string_1;
+		Canvas_Sub1.aFile9453 = new File(new File(Class110.aString1103, Loader.CACHE_DIR),
+				"localrs_cl_" + cacheGame + "_" + string_2 + instance + ".dat");
+		CacheLocation location = readCacheLocation(Canvas_Sub1.aFile9453);
+		if (location != null && usableCache(location.directory())) {
+			if (location.previousDirectory() != null) {
+				try {
+					File[] files = location.previousDirectory().listFiles();
+					if (files != null)
+						for (File oldFile : files)
+							if (!oldFile.renameTo(new File(location.directory(), oldFile.getName())))
+								throw new IOException("Could not move " + oldFile);
+				} catch (IOException error) {
+					error.printStackTrace();
 				}
-				rsbytebuffer_11.index = 0;
-				i_10 = rsbytebuffer_11.readUnsignedByte();
-				if (i_10 < 1 || i_10 > 3)
-					throw new IOException("" + i_10);
-				int i_12 = 0;
-				if (i_10 > 1)
-					i_12 = rsbytebuffer_11.readUnsignedByte();
-				if (i_10 <= 2) {
-					string_6 = rsbytebuffer_11.readGJString();
-					if (i_12 == 1)
-						string_7 = rsbytebuffer_11.readGJString();
-				} else {
-					string_6 = rsbytebuffer_11.method13248();
-					if (i_12 == 1)
-						string_7 = rsbytebuffer_11.method13248();
-				}
-				class442_9.method7385();
-			} catch (IOException ioexception_21) {
-				ioexception_21.printStackTrace();
+				method4659(location.directory(), null);
 			}
-			if (string_6 != null) {
-				file_22 = new File(string_6);
-				if (!file_22.exists())
-					string_6 = null;
-			}
-			if (string_6 != null) {
-				file_22 = new File(string_6, "test.dat");
-				if (!method4720(file_22, true))
-					string_6 = null;
-			}
+			return location.directory();
 		}
-		if (string_6 == null && i_3 == 0)
-			label103: for (int i_17 = 0; i_17 < MapSize.aStringArray1077.length; i_17++)
-				for (i_10 = 0; i_10 < Class246.aStringArray3028.length; i_10++) {
-					File file_23 = new File(Class246.aStringArray3028[i_10] + MapSize.aStringArray1077[i_17] + File.separatorChar + string_1 + File.separatorChar);
-					if (file_23.exists() && method4720(new File(file_23, "test.dat"), true)) {
-						string_6 = file_23.toString();
-						bool_8 = true;
-						break label103;
+
+		File defaultCache = new File(Class110.aString1103,
+				Loader.CACHE_DIR + instance + File.separator + cacheGame + File.separator + string_2);
+		if (new File(defaultCache, "main_file_cache.dat2").isFile() && usableCache(defaultCache)) {
+			method4659(defaultCache, null);
+			return defaultCache;
+		}
+
+		File legacyLocator = new File(new File(Class110.aString1103, Loader.LEGACY_CACHE_DIR),
+				"dk_cl_" + string_1 + "_" + string_2 + instance + ".dat");
+		CacheLocation legacy = readCacheLocation(legacyLocator);
+		if (legacy != null && usableCache(legacy.directory())) {
+			// Adopt the location without rewriting the original locator or moving its files.
+			method4659(legacy.directory(), null);
+			return legacy.directory();
+		}
+		File legacyCache = new File(Class110.aString1103,
+				Loader.LEGACY_CACHE_DIR + instance + File.separator + string_1 + File.separator + string_2);
+		if (new File(legacyCache, "main_file_cache.dat2").isFile() && usableCache(legacyCache)) {
+			method4659(legacyCache, null);
+			return legacyCache;
+		}
+		if (i_3 == 0) {
+			for (String cacheDirectory : MapSize.aStringArray1077) {
+				for (String root : Class246.aStringArray3028) {
+					File candidate = new File(root + cacheDirectory, string_1);
+					if (usableCache(candidate)) {
+						method4659(candidate, null);
+						return candidate;
 					}
 				}
-		if (string_6 == null) {
-			string_6 = Class110.aString1103 + File.separatorChar + Loader.CACHE_DIR + str_5 + File.separatorChar + string_1 + File.separatorChar + string_2 + File.separatorChar;
-			bool_8 = true;
-		}
-		if (string_7 != null) {
-			file_22 = new File(string_7);
-			File file_18 = new File(string_6);
-			try {
-				File[] arr_24 = file_22.listFiles();
-				File[] arr_19 = arr_24;
-				for (File file_14 : arr_19) {
-					File file_15 = new File(file_18, file_14.getName());
-					boolean bool_16 = file_14.renameTo(file_15);
-					if (!bool_16)
-						throw new IOException();
-				}
-			} catch (Exception exception_20) {
-				exception_20.printStackTrace();
 			}
-			bool_8 = true;
 		}
-		if (bool_8)
-			method4659(new File(string_6), null);
-		return new File(string_6);
+		method4659(defaultCache, null);
+		return defaultCache;
+	}
+
+	private boolean usableCache(File directory) {
+		return directory.isDirectory() && method4720(new File(directory, "test.dat"), true);
+	}
+
+	private record CacheLocation(File directory, File previousDirectory) {}
+
+	private static CacheLocation readCacheLocation(File locator) {
+		if (!locator.isFile())
+			return null;
+		try (InputStream input = Files.newInputStream(locator.toPath())) {
+			byte[] bytes = input.readNBytes(10001);
+			if (bytes.length == 0 || bytes.length > 10000)
+				throw new IOException("Invalid cache locator size");
+			ByteBuf buffer = new ByteBuf(bytes);
+			int version = buffer.readUnsignedByte();
+			if (version < 1 || version > 3)
+				throw new IOException("Invalid cache locator version: " + version);
+			boolean hasPreviousDirectory = version > 1 && buffer.readUnsignedByte() == 1;
+			String directory = version < 3 ? buffer.readGJString() : buffer.method13248();
+			File previousDirectory = hasPreviousDirectory
+					? new File(version < 3 ? buffer.readGJString() : buffer.method13248()) : null;
+			return new CacheLocation(new File(directory), previousDirectory);
+		} catch (IOException | RuntimeException error) {
+			System.err.println("Ignoring unreadable cache locator " + locator + ": " + error);
+			return null;
+		}
 	}
 
 	public boolean method4658(File file_1) {
@@ -484,6 +488,7 @@ public abstract class Engine implements Interface24, Runnable, FocusListener, Wi
 
 	void method4659(File file_1, File file_2) {
 		try {
+			Files.createDirectories(Canvas_Sub1.aFile9453.toPath().getParent());
 			Class442 class442_4 = new Class442(Canvas_Sub1.aFile9453, 10000L);
 			ByteBuf rsbytebuffer_5 = new ByteBuf(500);
 			rsbytebuffer_5.writeByte(3);

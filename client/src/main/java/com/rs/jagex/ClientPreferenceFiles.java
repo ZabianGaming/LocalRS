@@ -27,7 +27,7 @@ final class ClientPreferenceFiles {
 		byte[] data = readFile(cached);
 		if (data == null && Class110.aString1103 != null) {
 			String instance = Class514.INSTANCE_NUMBER == 33 ? "_rc" : Class514.INSTANCE_NUMBER == 34 ? "_wip" : "";
-			Path legacy = Path.of(Class110.aString1103, Loader.CACHE_DIR,
+			Path legacy = Path.of(Class110.aString1103, Loader.LEGACY_CACHE_DIR,
 					"dk_" + client.CURRENT_GAME.name + "_preferences" + suffix + instance + ".dat");
 			data = readFile(legacy);
 		}
@@ -51,9 +51,11 @@ final class ClientPreferenceFiles {
 
 	private static Path path(String suffix) {
 		String saves = RuntimeProperties.get("save.path");
-		if (saves == null || saves.isBlank())
-			return cachePath(suffix);
-		return Path.of(saves, "client-preferences", "preferences" + suffix + ".dat");
+		if (saves != null && !saves.isBlank())
+			return Path.of(saves, "client-preferences", "preferences" + suffix + ".dat");
+		if (Class110.aString1103 != null)
+			return Path.of(Class110.aString1103, Loader.HOME_DIR, "preferences" + suffix + ".dat");
+		return cachePath(suffix);
 	}
 
 	private static byte[] readFile(Path file) throws IOException {

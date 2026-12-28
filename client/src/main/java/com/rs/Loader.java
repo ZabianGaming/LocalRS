@@ -15,8 +15,10 @@ import java.net.URL;
 import java.util.Properties;
 
 public class Loader extends Panel implements ImageObserver, MenuContainer, Serializable, Accessible {
-	public static final String HOME_DIR = ".darkanrs";
+	public static final String HOME_DIR = ".localrs";
 	public static final String CACHE_DIR = HOME_DIR + File.separatorChar + "caches";
+	public static final String LEGACY_HOME_DIR = ".darkanrs";
+	public static final String LEGACY_CACHE_DIR = LEGACY_HOME_DIR + File.separatorChar + "caches";
 	public static final String OFFLINE_CACHE_PATH = RuntimeProperties.get("cache.path", "");
 	private static final long serialVersionUID = 1L;
 

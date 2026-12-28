@@ -41,7 +41,7 @@ public final class WindowState {
 	/** Applies the saved state before the frame is shown and keeps it updated until the game exits. */
 	public static void install(JFrame frame) {
 		Path file = file();
-		WindowState saved = load(file);
+		WindowState saved = loadSaved(file);
 		Rectangle restored = saved == null ? null : restoredBounds(saved.bounds, screens());
 		if (restored != null)
 			frame.setBounds(restored);
@@ -94,6 +94,13 @@ public final class WindowState {
 			System.err.println("Ignoring unreadable window state " + file + ": " + error);
 			return null;
 		}
+	}
+
+	static WindowState loadSaved(Path file) {
+		if (file == null || Files.exists(file))
+			return load(file);
+		String home = System.getProperty("user.home");
+		return home == null ? null : load(Path.of(home, Loader.LEGACY_HOME_DIR, FILE_NAME));
 	}
 
 	static void save(Path file, WindowState state) {
