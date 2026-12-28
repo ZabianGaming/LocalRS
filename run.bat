@@ -7,12 +7,13 @@ set "LAUNCH_ARGS="
 if "%~1"=="--help" goto usage
 if exist "%ROOT_DIR%.release-manifest.json" goto packaged_updater
 
-set "WORLD_DIR=%ROOT_DIR%darkan-world-server"
-set "WORLD_JAR=%ROOT_DIR%darkan-world-server\build\libs\world-server-2.0.12-all.jar"
-set "CLIENT_JAR=%ROOT_DIR%darkan-client\build\libs\darkan-client-shaded-1.0.1-all.jar"
-set "CACHE_DIR=%ROOT_DIR%darkan-cache"
+set "WORLD_DIR=%ROOT_DIR%world-server"
+set "WORLD_JAR=%ROOT_DIR%world-server\build\libs\world-server-2.0.12-all.jar"
+set "CLIENT_JAR=%ROOT_DIR%client\build\libs\client-1.0.1-all.jar"
+set "CACHE_DIR=%ROOT_DIR%game-cache"
+if not exist "%CACHE_DIR%\main_file_cache.dat2" if exist "%ROOT_DIR%darkan-cache\main_file_cache.dat2" set "CACHE_DIR=%ROOT_DIR%darkan-cache"
 set "JAVA_BIN=java"
-if exist "%ROOT_DIR%darkan-world-server\.jdk24\bin\java.exe" set "JAVA_BIN=%ROOT_DIR%darkan-world-server\.jdk24\bin\java.exe"
+if exist "%ROOT_DIR%world-server\.jdk24\bin\java.exe" set "JAVA_BIN=%ROOT_DIR%world-server\.jdk24\bin\java.exe"
 if defined JAVA_HOME if exist "%JAVA_HOME%\bin\java.exe" set "JAVA_BIN=%JAVA_HOME%\bin\java.exe"
 
 if exist "%ROOT_DIR%world\world-server.jar" if exist "%ROOT_DIR%client.jar" (
@@ -58,7 +59,7 @@ if not exist "%CLIENT_JAR%" (
   exit /b 1
 )
 if not exist "%CACHE_DIR%\main_file_cache.dat2" (
-  echo The Darkan cache is missing from "%CACHE_DIR%".
+  echo The game cache is missing from "%CACHE_DIR%".
   exit /b 1
 )
 

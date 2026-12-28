@@ -1,0 +1,68 @@
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+
+plugins {
+	application
+	id("com.github.johnrengelman.shadow") version "8.1.1"
+	kotlin("jvm") version("2.2.0")
+}
+
+val worldServerVersion: String = "2.0.12"
+val ktVer: String = "2.2.0"
+
+application {
+	group = "com.localrs"
+	version = worldServerVersion
+	mainClass.set("com.rs.Launcher")
+}
+
+java {
+	toolchain.languageVersion = JavaLanguageVersion.of(24)
+}
+
+repositories {
+	mavenLocal()
+	mavenCentral()
+	maven("https://gitlab.com/api/v4/projects/42379000/packages/maven")
+}
+
+dependencies {
+	implementation("rs.darkan:core:2.0.6")
+
+	testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+	implementation("org.jetbrains.kotlin:kotlin-stdlib:$ktVer")
+	implementation("org.jetbrains.kotlin:kotlin-stdlib-common:$ktVer")
+	implementation("org.jetbrains.kotlin:kotlin-scripting-common:$ktVer")
+	implementation("org.jetbrains.kotlin:kotlin-scripting-jvm:$ktVer")
+	implementation("org.jetbrains.kotlin:kotlin-scripting-jvm-host:$ktVer")
+	implementation("org.jetbrains.kotlin:kotlin-main-kts:$ktVer")
+	implementation("org.jetbrains.kotlin:kotlin-script-runtime:$ktVer")
+	implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.1")
+
+	implementation("org.openjdk.jmh:jmh-core:1.37")
+	implementation("com.google.code.gson:gson:2.12.1")
+	implementation("com.google.guava:guava:33.4.0-jre")
+	implementation("org.mongodb:mongodb-driver-sync:5.3.1")
+	implementation("org.mongodb:mongodb-driver-core:5.3.1")
+	implementation("io.netty:netty-all:4.1.117.Final")
+	implementation("io.undertow:undertow-core:2.3.18.Final")
+	implementation("it.unimi.dsi:fastutil:8.5.15")
+	implementation("com.trivago:fastutil-concurrent-wrapper:0.2.2")
+
+	// TODO: Deprecated. Upstream dead. Replace with unirest
+	implementation("com.squareup.okhttp3:okhttp:4.12.0")
+}
+
+tasks.withType<ShadowJar> {
+	isZip64 = true
+	mergeServiceFiles()
+}
+
+tasks.withType<Jar> {
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.test {
+	useJUnitPlatform()
+}

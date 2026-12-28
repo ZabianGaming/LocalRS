@@ -1,5 +1,6 @@
 # Unreleased changes
 
+- Use LocalRS source build names, remove retired upstream deployment and support links, and preserve support for existing release layouts and source-checkout caches (#25).
 - Use Single RS 2012 in welcome messages and window titles, give Tutorial Island directions that fit the mainland arrival, and remove obsolete service prompts and the Voter title listing (#25).
 - Tutorial Island instructors give gameplay advice without sending players to the old server website (#25).
 - Clean up internal game names while keeping existing client preferences compatible (#25).

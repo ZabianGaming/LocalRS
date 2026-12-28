@@ -1,6 +1,6 @@
 # Issue #25 dialogue review
 
-This review for [issue #25](https://github.com/ZabianGaming/LocalRS/issues/25) is based on the source at `71badcc1`. The two in-game cleanup batches have been applied. The optional launcher packaging row remains open.
+This review for [issue #25](https://github.com/ZabianGaming/LocalRS/issues/25) is based on the source at `71badcc1`. Both in-game cleanup batches and the build and upstream-service cleanup have been applied.
 
 ## Remove whole dialogue boxes
 
@@ -40,7 +40,7 @@ This review for [issue #25](https://github.com/ZabianGaming/LocalRS/issues/25) i
 | Xuan's title shop | Remove the “Voter” listing and its “Voted” requirement. Share the row mapping between the labels and button handler. Characters already using the title keep it until they change or clear it. |
 | Client interface and CS2 text | Preserve the original cache wording and stop opening the obsolete default game website from legacy client actions. |
 | Fullscreen window and client game display name | Use “Single RS 2012 Full Screen” and “Single RS 2012”. The client game ID stays the same. |
-| Optional desktop launcher packaging | Use “Single RS 2012” for display metadata. Check the legacy installer and desktop packages when reviewing their filenames and identifiers. The active launcher error dialog already says “LocalRS Launcher”. |
+| Optional desktop launcher packaging | Retire the old upstream native installers and retain a LocalRS launcher JAR that starts the installed game's launch script. |
 
 The current branch has no server-name reference in `PenguinHASController.kt`. The service-term search found Xuan's title and the two Discord prompts above. The donation dialogue in Draynor describes the in-game Restoration Fund. Keep it, along with dungeon party votes and the in-game voting-hat items.
 

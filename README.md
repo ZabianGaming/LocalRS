@@ -344,7 +344,7 @@ does not overwrite it.
 
 The release configuration is at
 `world/data/npcs/simulated-players.json`. From a source checkout, it is at
-`darkan-world-server/data/npcs/simulated-players.json`. Its `activities` section
+`world-server/data/npcs/simulated-players.json`. Its `activities` section
 controls group size, action speed, XP per action, and save frequency. Its
 `ollama` section lets you change the model, endpoint, timeout, memory length,
 cooldowns, response delay, and history persistence.
@@ -401,13 +401,14 @@ if none has been set.
 ## Building from source
 
 Source checkouts do not include the proprietary game cache or local saves. Put a
-compatible cache in `darkan-cache/` to play. For a fresh checkout, install JDK 24,
+compatible cache in `game-cache/` to play. For a fresh checkout, install JDK 24,
 set `JAVA_HOME`, and use Gradle 8.14.3 on PATH, as the CI workflow does.
+The source launchers also recognize an existing cache in `darkan-cache/`.
 Run these commands from the repository root:
 
 ```sh
-gradle -p darkan-world-server shadowJar
-gradle -p darkan-client shadowJar
+gradle -p world-server shadowJar
+gradle -p client shadowJar
 ```
 
 Run `run.bat` on Windows or `./run.sh` on Unix. The `build-offline` helpers
@@ -429,10 +430,10 @@ on Linux, Windows, and Intel macOS. A gameplay check requires a complete cache.
 
 | Path | Contents |
 | --- | --- |
-| `darkan-world-server/` | Local world engine and game content |
-| `darkan-client/` | 2012 game client |
-| `darkan-client-loader/` | Optional desktop entry point for the local launch script |
-| `darkan-cache/` | Local game cache |
+| `world-server/` | Local world engine and game content |
+| `client/` | 2012 game client |
+| `client-loader/` | Optional desktop entry point for the local launch script |
+| `game-cache/` | Local game cache |
 | `data/` | Shared world configuration |
 | `saves/` | Local characters and persistent world data |
 | `docs/` | Maintainer docs, release notes, and project website |

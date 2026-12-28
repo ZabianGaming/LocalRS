@@ -20,10 +20,13 @@ if [ -f "$ROOT_DIR/world/world-server.jar" ] && [ -f "$ROOT_DIR/client.jar" ]; t
     CACHE_DIR="$ROOT_DIR/cache"
     JAVA_BIN="$ROOT_DIR/runtime/bin/java"
 else
-    WORLD_DIR="$ROOT_DIR/darkan-world-server"
+    WORLD_DIR="$ROOT_DIR/world-server"
     WORLD_JAR="$WORLD_DIR/build/libs/world-server-2.0.12-all.jar"
-    CLIENT_JAR="$ROOT_DIR/darkan-client/build/libs/darkan-client-shaded-1.0.1-all.jar"
-    CACHE_DIR="$ROOT_DIR/darkan-cache"
+    CLIENT_JAR="$ROOT_DIR/client/build/libs/client-1.0.1-all.jar"
+    CACHE_DIR="$ROOT_DIR/game-cache"
+    if [ ! -f "$CACHE_DIR/main_file_cache.dat2" ] && [ -f "$ROOT_DIR/darkan-cache/main_file_cache.dat2" ]; then
+        CACHE_DIR="$ROOT_DIR/darkan-cache"
+    fi
     if [ -x "$WORLD_DIR/.jdk24/bin/java" ]; then
         JAVA_BIN="$WORLD_DIR/.jdk24/bin/java"
     elif [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ]; then
@@ -49,7 +52,7 @@ if ! command -v "$JAVA_BIN" >/dev/null 2>&1; then
     exit 1
 fi
 if [ ! -f "$CACHE_DIR/main_file_cache.dat2" ]; then
-    echo "The Darkan cache is missing from $CACHE_DIR." >&2
+    echo "The game cache is missing from $CACHE_DIR." >&2
     exit 1
 fi
 
