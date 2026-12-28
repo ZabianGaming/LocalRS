@@ -70,14 +70,7 @@ public class CS2Script extends CacheableNode {
 			if (stringOpValues == null)
 				stringOpValues = new String[i_4];
 
-			String string_5 = rsbytebuffer_1.readString();
-			if (string_5.toLowerCase().contains("runescape")) {
-				string_5 = string_5.replace("runescape", "Darkan");
-				string_5 = string_5.replace("RuneScape", "Darkan");
-				string_5 = string_5.replace("Runescape", "Darkan");
-			}
-
-			stringOpValues[i_2] = string_5.intern();
+			stringOpValues[i_2] = rsbytebuffer_1.readString().intern();
 		} else if (cs2opinfo_3 == CS2Instruction.PUSH_LONG) {
 			if (longOpValues == null)
 				longOpValues = new long[i_4];

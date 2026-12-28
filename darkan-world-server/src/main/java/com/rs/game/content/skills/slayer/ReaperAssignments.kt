@@ -46,7 +46,7 @@ fun mapReaperAssignments() {
         when (option) {
             "Talk-to" -> talkToReaper(player)
             "Get-task" -> talkAboutAssignment(player)
-            "Rewards" -> player.sendMessage("Rewards are not implemented at the moment, but you can still gain points. Feel free to post suggestions for rewards in Discord.")
+            "Rewards" -> player.sendMessage("You can still earn Reaper points. Rewards are currently unavailable.")
             "Reclaim-items" -> player.sendMessage("Possible future implementation, but not a fan of it.")
         }
     }

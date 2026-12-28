@@ -16,7 +16,6 @@
 //
 package com.rs.game.model.entity.player;
 
-import com.rs.Settings;
 import com.rs.cache.loaders.EnumDefinitions;
 import com.rs.cache.loaders.ItemDefinitions;
 import com.rs.cache.loaders.interfaces.IFEvents;
@@ -489,7 +488,7 @@ public class Bank {
 		player.getInterfaceManager().removeSubs(Sub.TAB_INVENTORY, Sub.TAB_EQUIPMENT);
 		player.getInterfaceManager().openTab(Sub.TAB_FRIENDS);
 		sendBoxInterItems();
-		player.getPackets().setIFText(11, 13, "Bank Of " + Settings.getConfig().getServerName() + " - Deposit Box");
+		player.getPackets().setIFText(11, 13, "Bank Deposit Box");
 		player.setCloseInterfacesEvent(() -> {
 			player.getPackets().sendRunScript(571);
 			player.abortDialogue();
@@ -552,7 +551,7 @@ public class Bank {
 		player.getTempAttribs().setI("pinStage", 0);
 		player.getTempAttribs().setI("enteredPin", 0);
 		player.getTempAttribs().setI("prevPin", -1);
-		player.getPackets().setIFText(13, 27, "Bank of " + Settings.getConfig().getServerName());
+		player.getPackets().setIFText(13, 27, "Bank of Gielinor");
 		player.getInterfaceManager().sendInterface(13);
 		player.getInterfaceManager().sendSubSpecific(false, 13, 5, 759);
 		player.getPackets().sendVarc(98, bankPin == 0 ? 0 : 1);
@@ -655,7 +654,7 @@ public class Bank {
 		player.getInterfaceManager().sendInterface(762);
 		player.getInterfaceManager().sendInventoryInterface(763);
 		player.getPackets().sendRunScript(2319);
-		player.getPackets().setIFText(762, 47, "Bank of " + Settings.getConfig().getServerName());
+		player.getPackets().setIFText(762, 47, "Bank of Gielinor");
 		refreshOpVars();
 		unlockButtons();
 		sendItems();

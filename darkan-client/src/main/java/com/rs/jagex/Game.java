@@ -2,7 +2,7 @@ package com.rs.jagex;
 
 public class Game {
 
-	public static Game LOCAL_RS = new Game("darkan", "Darkan", 0);
+	public static Game LOCAL_RS = new Game("darkan", "Single RS 2012", 0);
 	public static Game stellarDawn = new Game("stellardawn", "Stellar Dawn", 1);
 	static Game aClass486_5745 = new Game("game3", "Game 3", 2);
 	static Game aClass486_5743 = new Game("game4", "Game 4", 3);

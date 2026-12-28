@@ -1,5 +1,6 @@
 # Unreleased changes
 
+- Use Single RS 2012 in welcome messages and window titles, give Tutorial Island directions that fit the mainland arrival, and remove obsolete service prompts and the Voter title listing (#25).
 - Tutorial Island instructors give gameplay advice without sending players to the old server website (#25).
 - Clean up internal game names while keeping existing client preferences compatible (#25).
 - Gathering players keep the items they are carrying when the game closes, up to the moment it closes, and bank partly filled loads before selling at the Grand Exchange (#7).

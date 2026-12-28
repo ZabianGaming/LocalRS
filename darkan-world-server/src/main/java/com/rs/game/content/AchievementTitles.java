@@ -22,6 +22,13 @@ import com.rs.plugin.handlers.LoginHandler;
 
 public class AchievementTitles {
 
+	private static final int[] TITLE_COMPONENTS = {
+		30, 32, 34, 36, 38, 49, 51, 53, 55, 57, 59, 62, 64, 66, 68, 70, 72,
+		74, 76, 190, 79, 81, 83, 85, 88, 90, 92, 94, 97, 99, 101, 104, 106, 108,
+		110, 115, 117, 119, 121, 123, 125, 131, 127, 129, 2, 173, 175, 177, 182, 184, 186,
+		188
+	};
+
 	public static String[] gamebreakerVariations = { " <col=DD0000>the Gamebreaker</col>", " <col=4682B4>the Gamebreaker</col>", " <col=FFFFFF>the Gam</col><col=DD0000>ebreaker</col>", " <str><col=DD0000>the Gamebreaker</col></str>", " <col=DD0000>the   Gamebreaker</col>", " <col=DD0000>thE gAmEbrEAkEr</col>", " <col=DD0000>the Gaembreaker</col>", " <col=DD0000>the Gamebreakr</col>"};
 
 	public enum TitleReward {
@@ -29,7 +36,6 @@ public class AchievementTitles {
 		WEEDER("00FF00", "Weeder", "Weeds raked", 1420, false),
 		DEDICATED("SFFCC00", "Dedicated", "Unique days logged in", 20, false),
 		PARTIER("S00FFCC", "Partier", "Party balloons popped", 500, false),
-		VOTER("SFFCC00", "Voter", "Voted", 25, false),
 		ALCHEMIST("SFFCC00", "Alchemist", "Items alched", 5000, false),
 		GLUTTON("SFFCC00", "Glutton", "Food eaten", 10000, false),
 		COWKILLER("SFFFFFF", "C0wK1ll3r", "Cow", 2500, true),
@@ -127,38 +133,33 @@ public class AchievementTitles {
 	}
 
 	public static void openInterface(Player player) {
-		int[] names = { 30, 32, 34, 36, 38, 49, 51, 53, 55, 57, 59, 62, 64, 66, 68, 70, 72, 74, 76, 190, 79, 81, 83, 85, 88, 90, 92, 94, 97, 99, 101, 104, 106, 108, 110, 115, 117, 119, 121, 123, 125, 131, 127, 129, 2, 173, 175, 177, 182,
-				184, 186, 188 };
+		TitleReward[] titles = TitleReward.values();
 		player.getTempAttribs().removeB("RemoteFarm");
 		player.getInterfaceManager().sendInterface(1082);
 		player.getPackets().setIFHidden(1082, 158, true);
 		player.getPackets().setIFText(1082, 41, "Titles");
 		player.getPackets().setIFText(1082, 42, "Requirements");
 		player.getPackets().setIFText(1082, 11, "Welcome to the title shop. Click a title to activate it or check requirements.<br>Clear your title by right clicking Xuan and selecting the Clear Title option.");
-		for (int i = 0; i < names.length; i++) {
-			if (i > TitleReward.values().length-1) {
-				player.getPackets().setIFText(1082, names[i], "");
-				player.getPackets().setIFText(1082, names[i] + 1, "");
-				continue;
-			}
-			TitleReward title = TitleReward.values()[i];
-			if (title != null) {
-				player.getPackets().setIFText(1082, names[i], getShadeColor(title.getColor())+title.getTitle()+"</col></shad>");
-				player.getPackets().setIFText(1082, names[i] + 1, (title.hasRequirements(player) ? "<col=00FF00>" : "<col=FF0000>")+(title.isNpcKills() ? player.getNumberKilled(title.getReq()) : player.getCounterValue(title.getReq()))+"/"+title.getNumber()+" "+title.getReq().replace("%", "")+" "+(title.isNpcKills() ? "kills" : ""));
+		for (int i = 0; i < TITLE_COMPONENTS.length; i++) {
+			if (i < titles.length) {
+				TitleReward title = titles[i];
+				player.getPackets().setIFText(1082, TITLE_COMPONENTS[i], getShadeColor(title.getColor())+title.getTitle()+"</col></shad>");
+				player.getPackets().setIFText(1082, TITLE_COMPONENTS[i] + 1, (title.hasRequirements(player) ? "<col=00FF00>" : "<col=FF0000>")+(title.isNpcKills() ? player.getNumberKilled(title.getReq()) : player.getCounterValue(title.getReq()))+"/"+title.getNumber()+" "+title.getReq().replace("%", "")+" "+(title.isNpcKills() ? "kills" : ""));
 			} else {
-				player.getPackets().setIFText(1082, names[i], "");
-				player.getPackets().setIFText(1082, names[i] + 1, "");
+				player.getPackets().setIFText(1082, TITLE_COMPONENTS[i], "");
+				player.getPackets().setIFText(1082, TITLE_COMPONENTS[i] + 1, "");
 			}
 		}
 	}
 
 	public static void handleButtons(Player player, int componentId) {
-		int[] names = { 30, 32, 34, 36, 38, 49, 51, 53, 55, 57, 59, 62, 64, 66, 68, 70, 72, 74, 76, 190, 79, 81, 83, 85, 88, 90, 92, 94, 97, 99, 101, 104, 106, 108, 110, 115, 117, 119, 121, 123, 125, 131, 127, 129, 2, 173, 175, 177, 182,
-				184, 186, 188 };
-		for (int i = 0; i < names.length; i++)
-			if ((names[i]+1) == componentId)
-				if (i < TitleReward.values().length && TitleReward.values()[i] != null)
-					TitleReward.values()[i].handleActivate(player);
+		TitleReward[] titles = TitleReward.values();
+		for (int i = 0; i < Math.min(TITLE_COMPONENTS.length, titles.length); i++) {
+			if (TITLE_COMPONENTS[i] + 1 == componentId) {
+				titles[i].handleActivate(player);
+				return;
+			}
+		}
 	}
 	
 	public static LoginHandler login = new LoginHandler(e -> {

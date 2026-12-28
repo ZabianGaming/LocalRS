@@ -34,6 +34,7 @@ import java.util.ArrayList;
 
 public final class Settings {
 
+	private static final String DEFAULT_SERVER_NAME = "Single RS 2012";
 	private static Settings SETTINGS;
 	private static final Settings DEFAULTS = new Settings();
 
@@ -68,7 +69,7 @@ public final class Settings {
 	private String savePath;
 
 	public Settings() {
-		serverName = "Darkan";
+		serverName = DEFAULT_SERVER_NAME;
 		ownerName = "trent";
 		cachePath = "../cache/";
 		debug = false;
@@ -139,6 +140,8 @@ public final class Settings {
 			for (Field f : SETTINGS.getClass().getDeclaredFields())
 				if (f.get(SETTINGS) == null)
 					f.set(SETTINGS, f.get(DEFAULTS));
+			if ("Darkan".equals(SETTINGS.serverName))
+				SETTINGS.serverName = DEFAULT_SERVER_NAME;
 			JsonFileManager.saveJsonFile(SETTINGS, dataConfigFile);
 			if (rootConfigFile.exists())
 				rootConfigFile.delete();

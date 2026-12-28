@@ -29,7 +29,7 @@ public enum ModeWhere {
 				return null;
 		}
 
-		Frame window = new Frame("Darkan Full Screen");
+		Frame window = new Frame(Game.LOCAL_RS.formattedName + " Full Screen");
 		window.setResizable(false);
 		class470_0.method7808(window, width, height, i_31, 0);
 		return window;

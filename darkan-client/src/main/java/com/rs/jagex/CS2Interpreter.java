@@ -10193,10 +10193,12 @@ public class CS2Interpreter {
 	}
 
 	static void method8263(CS2Executor executor) {
-		if (Class475.supportsFullScreen && Engine.fullScreenFrame != null)
+		if (client.CURRENT_GAME != Game.LOCAL_RS && Class475.supportsFullScreen && Engine.fullScreenFrame != null)
 			UID192.method7373(Class393.preferences.screenSize.getValue(), -1, -1);
 		String string_2 = (String) executor.stringStack[--executor.stringStackPtr];
 		boolean bool_3 = executor.intStack[--executor.intStackPtr] == 1;
+		if (client.CURRENT_GAME == Game.LOCAL_RS)
+			return;
 		String string_4 = MapAreaDefinitions.getGameWebsiteBaseUrl() + string_2;
 		WorldMapDef.method14788(string_4, bool_3, client.aBool7158);
 	}

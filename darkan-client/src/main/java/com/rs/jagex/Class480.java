@@ -54,6 +54,8 @@ public class Class480 {
 	}
 
 	public static void method8043() {
+		if (client.CURRENT_GAME == Game.LOCAL_RS && Class445.aString5384 == null)
+			return;
 		String string_1 = Class445.aString5384 != null ? Class445.aString5384 : MapAreaDefinitions.getGameWebsiteBaseUrl();
 		WorldMapDef.method14788(string_1, false, client.aBool7158);
 	}

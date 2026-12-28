@@ -49,11 +49,7 @@ public class MagicInstructor extends Conversation {
 		} else if (ctrl.pastStage(Stage.TALK_TO_MAGIC_INSTRUCTOR_3)) {
 			addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "Well, you're all finished here now. I'll give you a", "reasonable number of runes when you leave."));
 			addNext(new OptionStatement("Do you want to go to the mainland?", "Yes", "No"));
-			addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "When you get to the mainland you will find yourself in", "the town of Lumbridge. If you want some ideas on", "where to go next, talk to my friend the Lumbridge", "Guide. You can't miss him; he's holding a big staff with"));
-			addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "a question mark on the end. He also has a white beard", "and carries a rucksack full of scrolls. There are also", "many tutors willing to teach you about the many skills", "you could learn."));
-			addNext(new ItemStatement(5079, 1100, "", "When you get to Lumbridge, look for this icon on your", "mini-map. The Lumbridge Guide or one of the other", "tutors should be standing near there. The Lumbridge", "Guide should be standing slightly to the north-east of"));
-			addNext(new ItemStatement(5079, 1100, "", "the castle's courtyard and the others you will find", "scattered around Lumbridge."));
-			addNext(new Dialogue(new SimpleStatement("Welcome to Lumbridge! To get more help, simply click on the", "Lumbridge Guide or one of the Tutors - these can be found by", "looking for the question mark icon on your mini map. If you find", "you are lost at any time, look for a signpost or use the Lumbridge", "Home Port spell."), () -> {
+			addNext(new Dialogue(new SimpleStatement("Welcome to the mainland!", "If you get lost, look for a signpost or use the Home Teleport", "spell to return to a familiar place."), () -> {
 				World.sendWorldMessage("<img=5><col=FF0000>"+player.getDisplayName()+" has just joined "+Settings.getConfig().getServerName()+"!</col>", false);
 				player.tele(Tile.of(Settings.getConfig().getPlayerStartTile()));
 				player.getControllerManager().forceStop();

@@ -115,7 +115,7 @@ fun mapEctofuntusInteractions() {
             if (bone != null) {
                 val boneData = Burying.Bone.forId(bone.boneId)
                 if (boneData == null) {
-                    player.sendMessage("Error - bone not added... Please submit a Bug Report on Discord with the bone type you tried to add.")
+                    player.sendMessage("You can't offer this bone meal at the Ectofuntus.")
                     return@onObjectClick
                 }
 

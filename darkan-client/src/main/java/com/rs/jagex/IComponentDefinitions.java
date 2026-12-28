@@ -1078,11 +1078,6 @@ public class IComponentDefinitions {
 			if (i_3 >= 2)
 				monospaced = rsbytebuffer_1.readUnsignedByte() == 1;
 			text = rsbytebuffer_1.readString();
-			if (text.toLowerCase().contains("runescape")) {
-				text = text.replace("runescape", "Darkan");
-				text = text.replace("RuneScape", "Darkan");
-				text = text.replace("Runescape", "Darkan");
-			}
 			anInt1358 = rsbytebuffer_1.readUnsignedByte();
 			textHorizontalAli = rsbytebuffer_1.readUnsignedByte();
 			textVerticalAli = rsbytebuffer_1.readUnsignedByte();

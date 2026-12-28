@@ -16,7 +16,6 @@
 //
 package com.rs.game.content.tutorialisland;
 
-import com.rs.Settings;
 import com.rs.engine.dialogue.Conversation;
 import com.rs.engine.dialogue.Dialogue;
 import com.rs.engine.dialogue.HeadE;
@@ -88,10 +87,9 @@ public final class TutorialIslandController extends Controller {
 	public enum Stage {
 		TALK_TO_GUIDE(new String[] {
 				"Getting started",
-				"To start the tutorial use your left mouse button to click on the",
-				Settings.getConfig().getServerName() + " Guide in this room. He is indicated by a flashing",
-				"yellow arrow above his head. If you can't see him, use your",
-				"keyboard's arrow keys to rotate the view."
+				"To start the tutorial, left-click the " + RuneScapeGuide.NAME + " in this room.",
+				"Look for the flashing yellow arrow above his head. If you can't",
+				"see him, use the arrow keys to rotate the view."
 		}, ctrl -> ctrl.player.getInterfaceManager().removeSubs(Sub.ALL_GAME_TABS), ctrl -> ctrl.hintNPC(RUNESCAPE_GUIDE)),
 
 		OPEN_SETTINGS(new String[] {
@@ -110,7 +108,7 @@ public final class TutorialIslandController extends Controller {
 				"music, to selecting whether your player should accept help",
 				"from other players. Don't worry about these too much for now,",
 				"they will become clearer as you explore the game. Talk to the",
-				Settings.getConfig().getServerName()+" Guide to continue."
+				RuneScapeGuide.NAME + " to continue."
 		}, ctrl -> {
 
 		}, ctrl -> {
@@ -232,7 +230,7 @@ public final class TutorialIslandController extends Controller {
 		}),
 
 		LEAVE_SURVIVAL_EXPERT(new String[] {
-				"Well done, you've just cooked your first "+Settings.getConfig().getServerName()+" meal.",
+				"Well done, you've just cooked your first meal.",
 				"If you'd like a recap on anything you've learnt so far, speak to",
 				"the Survival Expert. You can now move on to the next instructor.",
 				"Click on the gate shown and follow the path.",
@@ -703,9 +701,9 @@ public final class TutorialIslandController extends Controller {
 		OPEN_BANK(new String[] {
 				"Banking.",
 				"Follow the path and you will come to the front of the building.",
-				"This is the Bank of " + Settings.getConfig().getServerName() + ", where you can store all you",
-				"most valued items. To open your bank box just right click on an",
-				"open booth indicated and select 'use'."
+				"This is the bank, where you can store your valuables.",
+				"To open your bank box, right-click the indicated booth",
+				"and select 'Use'."
 		}, ctrl -> {
 
 		}, ctrl -> {
