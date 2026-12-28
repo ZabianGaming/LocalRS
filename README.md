@@ -147,17 +147,19 @@ the launcher output; if a launch ever crashes while starting the renderer, the
 next launch comes back in safe mode. Holding **S** while the game loads also
 starts it in safe mode.
 
-Advanced options can be added to the `java` line in the launcher:
+Advanced options can be added to the `java` line in the launcher.
+Existing `darkan.*` flags still work. If both prefixes set the same option,
+`localrs.*` takes precedence.
 
 | Option | Effect |
 | --- | --- |
-| `-Ddarkan.safeMode=true` | Always start in safe mode |
-| `-Ddarkan.classicPostFx=true` | Use the original 2012 bloom without the new post-processing |
-| `-Ddarkan.fogDistanceMultiplier=1` | Use the original 2012 view distance |
-| `-Ddarkan.textureSize=128` | Use the original 2012 texture resolution (uses less graphics memory) |
-| `-Ddarkan.shadows=false` | Turn off sun shadows |
-| `-Ddarkan.ambientOcclusion=false` | Turn off ambient occlusion |
-| `-Ddarkan.classicLighting=true` | Use the original 2012 per-vertex lighting |
+| `-Dlocalrs.safeMode=true` | Always start in safe mode |
+| `-Dlocalrs.classicPostFx=true` | Use the original 2012 bloom without the new post-processing |
+| `-Dlocalrs.fogDistanceMultiplier=1` | Use the original 2012 view distance |
+| `-Dlocalrs.textureSize=128` | Use the original 2012 texture resolution (uses less graphics memory) |
+| `-Dlocalrs.shadows=false` | Turn off sun shadows |
+| `-Dlocalrs.ambientOcclusion=false` | Turn off ambient occlusion |
+| `-Dlocalrs.classicLighting=true` | Use the original 2012 per-vertex lighting |
 
 ### Extra effects on Windows with ReShade
 
@@ -433,6 +435,7 @@ on Linux, Windows, and Intel macOS. A gameplay check requires a complete cache.
 | `world-server/` | Local world engine and game content |
 | `client/` | 2012 game client |
 | `client-loader/` | Optional desktop entry point for the local launch script |
+| `common/` | Launch-property compatibility shared by the client and server |
 | `game-cache/` | Local game cache |
 | `data/` | Shared world configuration |
 | `saves/` | Local characters and persistent world data |

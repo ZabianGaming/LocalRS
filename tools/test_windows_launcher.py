@@ -28,7 +28,7 @@ class WindowsLauncherTests(unittest.TestCase):
             environment = os.environ.copy()
             environment.pop("JAVA_HOME", None)
             environment["PATH"] = str(bin_dir) + os.pathsep + environment["PATH"]
-            for argument, expected in (("25", "-Ddarkan.xpRate=25"), ("--smoke-test", "--smoke-test")):
+            for argument, expected in (("25", "-Dlocalrs.xpRate=25"), ("--smoke-test", "--smoke-test")):
                 with self.subTest(argument=argument):
                     result = subprocess.run(
                         ["cmd.exe", "/d", "/c", r".\run.bat", argument],
@@ -58,5 +58,5 @@ class WindowsLauncherTests(unittest.TestCase):
                 timeout=15,
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertIn(f"-Ddarkan.cache.path={legacy_cache}".casefold(),
+            self.assertIn(f"-Dlocalrs.cache.path={legacy_cache}".casefold(),
                           result.stdout.replace('"', '').casefold())

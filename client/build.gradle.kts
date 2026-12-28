@@ -8,6 +8,10 @@ group = "com.localrs"
 version = "1.0.1"
 description = "LocalRS Client"
 
+sourceSets.main {
+    java.srcDir("../common/src/main/java")
+}
+
 application {
     mainClass.set("com.rs.Loader")
 }
@@ -83,6 +87,13 @@ val windowStateTest by tasks.registering(JavaExec::class) {
     mainClass.set("com.rs.WindowStateTest")
 }
 
+val runtimePropertiesTest by tasks.registering(JavaExec::class) {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.rs.RuntimePropertiesTest")
+}
+
 tasks.test {
+    dependsOn(runtimePropertiesTest)
     dependsOn(chatCameraControlsTest, cameraZoomControlsTest, shiftClickDropTest, clientPreferencesTest, escapeShortcutTest, windowStateTest)
 }

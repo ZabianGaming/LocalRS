@@ -1,5 +1,6 @@
 package com.rs.game.content.commands
 
+import com.rs.RuntimeProperties
 import com.rs.db.WorldDB
 import com.rs.db.local.LocalFileStore
 import com.rs.engine.command.Commands
@@ -9,15 +10,15 @@ import com.rs.plugin.annotations.ServerStartupEvent
 import java.io.IOException
 
 private const val XP_RATE_FILE = "xp-rate.txt"
-private const val XP_RATE_PROPERTY = "darkan.xpRate"
+private const val XP_RATE_PROPERTY = "xpRate"
 
 @ServerStartupEvent(ServerStartupEvent.Priority.SYSTEM)
 fun mapXpRateCommands() {
-    if (System.getProperty(XP_RATE_PROPERTY) == null) {
+    if (RuntimeProperties.get(XP_RATE_PROPERTY) == null) {
         try {
             val savedRate = LocalFileStore.read(XP_RATE_FILE)?.trim()?.toIntOrNull()
             if (savedRate != null && savedRate > 0)
-                System.setProperty(XP_RATE_PROPERTY, savedRate.toString())
+                RuntimeProperties.set(XP_RATE_PROPERTY, savedRate.toString())
         } catch (error: IOException) {
             Logger.handle(Commands::class.java, "loadXpRate", error)
         }

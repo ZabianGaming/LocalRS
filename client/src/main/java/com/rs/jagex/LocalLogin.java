@@ -1,5 +1,6 @@
 package com.rs.jagex;
 
+import com.rs.RuntimeProperties;
 import java.util.regex.Pattern;
 
 /** Adapts the build 727 cache login interface for the username-based local world. */
@@ -30,7 +31,7 @@ final class LocalLogin {
 	}
 
 	private static boolean enabled() {
-		return Boolean.getBoolean("darkan.singlePlayer");
+		return RuntimeProperties.getBoolean("singlePlayer");
 	}
 
 	static void customizeComponent(IComponentDefinitions component) {

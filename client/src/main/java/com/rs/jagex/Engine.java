@@ -1,5 +1,6 @@
 package com.rs.jagex;
 
+import com.rs.RuntimeProperties;
 import com.rs.Loader;
 import com.rs.jagex.clans.settings.ChangeClanSetting;
 import jaclib.nanotime.QueryPerformanceCounter;
@@ -285,7 +286,7 @@ public abstract class Engine implements Interface24, Runnable, FocusListener, Wi
 			// Java Warning". The real property cannot be corrected there --
 			// libcore silently ignores setProperty for java.version and other
 			// core properties -- so allow an override. Unset on desktop.
-			String javaVersion = System.getProperty("darkan.java.version");
+			String javaVersion = RuntimeProperties.get("java.version");
 			ChatLine.aString1093 = javaVersion != null && !javaVersion.isEmpty()
 					? javaVersion : System.getProperty("java.version");
 		} catch (Exception ignored) {

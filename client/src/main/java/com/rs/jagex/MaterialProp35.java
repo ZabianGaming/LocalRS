@@ -1,9 +1,10 @@
 package com.rs.jagex;
 
+import com.rs.RuntimeProperties;
 public class MaterialProp35 extends MaterialProperty {
 
 	static void lobbyLogin(String string_0, String string_1) {
-		if (Boolean.getBoolean("darkan.singlePlayer")) {
+		if (RuntimeProperties.getBoolean("singlePlayer")) {
 			ParticleArchive1Def.worldLogin(string_0, string_1);
 			return;
 		}

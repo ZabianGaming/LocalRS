@@ -127,7 +127,7 @@ public final class WindowState {
 
 	/** Stored with the client preferences so it survives game updates. */
 	static Path file() {
-		String saves = System.getProperty("darkan.save.path");
+		String saves = RuntimeProperties.get("save.path");
 		if (saves != null && !saves.isBlank())
 			return Path.of(saves, "client-preferences", FILE_NAME);
 		String home = System.getProperty("user.home");

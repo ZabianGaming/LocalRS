@@ -27,7 +27,7 @@ public final class StartupWindow {
 	}
 
 	public static void show(String message) throws InterruptedException, InvocationTargetException {
-		if (!Boolean.getBoolean("darkan.updater.progress"))
+		if (!RuntimeProperties.getBoolean("updater.progress"))
 			show(message, false);
 	}
 
@@ -59,7 +59,7 @@ public final class StartupWindow {
 	}
 
 	public static void showFailure(String stage) throws InterruptedException, InvocationTargetException {
-		if (GraphicsEnvironment.isHeadless() || Boolean.getBoolean("darkan.updater.progress"))
+		if (GraphicsEnvironment.isHeadless() || RuntimeProperties.getBoolean("updater.progress"))
 			return;
 		SwingUtilities.invokeAndWait(() -> JOptionPane.showMessageDialog(window,
 				new String[]{"Startup stopped while " + stage.toLowerCase(java.util.Locale.ROOT) + ".",

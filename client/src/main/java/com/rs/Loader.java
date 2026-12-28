@@ -17,7 +17,7 @@ import java.util.Properties;
 public class Loader extends Panel implements ImageObserver, MenuContainer, Serializable, Accessible {
 	public static final String HOME_DIR = ".darkanrs";
 	public static final String CACHE_DIR = HOME_DIR + File.separatorChar + "caches";
-	public static final String OFFLINE_CACHE_PATH = System.getProperty("darkan.cache.path", "");
+	public static final String OFFLINE_CACHE_PATH = RuntimeProperties.get("cache.path", "");
 	private static final long serialVersionUID = 1L;
 
 	public static final int MAJOR_BUILD = 727;
@@ -37,15 +37,15 @@ public class Loader extends Panel implements ImageObserver, MenuContainer, Seria
 	public static int RENDER_DISTANCE_MULTIPLIER = 1; //Default 1
 	// Pushes the far plane (and with it the fog) from ~35 to ~53 tiles so the
 	// HIGH render distance (48 tiles) is no longer cut off. Override with
-	// -Ddarkan.fogDistanceMultiplier=1 for the original 2012 distance.
-	public static int FOG_DISTANCE_MULTIPLIER = Integer.getInteger("darkan.fogDistanceMultiplier", 4);
+	// -Dlocalrs.fogDistanceMultiplier=1 for the original 2012 distance.
+	public static int FOG_DISTANCE_MULTIPLIER = RuntimeProperties.getInteger("fogDistanceMultiplier", 4);
 	public static boolean X10_HITS_MODE = false;
 
 	public static Loader INSTANCE;
 
 	public static int getPort(int worldId) {
-		if (Boolean.getBoolean("darkan.singlePlayer"))
-			return Integer.getInteger("darkan.world.port", WORLD_PORT);
+		if (RuntimeProperties.getBoolean("singlePlayer"))
+			return RuntimeProperties.getInteger("world.port", WORLD_PORT);
 		WorldDescriptor world = WorldDescriptor.getWorld(worldId);
 		if (world != null && world.port != -1)
 			return world.port;

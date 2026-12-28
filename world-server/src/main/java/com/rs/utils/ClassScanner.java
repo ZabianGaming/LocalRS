@@ -16,6 +16,7 @@
 //
 package com.rs.utils;
 
+import com.rs.RuntimeProperties;
 import com.rs.lib.util.Utils;
 
 import java.io.IOException;
@@ -77,7 +78,7 @@ public final class ClassScanner {
     }
 
     private static boolean onAndroid() {
-        return Boolean.getBoolean("darkan.android");
+        return RuntimeProperties.getBoolean("android");
     }
 
     @SuppressWarnings("unchecked")

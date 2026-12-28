@@ -137,7 +137,7 @@ class InstallUpdateTests(unittest.TestCase):
         path.write_text(json.dumps(manifest), encoding="utf-8")
         self.assertEqual(installer.installed_manifest(self.root, None), path)
         self.assertEqual(release_update.read_manifest(path, installed=True)["version"], "v0.19.0")
-        self.assertEqual(installer.game_options(["--", "25"]), (("-Ddarkan.xpRate=25",), ()))
+        self.assertEqual(installer.game_options(["--", "25"]), (("-Dlocalrs.xpRate=25",), ()))
         self.assertEqual(installer.game_options(["--", "--join", "100.64.0.12", "43595"]),
                          ((), ("--join", "100.64.0.12", "43595")))
 
@@ -150,6 +150,12 @@ class InstallUpdateTests(unittest.TestCase):
 
         def launch(command, *_):
             launches.append(command)
+            properties = dict(arg[2:].split("=", 1) for arg in command if arg.startswith("-D"))
+            for name in ("singlePlayer", "cache.path", "save.path", "xpRate",
+                         "updater.python", "updater.script", "updater.session",
+                         "updater.notice", "updater.progress"):
+                self.assertEqual(properties[f"darkan.{name}"], properties[f"localrs.{name}"])
+            self.assertEqual(properties["darkan.xpRate"], "25")
             if len(launches) == 1:
                 property_name = "-Ddarkan.updater.session="
                 session = Path(next(arg.removeprefix(property_name) for arg in command
@@ -169,7 +175,8 @@ class InstallUpdateTests(unittest.TestCase):
             patch.object(installer, "apply", side_effect=activate),
         ):
             result = installer.launch_game(
-                Namespace(smoke_test=False, installed_manifest=self.args.legacy_manifest, update_fixture=None),
+                Namespace(smoke_test=False, installed_manifest=self.args.legacy_manifest, update_fixture=None,
+                          game_args=("--", "25")),
                 self.root, self.state, installer.read_active(self.state),
             )
         self.assertEqual(result, 0)

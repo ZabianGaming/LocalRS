@@ -1,5 +1,6 @@
 package com.rs.jagex;
 
+import com.rs.RuntimeProperties;
 public class ApplyHitmarkCutsceneAction extends CutsceneAction {
 
 	int anInt9369;
@@ -43,7 +44,7 @@ public class ApplyHitmarkCutsceneAction extends CutsceneAction {
 	public static int method14641() {
 		// The legacy Linux hardware natives require an obsolete JAWT symbol on
 		// modern JDKs. The Java renderer supports the full revision-727 cache.
-		if (Boolean.getBoolean("darkan.singlePlayer"))
+		if (RuntimeProperties.getBoolean("singlePlayer"))
 			return ServerEnvironment.method8313();
 		boolean bool_1 = true;
 		boolean bool_2 = false;

@@ -34,7 +34,7 @@ object SinglePlayerLauncher {
             smokeTest()
             return
         }
-        System.setProperty("darkan.singlePlayer", "true")
+        RuntimeProperties.set("singlePlayer", "true")
         if (args.contentEquals(arrayOf("--verify-update"))) {
             smokeTest()
             Launcher.startWorld { println(it) }
@@ -95,7 +95,7 @@ object SinglePlayerLauncher {
             }, "single-player-final-save"))
 
             report("Loading the game client")
-            if (System.getProperty("darkan.updater.session") != null) {
+            if (RuntimeProperties.get("updater.session") != null) {
                 Class.forName("com.rs.jagex.LocalUpdateMenu")
                     .getMethod("configure", BooleanSupplier::class.java, Runnable::class.java)
                     .invoke(null, BooleanSupplier { LocalPeerAccess.invitedAddress().isNotEmpty() }, Runnable {
@@ -156,7 +156,7 @@ object SinglePlayerLauncher {
     }
 
     private fun awaitUpdateWindow() {
-        val session = Path.of(System.getProperty("darkan.updater.session"))
+        val session = Path.of(RuntimeProperties.get("updater.session"))
         runCatching {
             Files.writeString(session.resolve("restart-requested"), "ready")
             val ready = session.resolve("progress-ready")
@@ -168,7 +168,7 @@ object SinglePlayerLauncher {
     }
 
     private fun launchClient(host: String, port: Int) {
-        System.setProperty("darkan.world.port", port.toString())
+        RuntimeProperties.set("world.port", port.toString())
         val client = Class.forName("com.rs.Loader")
         client.getMethod("main", Array<String>::class.java).invoke(null, arrayOf(host))
     }
@@ -183,7 +183,7 @@ object SinglePlayerLauncher {
             System.getProperty("java.specification.version")?.substringBefore('.')?.toIntOrNull() ?: 0
         }
         check(javaVersion >= 24) { "Java 24 or newer is required" }
-        val cache = File(System.getProperty("darkan.cache.path", "../game-cache"))
+        val cache = File(RuntimeProperties.get("cache.path", "../game-cache"))
         check(File(cache, "main_file_cache.dat2").isFile) { "Cache is missing from ${cache.absolutePath}" }
         check(Settings.dataFile("npcs/simulated-players.json").isFile) { "Simulated-player configuration is missing" }
         Class.forName("com.rs.Launcher", false, javaClass.classLoader)

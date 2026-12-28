@@ -9,6 +9,10 @@ plugins {
 val worldServerVersion: String = "2.0.12"
 val ktVer: String = "2.2.0"
 
+sourceSets.main {
+	java.srcDir("../common/src/main/java")
+}
+
 application {
 	group = "com.localrs"
 	version = worldServerVersion

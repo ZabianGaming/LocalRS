@@ -1,5 +1,6 @@
 package com.rs.jagex;
 
+import com.rs.RuntimeProperties;
 import jaclib.memory.DirectBufferHelper;
 import jaclib.memory.Stream;
 import jaclib.memory.heap.NativeHeap;
@@ -127,11 +128,11 @@ public abstract class HardwareRenderer extends AbstractRenderer {
 
 	/**
 	 * The 2012 materials are procedural, so drawing them at 512px gives real
-	 * extra detail rather than a blurry upscale. -Ddarkan.textureSize=128 restores
+	 * extra detail rather than a blurry upscale. -Dlocalrs.textureSize=128 restores
 	 * the original; any power of two from 64 to 1024 is accepted.
 	 */
 	static int textureSize() {
-		int size = Integer.getInteger("darkan.textureSize", 512);
+		int size = RuntimeProperties.getInteger("textureSize", 512);
 		if (size < 64 || size > 1024 || Integer.bitCount(size) != 1)
 			size = 512;
 		return size;

@@ -16,6 +16,7 @@
 //
 package com.rs.plugin;
 
+import com.rs.RuntimeProperties;
 import com.rs.utils.ClassScanner;
 import com.rs.game.model.entity.player.Player;
 import com.rs.lib.util.Logger;
@@ -78,7 +79,7 @@ public class PluginManager {
 				}
 			}
 			int kotlinScripts = 0;
-			if (!Boolean.getBoolean("darkan.android"))
+			if (!RuntimeProperties.getBoolean("android"))
 				kotlinScripts = loadScriptPlugins();
 			handlers += kotlinScripts;
 			Logger.info(PluginManager.class, "loadPlugins", "Loaded " + kotlinScripts + " kotlin script plugins in " + (System.currentTimeMillis()-start) + "ms.");

@@ -12,7 +12,7 @@
 //   5. Vignette        - subtle darkening towards the corners
 //
 // Turning Bloom off in the graphics options turns this whole pass off.
-// Launch with -Ddarkan.classicPostFx=true to use the original 2012 composite.
+// Launch with -Dlocalrs.classicPostFx=true to use the original 2012 composite.
 // Kept to GLSL 1.10 so it compiles on every driver the 2012 client supports.
 
 #define FXAA_REDUCE_MIN (1.0 / 128.0)

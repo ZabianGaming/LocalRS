@@ -1,5 +1,6 @@
 package com.rs.jagex;
 
+import com.rs.RuntimeProperties;
 import com.rs.jagex.clans.settings.impl.EditMemberSetting;
 
 public class IndexLoaders {
@@ -360,10 +361,10 @@ public class IndexLoaders {
 			EntityNode_Sub7.GAME_TIPS_LOADER = null;
 			Class302.anInterface27Array3559 = null;
 			Class358.method6234();
-			// Safe mode is used when forced with -Ddarkan.safeMode=true, when the S key
+			// Safe mode is used when forced with -Dlocalrs.safeMode=true, when the S key
 			// was held during loading, or when the previous launch crashed before
 			// reaching the login screen (safeMode stays 1 until client.java clears it).
-			client.aBool7465 = Boolean.getBoolean("darkan.safeMode") || Class393.preferences.safeMode.getValue() == 1;
+			client.aBool7465 = RuntimeProperties.getBoolean("safeMode") || Class393.preferences.safeMode.getValue() == 1;
 			if (client.aBool7465)
 				System.out.println("Graphics: starting in safe mode.");
 			else

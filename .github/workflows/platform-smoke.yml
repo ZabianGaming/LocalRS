@@ -7,6 +7,7 @@ on:
     paths:
       - "world-server/**"
       - "client/**"
+      - "common/**"
       - "run.bat"
       - "run.sh"
       - "tools/*.py"
@@ -41,7 +42,7 @@ jobs:
         if: runner.os != 'Windows'
         working-directory: world-server
         run: >-
-          java -Ddarkan.cache.path="${{ github.workspace }}/smoke-cache"
+          java -Dlocalrs.cache.path="${{ github.workspace }}/smoke-cache"
           -cp "build/libs/world-server-2.0.12-all.jar:../client/build/libs/client-1.0.1-all.jar"
           com.rs.SinglePlayerLauncher --smoke-test
       - name: Launch packaged updater through run.bat (Windows)

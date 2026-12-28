@@ -1,5 +1,6 @@
 package com.rs.jagex;
 
+import com.rs.RuntimeProperties;
 import com.rs.jagex.clans.settings.ChangeClanSetting;
 
 import java.io.IOException;
@@ -256,7 +257,7 @@ public class Login {
 							i_6 = rsBB.index;
 							// Offline mode skips the lobby, so send the entered password instead
 							// of the lobby authentication token that would otherwise be null.
-							rsbytebuffer_7 = ChatLine.getLoginMod(Boolean.getBoolean("darkan.singlePlayer"));
+							rsbytebuffer_7 = ChatLine.getLoginMod(RuntimeProperties.getBoolean("singlePlayer"));
 							rsBB.writeBytes(rsbytebuffer_7.buffer, 0, rsbytebuffer_7.index);
 							i_6 = rsBB.index;
 							rsBB.writeByte(Class9.aLong77 == -1L ? 1 : 0);

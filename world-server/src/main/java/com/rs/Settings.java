@@ -218,7 +218,7 @@ public final class Settings {
 	}
 
 	public int getXpRate() {
-		String override = System.getProperty("darkan.xpRate");
+		String override = RuntimeProperties.get("xpRate");
 		if (override != null && !override.trim().isEmpty()) {
 			try {
 				int parsed = Integer.parseInt(override);
@@ -236,17 +236,17 @@ public final class Settings {
 	}
 
 	public String getCachePath() {
-		String override = System.getProperty("darkan.cache.path");
+		String override = RuntimeProperties.get("cache.path");
 		String path = override != null && !override.trim().isEmpty() ? override : (cachePath != null ? cachePath : DEFAULTS.cachePath);
 		return path.endsWith(File.separator) ? path : path + File.separator;
 	}
 
 	public boolean isSinglePlayer() {
-		return singlePlayer || Boolean.getBoolean("darkan.singlePlayer");
+		return singlePlayer || RuntimeProperties.getBoolean("singlePlayer");
 	}
 
 	public String getSavePath() {
-		String override = System.getProperty("darkan.save.path");
+		String override = RuntimeProperties.get("save.path");
 		return override != null && !override.trim().isEmpty() ? override : (savePath != null ? savePath : DEFAULTS.savePath);
 	}
 
@@ -256,13 +256,13 @@ public final class Settings {
 	 * The server reads its data through relative paths, which works on desktop
 	 * because it is launched from the world-server directory. Android has no
 	 * such thing -- an app process starts with "/" as its working directory and
-	 * cannot change it -- so the location is overridable with darkan.data.path,
+	 * cannot change it -- so the location is overridable with localrs.data.path,
 	 * the same way the cache and save paths already are.
 	 *
 	 * Static because loadConfig() needs it before SETTINGS exists.
 	 */
 	public static String getDataPath() {
-		String override = System.getProperty("darkan.data.path");
+		String override = RuntimeProperties.get("data.path");
 		String path = override != null && !override.trim().isEmpty() ? override : "./data";
 		return path.endsWith(File.separator) || path.endsWith("/") ? path : path + "/";
 	}

@@ -1,5 +1,6 @@
 # Unreleased changes
 
+- Launch settings now use the `localrs.*` prefix, with support for existing `darkan.*` flags and updater rollback to older builds (#25).
 - Use LocalRS source build names, remove retired upstream deployment and support links, and preserve support for existing release layouts and source-checkout caches (#25).
 - Use Single RS 2012 in welcome messages and window titles, give Tutorial Island directions that fit the mainland arrival, and remove obsolete service prompts and the Voter title listing (#25).
 - Tutorial Island instructors give gameplay advice without sending players to the old server website (#25).

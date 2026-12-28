@@ -1,5 +1,6 @@
 package com.rs.jagex;
 
+import com.rs.RuntimeProperties;
 import com.rs.Loader;
 
 import java.io.IOException;
@@ -49,7 +50,7 @@ final class ClientPreferenceFiles {
 	}
 
 	private static Path path(String suffix) {
-		String saves = System.getProperty("darkan.save.path");
+		String saves = RuntimeProperties.get("save.path");
 		if (saves == null || saves.isBlank())
 			return cachePath(suffix);
 		return Path.of(saves, "client-preferences", "preferences" + suffix + ".dat");

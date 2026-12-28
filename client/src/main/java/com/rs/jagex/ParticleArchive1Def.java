@@ -1,5 +1,6 @@
 package com.rs.jagex;
 
+import com.rs.RuntimeProperties;
 import com.rs.Loader;
 
 public class ParticleArchive1Def {
@@ -17,7 +18,7 @@ public class ParticleArchive1Def {
 		ItemContainer.aClass229_7712.method3859();
 	}
 	static void worldLogin(String string_0, String string_1) {
-		if (Boolean.getBoolean("darkan.singlePlayer")) {
+		if (RuntimeProperties.getBoolean("singlePlayer")) {
 			var guest = LocalMultiplayerMenu.guestTarget();
 			ConnectionInfo.GAME_CONNECTION_INFO = new ConnectionInfo();
 			ConnectionInfo.GAME_CONNECTION_INFO.host = guest == null ? Loader.IP_ADDRESS : guest.getHostString();

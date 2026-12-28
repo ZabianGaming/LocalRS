@@ -1,5 +1,6 @@
 package com.rs.jagex;
 
+import com.rs.RuntimeProperties;
 import jaclib.memory.Stream;
 import jaggl.MapBuffer;
 import jaggl.OpenGL;
@@ -190,7 +191,7 @@ public class JAGGLRenderer extends HardwareRenderer {
 			// CPU-only rasterizers, which are too slow for the HD toolkit.
 			boolean softwareRasterizer = aString10185.contains("microsoft") || aString10200.contains("gdi generic")
 					|| aString10200.contains("llvmpipe") || aString10200.contains("softpipe") || aString10200.contains("software rasterizer");
-			if (softwareRasterizer && !Boolean.getBoolean("darkan.allowSoftwareGL"))
+			if (softwareRasterizer && !RuntimeProperties.getBoolean("allowSoftwareGL"))
 				throw new RuntimeException("OpenGL renderer is a software rasterizer: " + aString10200);
 			System.out.println("Graphics: OpenGL " + OpenGL.glGetString(7938) + " on " + aString10200 + ", " + textureSize() + "px textures");
 			String string_9 = OpenGL.glGetString(7938);
@@ -396,7 +397,7 @@ public class JAGGLRenderer extends HardwareRenderer {
 	byte[] getGLShaderData(String string_1) {
 		// GLSL files bundled under /shaders/gl/ replace the cache's copy of the
 		// same name: the post-processing composite pass and the model lighting.
-		boolean classic = string_1.startsWith("Model.") ? Boolean.getBoolean("darkan.classicLighting") : Boolean.getBoolean("darkan.classicPostFx");
+		boolean classic = string_1.startsWith("Model.") ? RuntimeProperties.getBoolean("classicLighting") : RuntimeProperties.getBoolean("classicPostFx");
 		if (!classic)
 			try (java.io.InputStream in = JAGGLRenderer.class.getResourceAsStream("/shaders/gl/" + string_1)) {
 				if (in != null)

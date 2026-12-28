@@ -1,5 +1,6 @@
 package com.rs.game.content.commands.development
 
+import com.rs.RuntimeProperties
 import com.rs.Launcher
 import com.rs.Settings
 import com.rs.engine.command.Commands
@@ -46,7 +47,7 @@ import java.io.IOException
 fun loadDeveloperCommands() {
     Commands.add(Rights.DEVELOPER, "reloadplugins", "legit test meme") { p, _ ->
         try {
-            if (!System.getProperty("darkan.android", "false").toBoolean()) {
+            if (!RuntimeProperties.get("android", "false").toBoolean()) {
                 val host = Class.forName("com.rs.plugin.kts.PluginScriptHost")
                 val companion = host.getField("Companion").get(null)
                 companion.javaClass.getMethod("loadAndExecuteScripts").invoke(companion)

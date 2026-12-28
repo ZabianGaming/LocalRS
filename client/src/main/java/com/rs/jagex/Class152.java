@@ -1,5 +1,6 @@
 package com.rs.jagex;
 
+import com.rs.RuntimeProperties;
 import com.rs.jagex.Camera.CamState;
 
 import java.io.IOException;
@@ -68,7 +69,7 @@ public abstract class Class152 {
 		} catch (IOException | RuntimeException error) {
 			System.err.println("Could not load client interface preferences: " + error);
 		}
-		if (Boolean.getBoolean("darkan.singlePlayer") && Class393.preferences.restoreGraphicsSetupStatus(Class320.VARC_INT)) {
+		if (RuntimeProperties.getBoolean("singlePlayer") && Class393.preferences.restoreGraphicsSetupStatus(Class320.VARC_INT)) {
 			client.NEEDS_VARC_SAVE = true;
 			ClanSetting.saveVarcsToFile();
 		}

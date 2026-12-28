@@ -1,5 +1,6 @@
 package com.rs.jagex;
 
+import com.rs.RuntimeProperties;
 import jaggl.OpenGL;
 
 /**
@@ -11,13 +12,13 @@ import jaggl.OpenGL;
  * <p>The composite shader's {@code aoStrength} and {@code shadowStrength}
  * uniforms are 0 unless this class sets them, so both effects switch
  * themselves off whenever the depth texture is unavailable. Disable them with
- * -Ddarkan.ambientOcclusion=false and -Ddarkan.shadows=false.
+ * -Dlocalrs.ambientOcclusion=false and -Dlocalrs.shadows=false.
  */
 final class PostFx {
 
-	static final boolean AMBIENT_OCCLUSION = !"false".equals(System.getProperty("darkan.ambientOcclusion"));
+	static final boolean AMBIENT_OCCLUSION = !"false".equals(RuntimeProperties.get("ambientOcclusion"));
 	static final float AO_STRENGTH = 1.0F;
-	static final boolean SHADOWS = !"false".equals(System.getProperty("darkan.shadows"));
+	static final boolean SHADOWS = !"false".equals(RuntimeProperties.get("shadows"));
 	static final float SHADOW_STRENGTH = 1.0F;
 
 	/** True when either effect needs the scene depth texture. */

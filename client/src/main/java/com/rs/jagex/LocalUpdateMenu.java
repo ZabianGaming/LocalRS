@@ -1,5 +1,6 @@
 package com.rs.jagex;
 
+import com.rs.RuntimeProperties;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -20,9 +21,9 @@ public final class LocalUpdateMenu {
 	private static final int PRIMARY = -110;
 	private static final int CLOSE = -111;
 	private static final int ESCAPE_KEY = 13;
-	private static final String SCRIPT = System.getProperty("darkan.updater.script");
-	private static final String PYTHON = System.getProperty("darkan.updater.python");
-	private static final String SESSION = System.getProperty("darkan.updater.session");
+	private static final String SCRIPT = RuntimeProperties.get("updater.script");
+	private static final String PYTHON = RuntimeProperties.get("updater.python");
+	private static final String SESSION = RuntimeProperties.get("updater.session");
 	private static final Executor WORKER = Executors.newSingleThreadExecutor(
 			Thread.ofPlatform().name("localrs-updater").daemon().factory());
 	private static BooleanSupplier hosting;
@@ -130,7 +131,7 @@ public final class LocalUpdateMenu {
 
 	private void start(String action) {
 		if (action.equals("check"))
-			show(State.CHECKING, "Checking for updates...", System.getProperty("darkan.updater.notice", ""), "");
+			show(State.CHECKING, "Checking for updates...", RuntimeProperties.get("updater.notice", ""), "");
 		else
 			show(State.DOWNLOADING, "Downloading " + targetVersion + "...", "", "");
 		job = new Job(action);
@@ -184,7 +185,7 @@ public final class LocalUpdateMenu {
 						+ " (" + formatBytes(Long.parseLong(reply[3])) + ")", reply[4], "Download");
 			}
 			case "CURRENT" -> {
-				String notice = System.getProperty("darkan.updater.notice", "");
+				String notice = RuntimeProperties.get("updater.notice", "");
 				show(State.CURRENT, "You're up to date (" + reply[1] + ").", notice, "");
 			}
 			case "PROGRESS" -> show(State.DOWNLOADING, "Downloading " + targetVersion + "... " + reply[1] + "%", "", "");

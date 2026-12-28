@@ -61,9 +61,9 @@ cd "$WORLD_DIR"
 exec "$JAVA_BIN" -Xmx3g \
     --enable-native-access=ALL-UNNAMED \
     -Dio.netty.noUnsafe=true \
-    -Ddarkan.singlePlayer=true \
-    -Ddarkan.cache.path="$CACHE_DIR" \
-    -Ddarkan.save.path="$SAVE_DIR" \
-    ${XP_RATE:+"-Ddarkan.xpRate=$XP_RATE"} \
+    -Dlocalrs.singlePlayer=true \
+    -Dlocalrs.cache.path="$CACHE_DIR" \
+    -Dlocalrs.save.path="$SAVE_DIR" \
+    ${XP_RATE:+"-Dlocalrs.xpRate=$XP_RATE"} \
     -cp "$WORLD_JAR:$CLIENT_JAR" \
     com.rs.SinglePlayerLauncher "$@"
