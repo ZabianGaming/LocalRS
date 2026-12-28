@@ -10197,7 +10197,7 @@ public class CS2Interpreter {
 			UID192.method7373(Class393.preferences.screenSize.getValue(), -1, -1);
 		String string_2 = (String) executor.stringStack[--executor.stringStackPtr];
 		boolean bool_3 = executor.intStack[--executor.intStackPtr] == 1;
-		String string_4 = MapAreaDefinitions.method3741() + string_2;
+		String string_4 = MapAreaDefinitions.getGameWebsiteBaseUrl() + string_2;
 		WorldMapDef.method14788(string_4, bool_3, client.aBool7158);
 	}
 

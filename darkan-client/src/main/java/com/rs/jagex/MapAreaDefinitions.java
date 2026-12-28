@@ -78,7 +78,7 @@ public class MapAreaDefinitions {
 			}
 		}
 	}
-	public static String method3741() {
+	public static String getGameWebsiteBaseUrl() {
 		String str_1 = "www";
 		if (ConnectionInfo.SERVER_ENVIRONMENT == ServerEnvironment.WTRC)
 			str_1 = "www-wtrc";

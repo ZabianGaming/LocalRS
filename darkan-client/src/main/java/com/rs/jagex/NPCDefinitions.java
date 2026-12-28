@@ -323,7 +323,7 @@ public class NPCDefinitions {
 		if (modelIds == null)
 			modelIds = new int[0];
 		if (aByte4916 == -1)
-			if (npcLoader.aClass486_4844 == Game.darkan)
+			if (npcLoader.aClass486_4844 == Game.LOCAL_RS)
 				aByte4916 = 1;
 			else
 				aByte4916 = 0;

@@ -43,7 +43,7 @@ public class LocationIndexLoader {
 			SharedConfigsType.OBJECTS.filesPerContainer();
 			locationIndex.filesCount(i_6);
 		}
-		if (game == Game.darkan)
+		if (game == Game.LOCAL_RS)
 			defaultOptions = new String[]{null, null, null, null, null, LocalizedText.EXAMINE.translate(language)};
 		else
 			defaultOptions = new String[6];

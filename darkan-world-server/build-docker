@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# Extract version number from package.json
-VERSION=$(grep 'val darkanVersion: String = ' build.gradle.kts | cut -d '"' -f 2)
+# Extract version number from build.gradle.kts
+VERSION=$(grep 'val worldServerVersion: String = ' build.gradle.kts | cut -d '"' -f 2)
 
 # Check if version is extracted correctly
 if [ -z "$VERSION" ]; then

@@ -7,12 +7,12 @@ plugins {
 	kotlin("jvm") version("2.2.0")
 }
 
-val darkanVersion: String = "2.0.12"
+val worldServerVersion: String = "2.0.12"
 val ktVer: String = "2.2.0"
 
 application {
 	group = "rs.darkan"
-	version = darkanVersion
+	version = worldServerVersion
 	mainClass.set("com.rs.Launcher")
 }
 
@@ -74,8 +74,8 @@ publishing {
 	}
 
 	publications.create<MavenPublication>("library") {
-		version = "${darkanVersion}-${ciPipelineId}"
-		artifact("build/libs/world-server-${darkanVersion}-all.jar")
+		version = "${worldServerVersion}-${ciPipelineId}"
+		artifact("build/libs/world-server-${worldServerVersion}-all.jar")
 	}
 	repositories.maven {
 		name = "GitLab"

@@ -281,7 +281,7 @@ public class Static {
 	}
 
 	public static Game method6376(int i_0) {
-		Game[] arr_2 = Node_Sub15_Sub1.method14817();
+		Game[] arr_2 = Node_Sub15_Sub1.getSupportedGames();
 		for (Game game_4 : arr_2) {
 			if (i_0 == game_4.id)
 				return game_4;

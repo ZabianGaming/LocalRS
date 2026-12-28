@@ -20,7 +20,7 @@ public class TexturesPreference extends Preference {
 
 	@Override
 	public int checkValid(int i_1) {
-		return manager.getGame() == Game.darkan ? (i_1 != 0 && manager.groundBlending.method12762() != 1 ? 2 : 1) : 3;
+		return manager.getGame() == Game.LOCAL_RS ? (i_1 != 0 && manager.groundBlending.method12762() != 1 ? 2 : 1) : 3;
 	}
 
 	@Override
@@ -29,7 +29,7 @@ public class TexturesPreference extends Preference {
 	}
 
 	public void method12871() {
-		if (manager.getGame() != Game.darkan)
+		if (manager.getGame() != Game.LOCAL_RS)
 			value = 1;
 
 		if (value != 0 && value != 1)
@@ -38,7 +38,7 @@ public class TexturesPreference extends Preference {
 	}
 
 	public boolean method12872() {
-		return manager.getGame() == Game.darkan;
+		return manager.getGame() == Game.LOCAL_RS;
 	}
 
 	public int method12873() {
@@ -50,7 +50,7 @@ public class TexturesPreference extends Preference {
 	}
 
 	public int method7784(int i_1) {
-		return manager.getGame() == Game.darkan ? (i_1 != 0 && manager.groundBlending.method12762() != 1 ? 2 : 1) : 3;
+		return manager.getGame() == Game.LOCAL_RS ? (i_1 != 0 && manager.groundBlending.method12762() != 1 ? 2 : 1) : 3;
 	}
 
 	int method7786() {

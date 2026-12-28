@@ -20,8 +20,8 @@ public final class CameraZoomControlsTest {
 			Engine.MAX_MEMORY = 512;
 			Engine.AVAILABLE_PROCESSORS = 4;
 			Class402.aString4828 = "amd64";
-			client.CURRENT_GAME = Game.darkan;
-			Class393.preferences = new GamePreferences(Game.darkan);
+			client.CURRENT_GAME = Game.LOCAL_RS;
+			Class393.preferences = new GamePreferences(Game.LOCAL_RS);
 			checkPreferences();
 			checkWheelRouting();
 			checkMinimapProjection();
@@ -44,18 +44,18 @@ public final class CameraZoomControlsTest {
 		preferences.loginBackground = 1;
 		ByteBuf encoded = preferences.encode();
 		byte[] saved = Arrays.copyOf(encoded.buffer, encoded.index);
-		GamePreferences restored = new GamePreferences(new ByteBuf(saved), Game.darkan);
+		GamePreferences restored = new GamePreferences(new ByteBuf(saved), Game.LOCAL_RS);
 		check(restored.getZoomSensitivity() == 8 && restored.loginBackground == 1, "Saved sensitivity and login background round-trip");
 		check(restored.getMinimapZoomDistance() == 384, "Saved minimap zoom round-trip");
-		GamePreferences legacy = new GamePreferences(new ByteBuf(Arrays.copyOf(saved, 37)), Game.darkan);
+		GamePreferences legacy = new GamePreferences(new ByteBuf(Arrays.copyOf(saved, 37)), Game.LOCAL_RS);
 		check(legacy.getZoomSensitivity() == 5 && legacy.loginBackground == 1, "Older preferences retain their values and use default sensitivity");
-		GamePreferences cameraOnly = new GamePreferences(new ByteBuf(Arrays.copyOf(saved, 38)), Game.darkan);
+		GamePreferences cameraOnly = new GamePreferences(new ByteBuf(Arrays.copyOf(saved, 38)), Game.LOCAL_RS);
 		check(cameraOnly.getZoomSensitivity() == 8 && cameraOnly.getMinimapZoomDistance() == 256, "Camera-only preferences retain sensitivity and default minimap zoom");
 		saved[37] = 0;
-		check(new GamePreferences(new ByteBuf(saved), Game.darkan).getZoomSensitivity() == 5, "Invalid saved sensitivity uses the default");
+		check(new GamePreferences(new ByteBuf(saved), Game.LOCAL_RS).getZoomSensitivity() == 5, "Invalid saved sensitivity uses the default");
 		saved[38] = 0;
 		saved[39] = 0;
-		check(new GamePreferences(new ByteBuf(saved), Game.darkan).getMinimapZoomDistance() == 256, "Invalid saved minimap zoom uses the default");
+		check(new GamePreferences(new ByteBuf(saved), Game.LOCAL_RS).getMinimapZoomDistance() == 256, "Invalid saved minimap zoom uses the default");
 		preferences.setZoomSensitivity(-1);
 		check(preferences.getZoomSensitivity() == 1, "Minimum sensitivity clamp");
 		preferences.setZoomSensitivity(99);
@@ -206,7 +206,7 @@ public final class CameraZoomControlsTest {
 		wheel.mouseY = 3;
 		check(CameraZoomSettings.handleHook(wheel) && Class393.preferences.getZoomSensitivity() == 7, "Wheel over slider changes the preference instead of the camera");
 		byte[] saved = Files.readAllBytes(preferencesDirectory.resolve("preferences.dat"));
-		check(new GamePreferences(new ByteBuf(saved), Game.darkan).getZoomSensitivity() == 7, "Slider writes the persisted preference");
+		check(new GamePreferences(new ByteBuf(saved), Game.LOCAL_RS).getZoomSensitivity() == 7, "Slider writes the persisted preference");
 		CameraZoomSettings.attach(settings);
 		check(settings.components.length == 37, "Reopening Settings does not duplicate the slider");
 	}

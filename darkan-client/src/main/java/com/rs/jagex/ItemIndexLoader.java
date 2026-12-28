@@ -45,7 +45,7 @@ public class ItemIndexLoader implements IndexLoader {
 		} else
 			maxItemsCount = 0;
 
-		if (game == Game.darkan)
+		if (game == Game.LOCAL_RS)
 			defaultGroundOptions = new String[]{null, null, LocalizedText.TAKE.translate(language), null, null, LocalizedText.EXAMINE.translate(language)};
 		else
 			defaultGroundOptions = new String[]{null, null, LocalizedText.TAKE.translate(language), null, null, null};

@@ -12,7 +12,7 @@ public class Preference_Sub17 extends Preference {
 
 	@Override
 	public int checkValid(int i_1) {
-		if (manager.getGame() != Game.darkan)
+		if (manager.getGame() != Game.LOCAL_RS)
 			return 3;
 		if (i_1 == 0) {
 			if ((manager.fog.method13417() == 1) || (manager.textures.method12873() == 1) || (manager.water.getValue() > 0))
@@ -28,7 +28,7 @@ public class Preference_Sub17 extends Preference {
 	}
 
 	public boolean method12761() {
-		return manager.getGame() == Game.darkan;
+		return manager.getGame() == Game.LOCAL_RS;
 	}
 
 	public int method12762() {
@@ -36,7 +36,7 @@ public class Preference_Sub17 extends Preference {
 	}
 
 	public void method12767() {
-		if (manager.getGame() != Game.darkan)
+		if (manager.getGame() != Game.LOCAL_RS)
 			value = 1;
 
 		if (value != 0 && value != 1)
@@ -49,7 +49,7 @@ public class Preference_Sub17 extends Preference {
 	}
 
 	public int method7784(int i_1) {
-		if (manager.getGame() != Game.darkan)
+		if (manager.getGame() != Game.LOCAL_RS)
 			return 3;
 		if (i_1 == 0) {
 			if ((manager.fog.method13417() == 1) || (manager.textures.method12873() == 1) || (manager.water.getValue() > 0))

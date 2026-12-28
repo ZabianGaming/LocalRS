@@ -19,7 +19,7 @@ public final class ClientPreferencesTest {
 			Engine.MAX_MEMORY = 512;
 			Engine.AVAILABLE_PROCESSORS = 4;
 			Class402.aString4828 = "amd64";
-			client.CURRENT_GAME = Game.darkan;
+			client.CURRENT_GAME = Game.LOCAL_RS;
 
 			int[] varcs = new int[1300];
 			Arrays.fill(varcs, -1);

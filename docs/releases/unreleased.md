@@ -1,5 +1,6 @@
 # Unreleased changes
 
+- Clean up internal game names while keeping existing client preferences compatible (#25).
 - Gathering players keep the items they are carrying when the game closes, up to the moment it closes, and bank partly filled loads before selling at the Grand Exchange (#7).
 - Fix gathering players who never left their starting spot, or who stood by the Varrock east gate or the Catherby shore without gathering. They now find long routes across town, teleport out if walled in, and move on from a tree or rock they can't reach (#7).
 - Catherby has a net and bait fishing spot for low-level fishers (#7).

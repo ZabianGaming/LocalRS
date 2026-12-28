@@ -1590,7 +1590,7 @@ public class client extends Engine {
 
 							SubInterface sub = (SubInterface) OPEN_INTERFACES.get(iCompDef.idHash);
 							if (sub != null) {
-								if (Game.darkan == CURRENT_GAME && sub.overlay == 0 && !Class20.aBool161 && bool_48 && !aBool7168)
+								if (Game.LOCAL_RS == CURRENT_GAME && sub.overlay == 0 && !Class20.aBool161 && bool_48 && !aBool7168)
 									HitsplatDefinitions.method3851();
 
 								LightIntensityIndexLoader.method7313(sub, sub.interfaceId, leftBound, lowerBound, rightBound, upperBound, x, y, mouseX, mouseY);
@@ -2113,7 +2113,7 @@ public class client extends Engine {
 		}
 
 		ConnectionInfo.GAME_CONNECTION_INFO = ConnectionInfo.JS5_CONNECTION_INFO;
-		if (Game.darkan == CURRENT_GAME)
+		if (Game.LOCAL_RS == CURRENT_GAME)
 			aBool7372 = false;
 
 		Class455.aShortArray5452 = ObjectDefinition.aShortArray5691 = NPCDefinitions.aShortArray4862 = ItemDefinitions.staticColorArr256 = new short[256];
@@ -2172,7 +2172,7 @@ public class client extends Engine {
 		}
 
 		ConnectionInfo.GAME_CONNECTION_INFO = ConnectionInfo.JS5_CONNECTION_INFO;
-		if (Game.darkan == CURRENT_GAME)
+		if (Game.LOCAL_RS == CURRENT_GAME)
 			aBool7372 = false;
 
 		Class455.aShortArray5452 = ObjectDefinition.aShortArray5691 = NPCDefinitions.aShortArray4862 = ItemDefinitions.staticColorArr256 = new short[256];
@@ -2317,7 +2317,7 @@ public class client extends Engine {
 		}
 
 		ConnectionInfo.GAME_CONNECTION_INFO = ConnectionInfo.JS5_CONNECTION_INFO;
-		if (Game.darkan == CURRENT_GAME)
+		if (Game.LOCAL_RS == CURRENT_GAME)
 			aBool7372 = false;
 
 		Class455.aShortArray5452 = ObjectDefinition.aShortArray5691 = NPCDefinitions.aShortArray4862 = ItemDefinitions.staticColorArr256 = new short[256];

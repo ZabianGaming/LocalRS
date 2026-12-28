@@ -37,7 +37,7 @@ public class NPCIndexLoader {
 			SharedConfigsType.NPCS.filesPerContainer();
 			aClass317_4839.filesCount(i_6);
 		}
-		if (aClass486_4844 == Game.darkan)
+		if (aClass486_4844 == Game.LOCAL_RS)
 			aStringArray4840 = new String[]{null, null, null, null, null, LocalizedText.EXAMINE.translate(aClass495_4837)};
 		else
 			aStringArray4840 = new String[6];

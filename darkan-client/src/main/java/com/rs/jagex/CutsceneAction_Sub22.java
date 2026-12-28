@@ -36,7 +36,7 @@ public class CutsceneAction_Sub22 extends CutsceneAction {
 					for (int i_10 = 7; i_10 >= 0; --i_10)
 						if (client.PLAYER_OPTIONS[i_10] != null) {
 							boolean reduceAttackPriority = false;
-							if (Game.darkan == client.CURRENT_GAME && client.PLAYER_OPTIONS[i_10].equalsIgnoreCase(LocalizedText.ATTACK.translate(Class223.CURRENT_LANGUAGE))) {
+							if (Game.LOCAL_RS == client.CURRENT_GAME && client.PLAYER_OPTIONS[i_10].equalsIgnoreCase(LocalizedText.ATTACK.translate(Class223.CURRENT_LANGUAGE))) {
 								if (client.REDUCE_ATTACK_PRIORITY && target.combatLevel > VertexNormal.MY_PLAYER.combatLevel)
 									reduceAttackPriority = true;
 								if (VertexNormal.MY_PLAYER.teamId != 0 && target.teamId != 0) {

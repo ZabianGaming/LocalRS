@@ -12,7 +12,7 @@ public class GroundDecorationPreference extends Preference {
 
 	@Override
 	public int checkValid(int i_1) {
-		return manager.getGame() == Game.darkan ? 1 : 3;
+		return manager.getGame() == Game.LOCAL_RS ? 1 : 3;
 	}
 
 	@Override
@@ -25,14 +25,14 @@ public class GroundDecorationPreference extends Preference {
 	}
 
 	public void method12898() {
-		if (manager.getGame() != Game.darkan)
+		if (manager.getGame() != Game.LOCAL_RS)
 			value = 1;
 		if (value != 0 && value != 1)
 			value = getDefaultValue();
 	}
 
 	public boolean method12899() {
-		return manager.getGame() == Game.darkan;
+		return manager.getGame() == Game.LOCAL_RS;
 	}
 
 	void method7780(int i_1) {
@@ -40,7 +40,7 @@ public class GroundDecorationPreference extends Preference {
 	}
 
 	public int method7784() {
-		return manager.getGame() == Game.darkan ? 1 : 3;
+		return manager.getGame() == Game.LOCAL_RS ? 1 : 3;
 	}
 
 	int method7786() {

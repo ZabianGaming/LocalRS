@@ -9,8 +9,8 @@ public class Node_Sub15_Sub1 extends Node_Sub15 {
 		aClass321_9573 = new Class321(Class332.aClass332_3875);
 	}
 
-	static Game[] method14817() {
-		return new Game[]{Game.aClass486_5745, Game.aClass486_5743, Game.stellarDawn, Game.aClass486_5747, Game.darkan};
+	static Game[] getSupportedGames() {
+		return new Game[]{Game.aClass486_5745, Game.aClass486_5743, Game.stellarDawn, Game.aClass486_5747, Game.LOCAL_RS};
 	}
 	public static void method14840() {
 		Engine.FPS_MANAGER.method4853();
