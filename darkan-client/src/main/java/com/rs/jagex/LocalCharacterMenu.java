@@ -352,7 +352,16 @@ public final class LocalCharacterMenu {
 	}
 
 	static boolean confirmsDeletion(String typed, String character) {
-		return typed != null && typed.strip().replace(' ', '_').toLowerCase(Locale.ROOT).equals(character);
+		if (typed == null)
+			return false;
+		String name = typed.replace(' ', '_').toLowerCase(Locale.ROOT);
+		// A space at either end of a saved name is invisible in the prompt, so it doesn't have to be typed.
+		String visible = trimEdges(name);
+		return name.equals(character) || !visible.isEmpty() && visible.equals(trimEdges(character));
+	}
+
+	private static String trimEdges(String name) {
+		return name.replaceAll("^_+|_+$", "");
 	}
 
 	private static String displayName(String name) {
