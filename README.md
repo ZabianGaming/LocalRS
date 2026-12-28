@@ -49,6 +49,11 @@ chat head. Use **Create new character** to choose an unused username and open
 the in-game character creator. The username `root` has access to owner commands.
 The **Animate background** choice in the login settings is remembered across launches.
 
+To remove a character, click **Delete** on its row, then **Continue**, and type
+its name to confirm. The character leaves the list and its name can't be used
+again. Its save is archived, so you can
+[restore it](#restore-a-deleted-character) if you change your mind.
+
 ### Private multiplayer pilot
 
 Use matching builds of LocalRS on both machines and launch normally. On the
@@ -363,6 +368,17 @@ persistent world state, and Ollama conversation memory.
 
 Do not replace `saves/` when updating the game. Extract the new release, then
 copy your existing `saves/` folder into the new game directory before starting.
+
+### Restore a deleted character
+
+Deleted characters are kept in `saves/archived/`. To bring one back:
+
+1. Close the game.
+2. In each folder inside `saves/archived/` (`accounts`, `players` and
+   `highscores`), look for `<name>.json`. Some folders may not have one.
+3. **Move** each file you find to the folder with the same name in `saves/`.
+   Don't copy it: the name stays blocked while a file remains in the archive.
+4. Start the game. The character is back on the list with its progress.
 
 ## Troubleshooting
 
