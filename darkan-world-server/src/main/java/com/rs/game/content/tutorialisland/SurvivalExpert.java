@@ -16,7 +16,6 @@
 //
 package com.rs.game.content.tutorialisland;
 
-import com.rs.Settings;
 import com.rs.engine.dialogue.Conversation;
 import com.rs.engine.dialogue.Dialogue;
 import com.rs.engine.dialogue.HeadE;
@@ -65,7 +64,7 @@ public class SurvivalExpert extends Conversation {
 			.addNext(getStage("Recap"));
 
 			getStage("Recap").addNext(new PlayerStatement(HeadE.NO_EXPRESSION, "Tell me about Fishing again."))
-			.addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "Ah, yes. Fishing!", "Fishing is undoubtedly one of the", "more popular hobbies here in "+Settings.getConfig().getServerName()+"!"))
+			.addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "Ah, yes. Fishing! It's one of the most popular hobbies in Gielinor."))
 			.addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "Whenever you see sparkling waters, you can be sure", "there's probably some good fishing to be had there!"))
 			.addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "Not only are fish absolutely delicious when cooked, there", "are always fighters willing to buy a well cooked fish", "when they're low on health."))
 			.addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "I would recommend everybody has a go at Fishing at least once in their lives! Was there anything else you", "wished to hear again?"))

@@ -38,8 +38,6 @@ public class RuneScapeGuide extends Conversation {
 		create("Intro", new Dialogue(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "Greetings! I see you are a new arrival to this land. My", "job is to welcome all new visitors. So welcome!")))
 		.addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "You have already learned the first thing needed to", "succeed in this world: talking to other people!"))
 		.addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "You will find many inhabitants of this world have useful", "things to say to you. By clicking on them with your", "mouse you can talk to them."))
-		.addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "I would also suggest reading through some of the", "supporting information on the website. There you can", "find the Knowledge Base, which contains all the", "additional information you're ever likely to need. It also"))
-		.addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "contains maps and helpful tips to help you on your", "journey."))
 		.addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "You will notice a flashing icon of a spanner; please click", "on this to continue the tutorial."))
 		.addNext(new Dialogue().setFunc(() -> ctrl.nextStage(Stage.OPEN_SETTINGS)));
 

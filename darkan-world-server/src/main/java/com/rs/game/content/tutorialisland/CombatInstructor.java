@@ -16,7 +16,6 @@
 //
 package com.rs.game.content.tutorialisland;
 
-import com.rs.Settings;
 import com.rs.engine.dialogue.Conversation;
 import com.rs.engine.dialogue.Dialogue;
 import com.rs.engine.dialogue.HeadE;
@@ -95,8 +94,8 @@ public class CombatInstructor extends Conversation {
 			getStage("Recap").addNext(new PlayerStatement(HeadE.NO_EXPRESSION, "Tell me about the Wilderness again."))
 			.addNext(new NPCStatement(npc.getId(), HeadE.NO_EXPRESSION, "Ah yes, the Wilderness. It is a place of evil, mark my", "words. Many is the colleague I have lost in that foul", "place."))
 			.addNext(new NPCStatement(npc.getId(), HeadE.NO_EXPRESSION, "It is also a place of both adventure and wealth, so if", "you are brave enough and strong enough to survive it,", "you will make a killing, Literally!"))
-			.addNext(new NPCStatement(npc.getId(), HeadE.NO_EXPRESSION, "It is also the only place in the land of " + Settings.getConfig().getServerName(), "where players are able to attack each other at will, and", "as such is the haunt of many Player Killers, or PKers", "if you will."))
-			.addNext(new NPCStatement(npc.getId(), HeadE.NO_EXPRESSION, "There are a few things different in the Wilderness in", "comparison to the rest of the lands of " + Settings.getConfig().getServerName() + ".", "Firstly, as I just mentioned, you can and will be", "attacked by other players."))
+			.addNext(new NPCStatement(npc.getId(), HeadE.NO_EXPRESSION, "Players can attack each other in the Wilderness. It's the haunt of many player killers, or PKers."))
+			.addNext(new NPCStatement(npc.getId(), HeadE.NO_EXPRESSION, "The Wilderness works differently from the rest of Gielinor. Be ready for other players to attack you."))
 			.addNext(new NPCStatement(npc.getId(), HeadE.NO_EXPRESSION, "For this reason, you will be given a warning when you", "approach the Wilderness, as it is not a place you would", "wish to enter by accident."))
 			.addNext(new NPCStatement(npc.getId(), HeadE.NO_EXPRESSION, "Secondly, there are a number of 'levels' to it. The", "further into it you travel, the greater the range of", "people you can attack."))
 			.addNext(new NPCStatement(npc.getId(), HeadE.NO_EXPRESSION, "In level 1 wilderness you will only be able to attack, or", "be attacked by, those players within one combat level of", "yourself."))

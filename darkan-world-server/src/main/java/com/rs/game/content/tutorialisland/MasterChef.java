@@ -16,7 +16,6 @@
 //
 package com.rs.game.content.tutorialisland;
 
-import com.rs.Settings;
 import com.rs.engine.dialogue.Conversation;
 import com.rs.engine.dialogue.Dialogue;
 import com.rs.engine.dialogue.HeadE;
@@ -58,12 +57,12 @@ public class MasterChef extends Conversation {
 
 			getStage("Recap")
 			.addNext(new PlayerStatement(HeadE.NO_EXPRESSION, "Tell me about range cooking again."))
-			.addNext(new NPCStatement(npc.getId(), HeadE.NO_EXPRESSION, "The range is the only place you can cook a lot of the", "more complex foods in " + Settings.getConfig().getServerName() + ". To cook on a", "range, right click the item you would like to cook, select", "'use', then left click the range."))
+			.addNext(new NPCStatement(npc.getId(), HeadE.NO_EXPRESSION, "Some foods can only be cooked on a range. Right-click the food you want to cook, select 'Use', then left-click the range."))
 			.addNext(getStage("Recap"));
 
 			getStage("Recap")
 			.addNext(new PlayerStatement(HeadE.NO_EXPRESSION, "Tell me about music again."))
-			.addNext(new NPCStatement(npc.getId(), HeadE.NO_EXPRESSION, "Ah, yes. The music was created by the great bards Ian", "and Adam. As you travel the world of " + Settings.getConfig().getServerName() + " you", "will unlock more of the tunes in your jukebox. Simply", "click on a tune in the music menu to listen to it."))
+			.addNext(new NPCStatement(npc.getId(), HeadE.NO_EXPRESSION, "Ah, yes. The music was created by the great bards Ian and Adam. As you explore Gielinor, you'll unlock more tunes. Click a tune in the music menu to listen to it."))
 			.addNext(getStage("Recap"));
 		}
 

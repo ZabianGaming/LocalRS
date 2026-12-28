@@ -16,7 +16,6 @@
 //
 package com.rs.game.content.tutorialisland;
 
-import com.rs.Settings;
 import com.rs.engine.dialogue.Conversation;
 import com.rs.engine.dialogue.Dialogue;
 import com.rs.engine.dialogue.HeadE;
@@ -44,7 +43,7 @@ public class FinancialAdvisor extends Conversation {
 
 		addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "Well, there are three basic ways of making money here:", "combat, quests and trading. I will talk you through each", "of them very quickly."));
 		addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "Let's start with combat as it is probably still fresh in", "your mind. Many enemies, both human and monster,", "will drop items when they die."));
-		addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "Now, the next way to earn money quickly is by quests.", "Many people on "+ Settings.getConfig().getServerName()+" have things they need", "doing, which they will reward you for."));
+		addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "Now, the next way to earn money quickly is by doing quests. Many people will reward you for helping them."));
 		addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "By getting a high level in skills such as Cooking, Mining,", "Smithing or Fishing, you can create or catch your own", "items and sell them for pure profit."));
 		addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "Well, that about covers it. Come back if you'd like to go", "over this again."));
 		addNext(new Dialogue().setFunc(() -> ctrl.nextStage(Stage.LEAVE_FINANCIAL_ADVISOR_ROOM)));

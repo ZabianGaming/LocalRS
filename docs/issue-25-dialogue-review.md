@@ -1,6 +1,6 @@
 # Issue #25 dialogue review
 
-These are proposed changes for [issue #25](https://github.com/ZabianGaming/LocalRS/issues/25), based on the source at `71badcc1`. Review the wording and the full-box removals before changing the game.
+This review for [issue #25](https://github.com/ZabianGaming/LocalRS/issues/25) is based on the source at `71badcc1`. The four full-box removals and the NPC dialogue rewrites through the Survival Expert row have been applied. The later rows are proposals for review.
 
 ## Remove whole dialogue boxes
 

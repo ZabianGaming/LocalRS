@@ -47,8 +47,7 @@ public class BrotherBrace extends Conversation {
 		.addNext(new NPCStatement(npc.getId(), HeadE.NO_EXPRESSION, "You remove people from the lists in the same way. If", "you add someone to your ignore list they will not be", "able to talk to you or send any form of message to", "you."))
 		.addNext(new NPCStatement(npc.getId(), HeadE.NO_EXPRESSION, "Your friends list shows the online status of your", "friends. Friends in red are offline, friends in green are", "online and on the same server and friends in yellow", "are online, but on a different server."))
 		.addNext(new PlayerStatement(HeadE.NO_EXPRESSION, "Are there rules on in-game behaviour?"))
-		.addNext(new NPCStatement(npc.getId(), HeadE.NO_EXPRESSION, "Yes, you should read the rules of conduct on the", "website to make sure you do nothing to get yourself", "banned."))
-		.addNext(new NPCStatement(npc.getId(), HeadE.NO_EXPRESSION, "But in general, always try to be courteous to other", "players - remember the people in game are real", "people with real feelings."))
+		.addNext(new NPCStatement(npc.getId(), HeadE.NO_EXPRESSION, "Yes. Always try to be courteous to other players. Remember, there are real people behind the characters you meet."))
 		.addNext(new NPCStatement(npc.getId(), HeadE.NO_EXPRESSION, "If you go 'round being abusive or causing trouble your", "character could end up being the one in trouble."))
 		.addNext(new PlayerStatement(HeadE.NO_EXPRESSION, "Okay, thanks, I'll bear that in mind."))
 		.addNext(new Dialogue().setFunc(() -> ctrl.nextStage(Stage.LEAVE_CHURCH_AREA)));

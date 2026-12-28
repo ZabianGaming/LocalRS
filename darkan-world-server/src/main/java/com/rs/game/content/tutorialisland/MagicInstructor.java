@@ -53,7 +53,6 @@ public class MagicInstructor extends Conversation {
 			addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "a question mark on the end. He also has a white beard", "and carries a rucksack full of scrolls. There are also", "many tutors willing to teach you about the many skills", "you could learn."));
 			addNext(new ItemStatement(5079, 1100, "", "When you get to Lumbridge, look for this icon on your", "mini-map. The Lumbridge Guide or one of the other", "tutors should be standing near there. The Lumbridge", "Guide should be standing slightly to the north-east of"));
 			addNext(new ItemStatement(5079, 1100, "", "the castle's courtyard and the others you will find", "scattered around Lumbridge."));
-			addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "If all else fails, visit the "+Settings.getConfig().getServerName()+" website for a whole", "chestload of information on quests, skills and minigames", "as well as a very good starter's guide."));
 			addNext(new Dialogue(new SimpleStatement("Welcome to Lumbridge! To get more help, simply click on the", "Lumbridge Guide or one of the Tutors - these can be found by", "looking for the question mark icon on your mini map. If you find", "you are lost at any time, look for a signpost or use the Lumbridge", "Home Port spell."), () -> {
 				World.sendWorldMessage("<img=5><col=FF0000>"+player.getDisplayName()+" has just joined "+Settings.getConfig().getServerName()+"!</col>", false);
 				player.tele(Tile.of(Settings.getConfig().getPlayerStartTile()));
