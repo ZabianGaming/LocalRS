@@ -56,7 +56,7 @@ final class LocalLogin {
 
 	static String componentText(IComponentDefinitions component, String text) {
 		if (component.idHash == USERNAME_LABEL && enabled())
-			return "Username:";
+			return LocalCharacterMenu.nameLabel();
 		if ((component.idHash == PLAY_LABEL || component.idHash == PLAY_LABEL_SHADOW) && "Log In".equals(text) && enabled())
 			return LocalCharacterMenu.playLabel();
 		return text;
@@ -114,15 +114,19 @@ final class LocalLogin {
 		if (script == LOGIN_KEY_SCRIPT) {
 			if (Class320.VARC_INT[LOGIN_FOCUS_VARC] != USERNAME_FOCUS)
 				return hook.params;
-			if (LocalCharacterMenu.rosterVisible())
+			if (LocalCharacterMenu.ignoresTyping())
 				return null;
 			if (hook.typedKeyCode == TAB_KEY)
 				return null;
 			if (hook.typedKeyCode != ENTER_KEY)
 				return hook.params;
 		}
+		if (LocalCharacterMenu.confirmingDelete()) {
+			LocalCharacterMenu.confirmDelete();
+			return null;
+		}
 
-		String name = Class462.VARC_STRING[USERNAME_VARC];
+		String name = username();
 		String error = null;
 		if (name == null || name.isBlank())
 			error = "Enter a username.";
@@ -131,13 +135,22 @@ final class LocalLogin {
 		else
 			error = LocalCharacterMenu.creationError(name);
 
-		IComponentDefinitions message = IComponentDefinitions.getDefs(USERNAME_ERROR);
-		if (message != null) {
-			message.hidden = error == null;
-			message.text = error == null ? "" : error;
-			IComponentDefinitions.redrawComponent(message);
-		}
+		showError(error);
 		return error == null ? new Object[]{LOGIN_CLICK_SCRIPT} : null;
+	}
+
+	/** Shows a message under the name field, or clears it when there is none. */
+	static void showError(String error) {
+		IComponentDefinitions message = IComponentDefinitions.getDefs(USERNAME_ERROR);
+		if (message == null)
+			return;
+		message.hidden = error == null;
+		message.text = error == null ? "" : error;
+		IComponentDefinitions.redrawComponent(message);
+	}
+
+	static String username() {
+		return Class462.VARC_STRING[USERNAME_VARC];
 	}
 
 	static void setUsername(String name) {

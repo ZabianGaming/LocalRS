@@ -19,7 +19,6 @@ import java.util.function.BiFunction
 import java.util.function.BooleanSupplier
 import java.util.function.Consumer
 import java.util.function.Function
-import java.util.function.Predicate
 import java.util.function.Supplier
 import kotlin.system.exitProcess
 
@@ -142,8 +141,13 @@ object SinglePlayerLauncher {
 
     private fun configureCharacterMenu() {
         Class.forName("com.rs.jagex.LocalCharacterMenu")
-            .getMethod("configure", Supplier::class.java, Predicate::class.java)
-            .invoke(null, Supplier { LocalCharacters.list() }, Predicate<String> { LocalAccountStore.reserve(it) })
+            .getMethod("configure", Supplier::class.java, Function::class.java, Function::class.java)
+            .invoke(
+                null,
+                Supplier { LocalCharacters.list() },
+                Function<String, String?> { LocalAccountStore.reserve(it) },
+                Function<String, String?> { LocalCharacters.archive(it) }
+            )
     }
 
     /** Lets the title screen send a chosen character's local save to the host being joined. */
