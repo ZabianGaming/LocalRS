@@ -13,7 +13,7 @@ class LocalSaveRouterTest {
     private val peer = InetAddress.getByName("192.168.1.20")
     private val registry = GuestSaveRegistry({ false }, { false }, { false }, { })
     private val diskWrites = mutableListOf<Pair<String, String>>()
-    private val router = LocalSaveRouter(registry) { path, json -> diskWrites += path to json }
+    private val router = LocalSaveRouter(registry, { it == "gone" }) { path, json -> diskWrites += path to json }
 
     @Test
     fun guestSaveGoesToLinkNotDisk() {
@@ -63,5 +63,12 @@ class LocalSaveRouterTest {
         router.write("guest", false, "{}")
         assertEquals(1, link.sent.size)
         assertTrue(diskWrites.isEmpty())
+    }
+
+    @Test
+    fun archivedNameNeverWritesDisk() {
+        router.write("gone", false, "{}")
+        router.write("host", false, "{}")
+        assertEquals(listOf("players/host.json" to "{}"), diskWrites)
     }
 }

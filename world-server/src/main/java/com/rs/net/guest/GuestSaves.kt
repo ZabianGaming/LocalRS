@@ -1,6 +1,7 @@
 package com.rs.net.guest
 
 import com.rs.db.local.LocalAccountStore
+import com.rs.db.local.LocalCharacters
 import com.rs.db.local.LocalFileStore
 import com.rs.game.World
 
@@ -8,7 +9,8 @@ import com.rs.game.World
 object GuestSaves {
     private val registry = GuestSaveRegistry(
         hostOwns = { name ->
-            LocalFileStore.file("players/$name.json").exists() || LocalFileStore.file("accounts/$name.json").exists()
+            LocalFileStore.file("players/$name.json").exists() || LocalFileStore.file("accounts/$name.json").exists() ||
+                LocalCharacters.isArchived(name)
         },
         isOwnerName = LocalAccountStore::isOwnerName,
         isOnline = World::containsPlayer,

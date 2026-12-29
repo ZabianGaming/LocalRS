@@ -3,8 +3,9 @@ package com.rs.jagex;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
-import java.util.function.Predicate;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /** Adds the local character roster to the cache's build 727 login form. */
@@ -20,15 +21,27 @@ public final class LocalCharacterMenu {
 	private static final int NEXT = -103;
 	private static final int SELECT = -104;
 	private static final int SET_COLOR = -105;
+	// Codes -106 to -113 belong to the multiplayer and update menus and the camera zoom slider.
+	private static final int OPEN_DELETE = -120;
+	private static final int CONTINUE_DELETE = -121;
+	private static final int CONFIRM_DELETE = -122;
+	private static final int ROW_WIDTH = 219;
+	private static final int DELETE_WIDTH = 52;
+	private static final int ROW_GAP = 4;
 	private static final int[] NAME_FIELD = {38, 39, 42, 43};
 	private static Supplier<Map<String, byte[]>> loadCharacters;
-	private static Predicate<String> reserveName;
+	private static Function<String, String> reserveName;
+	private static Function<String, String> archiveCharacter;
 	private static LocalCharacterMenu current;
+
+	private enum View { ROSTER, CREATE, DELETE_WARNING, DELETE_CONFIRM }
 
 	private final IComponentDefinitions[] widgets;
 	private final IComponentDefinitions[] rowButtons = new IComponentDefinitions[ROWS];
 	private final IComponentDefinitions[] rowNames = new IComponentDefinitions[ROWS];
 	private final IComponentDefinitions[] portraits = new IComponentDefinitions[ROWS];
+	private final IComponentDefinitions[] deleteButtons = new IComponentDefinitions[ROWS];
+	private final IComponentDefinitions[] deleteLabels = new IComponentDefinitions[ROWS];
 	private final IComponentDefinitions previous;
 	private final IComponentDefinitions next;
 	private final IComponentDefinitions pageNumber;
@@ -36,15 +49,21 @@ public final class LocalCharacterMenu {
 	private final IComponentDefinitions back;
 	private List<Map.Entry<String, byte[]>> characters = List.of();
 	private boolean loadFailed;
-	private boolean creating;
+	private View view = View.ROSTER;
+	private String deleting;
 	private String guestError;
 	private int page;
 	private int nextComponent = FIRST_COMPONENT;
 
-	// The desktop launcher supplies the save store without a client-to-server build dependency.
-	public static void configure(Supplier<Map<String, byte[]>> roster, Predicate<String> reserve) {
+	/**
+	 * The desktop launcher supplies the save store without a client-to-server build dependency.
+	 * Reserving and archiving return null on success, otherwise a message for the player.
+	 */
+	public static void configure(Supplier<Map<String, byte[]>> roster, Function<String, String> reserve,
+			Function<String, String> archive) {
 		loadCharacters = roster;
 		reserveName = reserve;
+		archiveCharacter = archive;
 	}
 
 	static void attach(Interface interfaceGroup) {
@@ -54,14 +73,12 @@ public final class LocalCharacterMenu {
 	}
 
 	private LocalCharacterMenu(Interface interfaceGroup) {
-		widgets = Arrays.copyOf(interfaceGroup.components, FIRST_COMPONENT + ROWS * 3 + 5);
+		widgets = Arrays.copyOf(interfaceGroup.components, FIRST_COMPONENT + ROWS * 5 + 5);
 		interfaceGroup.components = widgets;
 		interfaceGroup.iComponentDefinitions = null;
 		for (int row = 0; row < ROWS; row++) {
 			int y = 48 + row * 53;
-			IComponentDefinitions button = widget(ComponentType.FIGURE, 23, y, 219, 48);
-			button.filled = true;
-			button.color = 0x181512;
+			IComponentDefinitions button = rowPanel(23, y, ROW_WIDTH);
 			bind(button, SELECT, row);
 			highlight(button, 0x3a2e1e);
 			rowButtons[row] = button;
@@ -72,11 +89,18 @@ public final class LocalCharacterMenu {
 			head.spriteRoll = 166;
 			portraits[row] = head;
 			rowNames[row] = label("", 83, y, 154, 48, false);
+			// Clicks reach every widget under the pointer, so this sits beside the row's button, not over it.
+			int deleteX = 23 + ROW_WIDTH - DELETE_WIDTH;
+			deleteButtons[row] = rowPanel(deleteX, y, DELETE_WIDTH);
+			bind(deleteButtons[row], OPEN_DELETE, row);
+			highlight(deleteButtons[row], 0x5a1e1e);
+			deleteLabels[row] = label("Delete", deleteX, y, DELETE_WIDTH, 48, true);
 		}
 		previous = label("Previous", 23, 205, 67, 24, true);
 		pageNumber = label("", 92, 205, 82, 24, true);
 		next = label("Next", 175, 205, 67, 24, true);
 		status = label("", 23, 54, 219, 50, true);
+		status.anInt1358 = 17; // Line spacing. The default leaves a blank line between wrapped lines.
 		back = label("Back", 83, 160, 100, 24, true);
 		bind(previous, PREVIOUS);
 		bind(next, NEXT);
@@ -99,6 +123,13 @@ public final class LocalCharacterMenu {
 		widget.baseHeight = height;
 		widgets[nextComponent++] = widget;
 		return widget;
+	}
+
+	private IComponentDefinitions rowPanel(int x, int y, int width) {
+		IComponentDefinitions panel = widget(ComponentType.FIGURE, x, y, width, 48);
+		panel.filled = true;
+		panel.color = 0x181512;
+		return panel;
 	}
 
 	private IComponentDefinitions label(String text, int x, int y, int width, int height, boolean centered) {
@@ -140,9 +171,10 @@ public final class LocalCharacterMenu {
 
 	private void update() {
 		boolean guest = LocalMultiplayerMenu.guestTarget() != null;
-		boolean enteringName = creating;
-		int height = enteringName ? 194 : Math.max(160, 94 + Math.min(ROWS, characters.size()) * 53);
-		if (!enteringName && pageCount() > 1)
+		boolean roster = view == View.ROSTER;
+		boolean enteringName = view == View.CREATE || view == View.DELETE_CONFIRM;
+		int height = !roster ? 194 : Math.max(160, 94 + Math.min(ROWS, characters.size()) * 53);
+		if (roster && pageCount() > 1)
 			height += 20;
 		boolean showGuestError = guest && guestError != null;
 		if (showGuestError)
@@ -151,50 +183,66 @@ public final class LocalCharacterMenu {
 		widgets[3].baseHeight = height;
 		widgets[4].baseHeight = height;
 		widgets[35].text = guest ? "Join " + LocalMultiplayerMenu.guestTarget().getHostString()
-				: creating ? "Create character" : "Select character";
+				: switch (view) {
+					case ROSTER -> "Select character";
+					case CREATE -> "Create character";
+					case DELETE_WARNING, DELETE_CONFIRM -> "Delete character";
+				};
+		widgets[38].text = nameLabel();
 		for (int id : NAME_FIELD)
 			widgets[id].hidden = !enteringName;
-		widgets[44].basePositionY = enteringName ? 103 : height - 38;
+		widgets[44].basePositionY = enteringName ? 103 : roster ? height - 38 : 122;
 		// Guests join with an existing character; new characters are created from the local list.
-		widgets[44].hidden = (loadFailed && !enteringName) || guest;
-		widgets[44].anObjectArray1386 = new Object[]{enteringName ? LocalLogin.LOGIN_CLICK_SCRIPT : OPEN_CREATE};
-		widgets[57].text = widgets[58].text = playLabel(guest, creating);
-		back.hidden = !enteringName && !guest;
-		back.basePositionY = enteringName ? 160 : height - 38;
-		back.text = guest ? "Back to local" : "Back";
+		widgets[44].hidden = (loadFailed && roster) || guest;
+		widgets[44].anObjectArray1386 = new Object[]{switch (view) {
+			case ROSTER -> OPEN_CREATE;
+			case CREATE -> LocalLogin.LOGIN_CLICK_SCRIPT;
+			case DELETE_WARNING -> CONTINUE_DELETE;
+			case DELETE_CONFIRM -> CONFIRM_DELETE;
+		}};
+		widgets[57].text = widgets[58].text = playLabel(guest, view);
+		back.hidden = roster && !guest;
+		back.basePositionY = roster ? height - 38 : 160;
+		back.text = guest ? "Back to local" : deleting != null ? "Cancel" : "Back";
 		widgets[52].hidden = true;
 		for (int row = 0; row < ROWS; row++) {
 			int index = page * ROWS + row;
-			boolean visible = !enteringName && index < characters.size();
+			boolean visible = roster && index < characters.size();
 			rowButtons[row].hidden = rowNames[row].hidden = !visible;
-			rowButtons[row].color = 0x181512;
+			rowButtons[row].color = deleteButtons[row].color = 0x181512;
+			deleteButtons[row].hidden = deleteLabels[row].hidden = !visible || guest;
+			rowButtons[row].baseWidth = guest ? ROW_WIDTH : ROW_WIDTH - DELETE_WIDTH - ROW_GAP;
 			portraits[row].localCharacterHead = null;
 			if (visible) {
 				Map.Entry<String, byte[]> character = characters.get(index);
-				rowNames[row].text = character.getKey().replace('_', ' ');
+				rowNames[row].text = displayName(character.getKey());
 				portraits[row].localCharacterHead = decodeHead(character.getValue());
 				portraits[row].localCharacterHeadRetries = PORTRAIT_LOAD_RETRIES;
 				rowNames[row].basePositionX = portraits[row].localCharacterHead == null ? 35 : 79;
 			}
 			portraits[row].hidden = portraits[row].localCharacterHead == null;
 		}
-		previous.hidden = enteringName || page == 0;
-		next.hidden = enteringName || page + 1 >= pageCount();
-		pageNumber.hidden = enteringName || pageCount() == 1;
+		previous.hidden = !roster || page == 0;
+		next.hidden = !roster || page + 1 >= pageCount();
+		pageNumber.hidden = !roster || pageCount() == 1;
 		pageNumber.text = (page + 1) + " / " + pageCount();
-		status.hidden = enteringName || (!characters.isEmpty() && !showGuestError);
-		status.text = showGuestError ? guestError
+		boolean warning = view == View.DELETE_WARNING;
+		status.hidden = enteringName || (roster && !characters.isEmpty() && !showGuestError);
+		status.text = warning ? "Delete " + displayName(deleting) + "? This character will be removed from your list, and the name can't be used again."
+				: showGuestError ? guestError
 				: loadFailed ? "Could not read local characters." : "No characters yet.";
-		status.basePositionY = showGuestError ? height - 80 : 54;
-		status.baseHeight = showGuestError ? 40 : 50;
+		status.basePositionY = warning ? 42 : showGuestError ? height - 80 : 54;
+		status.baseHeight = warning ? 74 : showGuestError ? 40 : 50;
 	}
 
 	static boolean handles(int script) {
-		return script <= OPEN_CREATE && script >= SET_COLOR;
+		return script <= OPEN_CREATE && script >= SET_COLOR || script <= OPEN_DELETE && script >= CONFIRM_DELETE;
 	}
 
-	static boolean rosterVisible() {
-		return isCurrent() && !current.creating && !current.widgets[4].hidden && !current.widgets[5].hidden;
+	/** Whether the form is open without a name field, so typing has nowhere to go. */
+	static boolean ignoresTyping() {
+		return isCurrent() && (current.view == View.ROSTER || current.view == View.DELETE_WARNING)
+				&& !current.widgets[4].hidden && !current.widgets[5].hidden;
 	}
 
 	private static boolean isCurrent() {
@@ -209,21 +257,34 @@ public final class LocalCharacterMenu {
 		int action = (Integer) hook.params[0];
 		switch (action) {
 			case OPEN_CREATE -> {
-				current.creating = true;
-				LocalLogin.setUsername("");
-				current.widgets[70].text = "";
+				current.view = View.CREATE;
+				current.clearName();
 			}
 			case BACK -> {
 				LocalMultiplayerMenu.returnToLocal();
-				current.guestError = null;
-				current.creating = false;
-				current.refresh();
+				current.showRoster();
+			}
+			case OPEN_DELETE -> {
+				int index = current.page * ROWS + (Integer) hook.params[1];
+				if (current.view != View.ROSTER || LocalMultiplayerMenu.guestTarget() != null
+						|| index >= current.characters.size())
+					return null;
+				current.deleting = current.characters.get(index).getKey();
+				current.view = View.DELETE_WARNING;
+			}
+			case CONTINUE_DELETE -> {
+				current.view = View.DELETE_CONFIRM;
+				current.clearName();
+			}
+			case CONFIRM_DELETE -> {
+				confirmDelete();
+				return null;
 			}
 			case PREVIOUS -> current.page--;
 			case NEXT -> current.page++;
 			case SELECT -> {
 				int index = current.page * ROWS + (Integer) hook.params[1];
-				if (current.creating || index >= current.characters.size())
+				if (current.view != View.ROSTER || index >= current.characters.size())
 					return null;
 				String name = current.characters.get(index).getKey();
 				// A guest's save must reach the host before the game connection signs in with it.
@@ -247,13 +308,68 @@ public final class LocalCharacterMenu {
 	static void showGuestSignIn() {
 		if (!isCurrent())
 			return;
-		current.creating = false;
-		current.guestError = null;
-		LocalLogin.setUsername("");
-		current.widgets[70].text = "";
+		current.clearName();
 		current.widgets[5].hidden = false;
-		current.refresh();
+		current.showRoster();
 		current.relayout();
+	}
+
+	private void showRoster() {
+		view = View.ROSTER;
+		deleting = null;
+		guestError = null;
+		refresh();
+	}
+
+	private void clearName() {
+		LocalLogin.setUsername("");
+		widgets[70].text = "";
+	}
+
+	static boolean confirmingDelete() {
+		return isCurrent() && current.view == View.DELETE_CONFIRM;
+	}
+
+	/** Archives the chosen character if its name was typed, otherwise shows why it was kept. */
+	static void confirmDelete() {
+		if (!confirmingDelete())
+			return;
+		String error;
+		if (!confirmsDeletion(LocalLogin.username(), current.deleting))
+			error = "That name doesn't match.";
+		else try {
+			error = archiveCharacter.apply(current.deleting);
+		} catch (RuntimeException failure) {
+			failure.printStackTrace();
+			error = "Could not delete the character. Check the launcher output.";
+		}
+		if (error == null) {
+			current.clearName();
+			current.showRoster();
+			current.relayout();
+		} else
+			LocalLogin.showError(error);
+	}
+
+	static boolean confirmsDeletion(String typed, String character) {
+		if (typed == null)
+			return false;
+		String name = typed.replace(' ', '_').toLowerCase(Locale.ROOT);
+		// A space at either end of a saved name is invisible in the prompt, so it doesn't have to be typed.
+		String visible = trimEdges(name);
+		return name.equals(character) || !visible.isEmpty() && visible.equals(trimEdges(character));
+	}
+
+	private static String trimEdges(String name) {
+		return name.replaceAll("^_+|_+$", "");
+	}
+
+	private static String displayName(String name) {
+		return name.replace('_', ' ');
+	}
+
+	static String nameLabel() {
+		return confirmingDelete() ? "Type " + displayName(current.deleting) + " to confirm." : "Username:";
 	}
 
 	private void relayout() {
@@ -263,10 +379,10 @@ public final class LocalCharacterMenu {
 	}
 
 	static String creationError(String name) {
-		if (!isCurrent() || !current.creating)
+		if (!isCurrent() || current.view != View.CREATE)
 			return null;
 		try {
-			return reserveName.test(name) ? null : "That username already exists.";
+			return reserveName.apply(name);
 		} catch (IllegalArgumentException invalidName) {
 			return "Enter a valid username.";
 		} catch (Exception error) {
@@ -278,11 +394,18 @@ public final class LocalCharacterMenu {
 	static String playLabel() {
 		if (!isCurrent())
 			return "Play";
-		return playLabel(LocalMultiplayerMenu.guestTarget() != null, current.creating);
+		return playLabel(LocalMultiplayerMenu.guestTarget() != null, current.view);
 	}
 
-	private static String playLabel(boolean guest, boolean creating) {
-		return guest ? "Play" : creating ? "Create" : "Create new character";
+	private static String playLabel(boolean guest, View view) {
+		if (guest)
+			return "Play";
+		return switch (view) {
+			case ROSTER -> "Create new character";
+			case CREATE -> "Create";
+			case DELETE_WARNING -> "Continue";
+			case DELETE_CONFIRM -> "Delete";
+		};
 	}
 
 	private static PlayerModel decodeHead(byte[] data) {

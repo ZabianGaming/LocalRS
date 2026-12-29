@@ -21,6 +21,7 @@ import com.mongodb.client.model.Indexes;
 import com.mongodb.client.model.Sorts;
 import com.rs.db.model.Highscore;
 import com.rs.Settings;
+import com.rs.db.local.LocalCharacters;
 import com.rs.db.local.LocalFileStore;
 import com.rs.game.model.entity.player.Player;
 import com.rs.lib.db.DBItemManager;
@@ -71,6 +72,8 @@ public class HighscoresManager extends DBItemManager {
 			return;
 		try {
 			if (Settings.getConfig().isSinglePlayer()) {
+				if (LocalCharacters.isArchived(player.getUsername()))
+					return;
 				LocalFileStore.writeAtomic("highscores/" + player.getUsername() + ".json", JsonFileManager.toJson(new Highscore(player)));
 				return;
 			}

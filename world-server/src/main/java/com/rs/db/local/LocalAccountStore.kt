@@ -19,13 +19,14 @@ private data class LocalCredential(val salt: String, val passwordHash: String, v
 object LocalAccountStore {
     private val gson = Gson()
     private val random = SecureRandom()
+    private const val NAME_TAKEN = "That username already exists."
     internal val validName = Regex("[a-z0-9_]{1,12}")
 
     @JvmStatic
     @Synchronized
     fun authenticate(rawUsername: String?, password: String?): Account? {
         val username = Utils.formatPlayerNameForProtocol(rawUsername ?: "")
-        if (!username.matches(validName)) return null
+        if (!username.matches(validName) || LocalCharacters.isArchived(username)) return null
 
         val path = "accounts/$username.json"
         // Single-player saves are selected solely by username. Keep a small account
@@ -38,18 +39,20 @@ object LocalAccountStore {
         }
     }
 
+    /** Returns null once the name is reserved, otherwise a message for the player. */
     @JvmStatic
     @Synchronized
-    fun reserve(rawUsername: String): Boolean {
+    fun reserve(rawUsername: String): String? {
         val username = Utils.formatPlayerNameForProtocol(rawUsername)
         require(username.matches(validName))
-        if (LocalFileStore.file("players/$username.json").exists()) return false
+        if (LocalCharacters.isArchived(username)) return "That username belongs to a deleted character."
+        if (LocalFileStore.file("players/$username.json").exists()) return NAME_TAKEN
         val marker = LocalFileStore.file("accounts/$username.json").toPath()
         return try {
             Files.writeString(marker, "{\"local\":true}", CREATE_NEW, WRITE)
-            true
+            null
         } catch (_: FileAlreadyExistsException) {
-            false
+            NAME_TAKEN
         }
     }
 
