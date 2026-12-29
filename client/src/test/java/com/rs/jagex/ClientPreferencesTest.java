@@ -20,6 +20,7 @@ public final class ClientPreferencesTest {
 			Engine.AVAILABLE_PROCESSORS = 4;
 			Class402.aString4828 = "amd64";
 			client.CURRENT_GAME = Game.LOCAL_RS;
+			check("localrs".equals(Game.LOCAL_RS.name) && Game.LOCAL_RS.id == 0, "LocalRS has the new game key and retains its game ID");
 
 			int[] varcs = new int[1300];
 			Arrays.fill(varcs, -1);
@@ -125,6 +126,9 @@ public final class ClientPreferencesTest {
 			Files.move(oldLocator, oldLocator.resolveSibling("old-locator-backup"));
 			check(engine.method4657(Game.LOCAL_RS.name, "live", 0).toPath().equals(cacheSource), "The new pointer works without the old locator");
 			check(engine.method4657(Game.LOCAL_RS.name, "live", 1).toPath().equals(temporary.resolve(".localrs/caches1/localrs/live")), "Fresh caches use the new directory names");
+			Path legacyDefault = Files.createDirectories(legacyDirectory.resolve("darkan/test"));
+			Files.createFile(legacyDefault.resolve("main_file_cache.dat2"));
+			check(engine.method4657(Game.LOCAL_RS.name, "test", 0).toPath().equals(legacyDefault), "An old default cache works without a locator");
 			System.out.println("Graphics settings, setup state, legacy migration and release updates passed");
 		} finally {
 			client.LOBBY_CONNECTION_CONTEXT.pinger.finishPingRequest();

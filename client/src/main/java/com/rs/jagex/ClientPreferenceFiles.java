@@ -28,7 +28,7 @@ final class ClientPreferenceFiles {
 		if (data == null && Class110.aString1103 != null) {
 			String instance = Class514.INSTANCE_NUMBER == 33 ? "_rc" : Class514.INSTANCE_NUMBER == 34 ? "_wip" : "";
 			Path legacy = Path.of(Class110.aString1103, Loader.LEGACY_CACHE_DIR,
-					"dk_" + client.CURRENT_GAME.name + "_preferences" + suffix + instance + ".dat");
+					"dk_" + Game.legacyStorageName(client.CURRENT_GAME.name) + "_preferences" + suffix + instance + ".dat");
 			data = readFile(legacy);
 		}
 		if (data != null && !destination.equals(cached)) {

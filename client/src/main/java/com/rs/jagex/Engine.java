@@ -391,9 +391,9 @@ public abstract class Engine implements Interface24, Runnable, FocusListener, Wi
 			return offlineCache;
 		}
 		String instance = i_3 == 0 ? "" : Integer.toString(i_3);
-		String cacheGame = Game.LOCAL_RS.name.equals(string_1) ? "localrs" : string_1;
+		String legacyGame = Game.legacyStorageName(string_1);
 		Canvas_Sub1.aFile9453 = new File(new File(Class110.aString1103, Loader.CACHE_DIR),
-				"localrs_cl_" + cacheGame + "_" + string_2 + instance + ".dat");
+				"localrs_cl_" + string_1 + "_" + string_2 + instance + ".dat");
 		CacheLocation location = readCacheLocation(Canvas_Sub1.aFile9453);
 		if (location != null && usableCache(location.directory())) {
 			if (location.previousDirectory() != null) {
@@ -412,14 +412,14 @@ public abstract class Engine implements Interface24, Runnable, FocusListener, Wi
 		}
 
 		File defaultCache = new File(Class110.aString1103,
-				Loader.CACHE_DIR + instance + File.separator + cacheGame + File.separator + string_2);
+				Loader.CACHE_DIR + instance + File.separator + string_1 + File.separator + string_2);
 		if (new File(defaultCache, "main_file_cache.dat2").isFile() && usableCache(defaultCache)) {
 			method4659(defaultCache, null);
 			return defaultCache;
 		}
 
 		File legacyLocator = new File(new File(Class110.aString1103, Loader.LEGACY_CACHE_DIR),
-				"dk_cl_" + string_1 + "_" + string_2 + instance + ".dat");
+				"dk_cl_" + legacyGame + "_" + string_2 + instance + ".dat");
 		CacheLocation legacy = readCacheLocation(legacyLocator);
 		if (legacy != null && usableCache(legacy.directory())) {
 			// Adopt the location without rewriting the original locator or moving its files.
@@ -427,7 +427,7 @@ public abstract class Engine implements Interface24, Runnable, FocusListener, Wi
 			return legacy.directory();
 		}
 		File legacyCache = new File(Class110.aString1103,
-				Loader.LEGACY_CACHE_DIR + instance + File.separator + string_1 + File.separator + string_2);
+				Loader.LEGACY_CACHE_DIR + instance + File.separator + legacyGame + File.separator + string_2);
 		if (new File(legacyCache, "main_file_cache.dat2").isFile() && usableCache(legacyCache)) {
 			method4659(legacyCache, null);
 			return legacyCache;
@@ -435,7 +435,7 @@ public abstract class Engine implements Interface24, Runnable, FocusListener, Wi
 		if (i_3 == 0) {
 			for (String cacheDirectory : MapSize.aStringArray1077) {
 				for (String root : Class246.aStringArray3028) {
-					File candidate = new File(root + cacheDirectory, string_1);
+					File candidate = new File(root + cacheDirectory, legacyGame);
 					if (usableCache(candidate)) {
 						method4659(candidate, null);
 						return candidate;
