@@ -18,9 +18,13 @@ package com.rs.engine.thread;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 
@@ -36,6 +40,7 @@ import java.time.Instant;
  */
 public final class TickRecorder {
 
+	private static final String CONFIG_NAME = "localrs.jfc";
 	private static final Class<?> CONFIGURATION_CLASS = findClass("jdk.jfr.Configuration");
 	private static final Class<?> RECORDING_CLASS = findClass("jdk.jfr.Recording");
 
@@ -64,6 +69,23 @@ public final class TickRecorder {
 		if (configuration == null)
 			throw new IOException("Unable to load flight recorder template: " + template);
 		return new TickRecorder(configuration);
+	}
+
+	static TickRecorder loadLocalConfig() throws IOException {
+		Path local = Path.of(CONFIG_NAME);
+		if (Files.exists(local))
+			return load(local);
+		Path legacy = Path.of("darkan.jfc");
+		if (Files.exists(legacy))
+			return load(legacy);
+
+		requireSupported();
+		try (InputStream input = TickRecorder.class.getResourceAsStream("/" + CONFIG_NAME)) {
+			if (input == null)
+				throw new IOException("Missing bundled flight recorder template: " + CONFIG_NAME);
+			Reader template = new InputStreamReader(input, StandardCharsets.UTF_8);
+			return new TickRecorder(invokeStatic(CONFIGURATION_CLASS, "create", Reader.class, template));
+		}
 	}
 
 	private final Object configuration;

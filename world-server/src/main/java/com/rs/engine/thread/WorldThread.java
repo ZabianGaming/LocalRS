@@ -38,7 +38,6 @@ import okhttp3.RequestBody;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Paths;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -76,7 +75,7 @@ public final class WorldThread extends Thread {
 		TickRecorder recorder = null;
 		if (jfrEnabled) {
 			try {
-				recorder = TickRecorder.load(Paths.get("./darkan.jfc"));
+				recorder = TickRecorder.loadLocalConfig();
 			} catch (IOException e) {
 				Logger.handle(WorldThread.class, "run", e);
 				throw new RuntimeException(e);
