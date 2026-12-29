@@ -2,8 +2,8 @@
 set -eu
 
 ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-WORLD_DIR="$ROOT_DIR/darkan-world-server"
-CLIENT_DIR="$ROOT_DIR/darkan-client"
+WORLD_DIR="$ROOT_DIR/world-server"
+CLIENT_DIR="$ROOT_DIR/client"
 GRADLE_DIR="$WORLD_DIR/.gradle-user-home"
 
 if [ -x "$WORLD_DIR/.jdk24/bin/java" ]; then
@@ -11,7 +11,7 @@ if [ -x "$WORLD_DIR/.jdk24/bin/java" ]; then
 elif [ -n "${JAVA_HOME:-}" ]; then
     BUILD_JAVA_HOME="$JAVA_HOME"
 else
-    echo "JDK 24 is required. Set JAVA_HOME or install it in darkan-world-server/.jdk24." >&2
+    echo "JDK 24 is required. Set JAVA_HOME or install it in world-server/.jdk24." >&2
     exit 1
 fi
 

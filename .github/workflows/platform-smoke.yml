@@ -5,9 +5,11 @@ on:
   push:
     branches: [main]
     paths:
-      - "darkan-world-server/**"
-      - "darkan-client/**"
+      - "world-server/**"
+      - "client/**"
+      - "common/**"
       - "run.bat"
+      - "run.sh"
       - "tools/*.py"
       - ".github/workflows/platform-smoke.yml"
 
@@ -29,8 +31,8 @@ jobs:
           gradle-version: "8.14.3"
       - name: Build runnable jars
         run: |
-          gradle -p darkan-world-server shadowJar
-          gradle -p darkan-client shadowJar
+          gradle -p world-server shadowJar
+          gradle -p client shadowJar
       - name: Create smoke-test cache marker
         shell: bash
         run: |
@@ -38,10 +40,10 @@ jobs:
           touch smoke-cache/main_file_cache.dat2
       - name: Launch smoke test (Unix)
         if: runner.os != 'Windows'
-        working-directory: darkan-world-server
+        working-directory: world-server
         run: >-
-          java -Ddarkan.cache.path="${{ github.workspace }}/smoke-cache"
-          -cp "build/libs/world-server-2.0.12-all.jar:../darkan-client/build/libs/darkan-client-shaded-1.0.1-all.jar"
+          java -Dlocalrs.cache.path="${{ github.workspace }}/smoke-cache"
+          -cp "build/libs/world-server-2.0.12-all.jar:../client/build/libs/client-1.0.1-all.jar"
           com.rs.SinglePlayerLauncher --smoke-test
       - name: Launch packaged updater through run.bat (Windows)
         if: runner.os == 'Windows'
@@ -54,14 +56,14 @@ jobs:
           $launcher = [IO.File]::ReadAllText((Resolve-Path run.bat).Path).Replace("`r`n", "`n")
           [IO.File]::WriteAllText("$base\run.bat", $launcher)
           Copy-Item smoke-cache/main_file_cache.dat2 "$base\cache\main_file_cache.dat2"
-          Copy-Item darkan-world-server/data "$base\world\data" -Recurse
+          Copy-Item world-server/data "$base\world\data" -Recurse
           New-Item -ItemType File -Path "$base\client.jar", "$base\world\world-server.jar" | Out-Null
           Compress-Archive -Path $base -DestinationPath "$fixture\base.zip"
           Invoke-WebRequest -Uri 'https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip' -OutFile "$fixture\python.zip"
           $archive = "$fixture\Single-RS-2012-v0.0.1-windows-x64.zip"
           python -B tools/repack-release.py "$fixture\base.zip" $archive `
-            darkan-client/build/libs/darkan-client-shaded-1.0.1-all.jar `
-            darkan-world-server/build/libs/world-server-2.0.12-all.jar --windows-python "$fixture\python.zip"
+            client/build/libs/client-1.0.1-all.jar `
+            world-server/build/libs/world-server-2.0.12-all.jar --windows-python "$fixture\python.zip"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B tools/release-update.py stamp --version v0.0.1 --commit $env:GITHUB_SHA --archive $archive
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

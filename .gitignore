@@ -2,6 +2,8 @@
 saves/
 
 # RuneScape cache and native client files are distributed only with releases
+game-cache/main_file_cache.*
+game-cache/*.dll
 darkan-cache/main_file_cache.*
 darkan-cache/*.dll
 

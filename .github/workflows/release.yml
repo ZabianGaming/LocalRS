@@ -64,8 +64,8 @@ jobs:
 
       - name: Build client and world
         run: |
-          gradle -p darkan-client shadowJar
-          gradle -p darkan-world-server shadowJar
+          gradle -p client shadowJar
+          gradle -p world-server shadowJar
 
       - name: Download ${{ inputs.base }} archives
         run: |
@@ -79,8 +79,8 @@ jobs:
 
       - name: Build ${{ inputs.version }} archives
         run: |
-          client_jar=darkan-client/build/libs/darkan-client-shaded-1.0.1-all.jar
-          world_jar=darkan-world-server/build/libs/world-server-2.0.12-all.jar
+          client_jar=client/build/libs/client-1.0.1-all.jar
+          world_jar=world-server/build/libs/world-server-2.0.12-all.jar
           curl --fail --silent --show-error --location --retry 3 \
             --output base/windows-python.zip https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip
           for platform in linux-x64.tar.gz windows-x64.zip macos-x64.zip; do
