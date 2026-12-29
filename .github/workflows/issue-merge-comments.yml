@@ -1,7 +1,9 @@
 name: Comment on merged issue fixes
 
 on:
-  pull_request_target:
+  # GitHub blocks pull_request_target on public repositories by default.
+  # Pull requests from forks get a read-only token here, so they are skipped below.
+  pull_request:
     types: [closed]
     branches: [main]
 
@@ -16,7 +18,7 @@ concurrency:
 
 jobs:
   comment:
-    if: github.event.pull_request.merged == true
+    if: github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       # Only use GitHub's API and the event payload. Never execute PR code.
