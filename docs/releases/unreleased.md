@@ -1,5 +1,6 @@
 # Unreleased changes
 
+- Remove leftover server-vote bookkeeping and the Discord packet label (#25).
 - New standalone client profiles use `.localrs`, and the client uses the LocalRS game key. Existing cache locations, graphics preferences, and window settings can still be read from legacy profiles (#25).
 - Launch settings now use the `localrs.*` prefix, with support for existing `darkan.*` flags and updater rollback to older builds (#25).
 - Use LocalRS source build names, remove retired upstream deployment and support links, and preserve support for existing release layouts and source-checkout caches (#25).

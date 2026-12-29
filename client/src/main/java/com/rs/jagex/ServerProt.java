@@ -165,7 +165,7 @@ public enum ServerProt {
 			IF_SETPLAYERHEAD_OTHER(158, 10),
 			REQUEST_FPS(159, 8),
 			GAME_MESSAGE(160, -1),
-			DISCORD_RICH_PRESENCE_UPDATE(161, -1);
+			IGNORED_161(161, -1);
 
 	private static final Map<Integer, ServerProt> OPCODE_MAP = new HashMap<>();
 

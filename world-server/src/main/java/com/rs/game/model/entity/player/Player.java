@@ -545,9 +545,6 @@ public class Player extends Entity {
 
 	private int summoningLeftClickOption;
 
-	// voting
-	private int votes;
-
 	private String yellColor = "ff0000";
 	private String yellTitle = "";
 
@@ -2722,14 +2719,6 @@ public class Player extends Entity {
 
 	public void setTrawlerRewards(ItemsContainer<Item> trawlerRewards) {
 		this.trawlerRewards = trawlerRewards;
-	}
-
-	public int getVotes() {
-		return votes;
-	}
-
-	public void setVotes(int votes) {
-		this.votes = votes;
 	}
 
 	public String getRecovQuestion() {

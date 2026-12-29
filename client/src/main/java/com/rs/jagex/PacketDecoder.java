@@ -1872,11 +1872,8 @@ public class PacketDecoder {
 				buffer.readBytes(data, 0, context.currentPacketSize - 1);
 				Class151.decodeWorldList(refresh, data);
 			}
-			/**
-			 * UNORGANIZED
-			 */
-			case DISCORD_RICH_PRESENCE_UPDATE -> {
-
+			case IGNORED_161 -> {
+				// Keep the opcode and its framing for older servers.
 			}
 			case OUTDATED_SET_THEORA_STRING_SOMETHING -> {
 				int key = buffer.readUnsignedShort128();
