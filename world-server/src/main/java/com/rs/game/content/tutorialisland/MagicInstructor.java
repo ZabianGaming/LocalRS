@@ -44,8 +44,8 @@ public class MagicInstructor extends Conversation {
 				addNext(new Dialogue(new LegacyItemStatement(558, 556, "", "Terrova gives you some <col=0000FF>air runes</col> and <col=0000FF>mind runes</col>."), () -> {
 					player.getInventory().addItem(558, 5);
 					player.getInventory().addItem(556, 5);
-					ctrl.nextStage(Stage.CAST_WIND_STRIKE);
 				}));
+			addNext(() -> ctrl.nextStage(Stage.CAST_WIND_STRIKE));
 		} else if (ctrl.pastStage(Stage.TALK_TO_MAGIC_INSTRUCTOR_3)) {
 			addNext(new NPCStatement(npc.getId(), HeadE.CHEERFUL, "Well, you're all finished here now. I'll give you a", "reasonable number of runes when you leave."));
 			addNext(new OptionStatement("Do you want to go to the mainland?", "Yes", "No"));

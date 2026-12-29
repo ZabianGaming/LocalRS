@@ -1,5 +1,6 @@
 # Unreleased changes
 
+- Fix Tutorial Island getting stuck before the Wind Strike lesson when the player already has the required runes (#25).
 - Remove obsolete donation bookkeeping from player saves (#25).
 - Bundle the server's Flight Recorder configuration as `localrs.jfc`, with support for existing `darkan.jfc` overrides (#25).
 - Remove leftover server-vote bookkeeping and the Discord packet label (#25).

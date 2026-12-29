@@ -886,8 +886,8 @@ public final class TutorialIslandController extends Controller {
 		TALK_TO_MAGIC_INSTRUCTOR_3(new String[] {
 				"You have almost completed the tutorial!",
 				"",
-				"All you need to do now is move on to the mainland. Just speak",
-				"with Terrova and he'll teleport you to Lumbridge Castle.",
+				"You're ready to leave Tutorial Island. Speak with Terrova",
+				"when you want to go to the mainland.",
 				""
 		}, ctrl -> {
 
