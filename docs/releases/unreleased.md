@@ -1,6 +1,16 @@
 # Unreleased changes
 
 - Delete characters from the title screen. Two confirmations, including typing the character's name, prevent accidents. The save is archived so it can be restored by hand, and the name can't be used again (#3).
+- Fix Tutorial Island getting stuck before the Wind Strike lesson when the player already has the required runes (#25).
+- Remove obsolete donation bookkeeping from player saves (#25).
+- Bundle the server's Flight Recorder configuration as `localrs.jfc`, with support for existing `darkan.jfc` overrides (#25).
+- Remove leftover server-vote bookkeeping and the Discord packet label (#25).
+- New standalone client profiles use `.localrs`, and the client uses the LocalRS game key. Existing cache locations, graphics preferences, and window settings can still be read from legacy profiles (#25).
+- Launch settings now use the `localrs.*` prefix, with support for existing `darkan.*` flags and updater rollback to older builds (#25).
+- Use LocalRS source build names, remove retired upstream deployment and support links, and preserve support for existing release layouts and source-checkout caches (#25).
+- Use Single RS 2012 in welcome messages and window titles, give Tutorial Island directions that fit the mainland arrival, and remove obsolete service prompts and the Voter title listing (#25).
+- Tutorial Island instructors give gameplay advice without sending players to the old server website (#25).
+- Clean up internal game names while keeping existing client preferences compatible (#25).
 - Gathering players keep the items they are carrying when the game closes, up to the moment it closes, and bank partly filled loads before selling at the Grand Exchange (#7).
 - Fix gathering players who never left their starting spot, or who stood by the Varrock east gate or the Catherby shore without gathering. They now find long routes across town, teleport out if walled in, and move on from a tree or rock they can't reach (#7).
 - Catherby has a net and bait fishing spot for low-level fishers (#7).

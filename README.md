@@ -152,17 +152,19 @@ the launcher output; if a launch ever crashes while starting the renderer, the
 next launch comes back in safe mode. Holding **S** while the game loads also
 starts it in safe mode.
 
-Advanced options can be added to the `java` line in the launcher:
+Advanced options can be added to the `java` line in the launcher.
+Existing `darkan.*` flags still work. If both prefixes set the same option,
+`localrs.*` takes precedence.
 
 | Option | Effect |
 | --- | --- |
-| `-Ddarkan.safeMode=true` | Always start in safe mode |
-| `-Ddarkan.classicPostFx=true` | Use the original 2012 bloom without the new post-processing |
-| `-Ddarkan.fogDistanceMultiplier=1` | Use the original 2012 view distance |
-| `-Ddarkan.textureSize=128` | Use the original 2012 texture resolution (uses less graphics memory) |
-| `-Ddarkan.shadows=false` | Turn off sun shadows |
-| `-Ddarkan.ambientOcclusion=false` | Turn off ambient occlusion |
-| `-Ddarkan.classicLighting=true` | Use the original 2012 per-vertex lighting |
+| `-Dlocalrs.safeMode=true` | Always start in safe mode |
+| `-Dlocalrs.classicPostFx=true` | Use the original 2012 bloom without the new post-processing |
+| `-Dlocalrs.fogDistanceMultiplier=1` | Use the original 2012 view distance |
+| `-Dlocalrs.textureSize=128` | Use the original 2012 texture resolution (uses less graphics memory) |
+| `-Dlocalrs.shadows=false` | Turn off sun shadows |
+| `-Dlocalrs.ambientOcclusion=false` | Turn off ambient occlusion |
+| `-Dlocalrs.classicLighting=true` | Use the original 2012 per-vertex lighting |
 
 ### Extra effects on Windows with ReShade
 
@@ -349,7 +351,7 @@ does not overwrite it.
 
 The release configuration is at
 `world/data/npcs/simulated-players.json`. From a source checkout, it is at
-`darkan-world-server/data/npcs/simulated-players.json`. Its `activities` section
+`world-server/data/npcs/simulated-players.json`. Its `activities` section
 controls group size, action speed, XP per action, and save frequency. Its
 `ollama` section lets you change the model, endpoint, timeout, memory length,
 cooldowns, response delay, and history persistence.
@@ -417,13 +419,14 @@ if none has been set.
 ## Building from source
 
 Source checkouts do not include the proprietary game cache or local saves. Put a
-compatible cache in `darkan-cache/` to play. For a fresh checkout, install JDK 24,
+compatible cache in `game-cache/` to play. For a fresh checkout, install JDK 24,
 set `JAVA_HOME`, and use Gradle 8.14.3 on PATH, as the CI workflow does.
+The source launchers also recognize an existing cache in `darkan-cache/`.
 Run these commands from the repository root:
 
 ```sh
-gradle -p darkan-world-server shadowJar
-gradle -p darkan-client shadowJar
+gradle -p world-server shadowJar
+gradle -p client shadowJar
 ```
 
 Run `run.bat` on Windows or `./run.sh` on Unix. The `build-offline` helpers
@@ -445,13 +448,24 @@ on Linux, Windows, and Intel macOS. A gameplay check requires a complete cache.
 
 | Path | Contents |
 | --- | --- |
-| `darkan-world-server/` | Local world engine and game content |
-| `darkan-client/` | 2012 game client |
-| `darkan-client-loader/` | Optional desktop entry point for the local launch script |
-| `darkan-cache/` | Local game cache |
+| `world-server/` | Local world engine and game content |
+| `client/` | 2012 game client |
+| `client-loader/` | Optional desktop entry point for the local launch script |
+| `common/` | Launch-property compatibility shared by the client and server |
+| `game-cache/` | Local game cache |
 | `data/` | Shared world configuration |
 | `saves/` | Local characters and persistent world data |
 | `docs/` | Maintainer docs, release notes, and project website |
+
+Standalone client profiles now use `.localrs` in the user's home directory.
+The client still reads preferences and cache location records from `.darkanrs`,
+and continues using an existing cache at its current location. Packaged installs
+store client preferences with their shared saves.
+
+Hosted worlds continue to use the database named by `mongoDbName` in their world
+configuration. The default remains `darkan-server` for existing installations.
+If you want to rename a hosted database, migrate its data and update
+`mongoDbName` together.
 
 ## License and attribution
 

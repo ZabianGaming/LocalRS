@@ -167,10 +167,18 @@ def java_command(version, saves, *options, jvm_options=()):
     cache = checked_path(version, "cache")
     client = checked_path(version, "client.jar")
     server = checked_path(version, "world/world-server.jar")
+    properties = (
+        "-Dlocalrs.singlePlayer=true",
+        f"-Dlocalrs.cache.path={cache}",
+        f"-Dlocalrs.save.path={saves}",
+        *jvm_options,
+    )
+    # Either version may launch after an update or rollback.
+    legacy_properties = [option.replace("-Dlocalrs.", "-Ddarkan.", 1)
+                         for option in properties if option.startswith("-Dlocalrs.")]
     return [
         str(java), "-Xmx3g", "--enable-native-access=ALL-UNNAMED", "-Dio.netty.noUnsafe=true",
-        "-Ddarkan.singlePlayer=true",
-        f"-Ddarkan.cache.path={cache}", f"-Ddarkan.save.path={saves}", *jvm_options,
+        *legacy_properties, *properties,
         "-cp", os.pathsep.join((str(server), str(client))),
         "com.rs.SinglePlayerLauncher", *options,
     ]
@@ -313,7 +321,7 @@ def game_options(arguments):
             or (arguments[0] == "--join" and len(arguments) in (2, 3))):
         return (), tuple(arguments)
     if len(arguments) == 1 and re.fullmatch(r"[0-9]+", arguments[0]) and int(arguments[0]) > 0:
-        return (f"-Ddarkan.xpRate={arguments[0]}",), ()
+        return (f"-Dlocalrs.xpRate={arguments[0]}",), ()
     raise ValueError("Use run.bat [xp rate], --host <friend IPv4>, or --join <host IPv4> [port].")
 
 
@@ -343,11 +351,11 @@ def supervise_game(args, root, state_dir, record, progress):
             bundled_python = checked_path(version, "updater/python.exe")
             bundled_script = checked_path(version, "updater/title_update.py")
             options = (*extra_jvm,
-                f"-Ddarkan.updater.python={bundled_python if bundled_python.is_file() else sys.executable}",
-                f"-Ddarkan.updater.script={bundled_script if bundled_script.is_file() else Path(__file__).with_name('title_update.py').resolve()}",
-                f"-Ddarkan.updater.session={session}",
-                f"-Ddarkan.updater.notice={notice}",
-                f"-Ddarkan.updater.progress={str(progress.visible).lower()}",
+                f"-Dlocalrs.updater.python={bundled_python if bundled_python.is_file() else sys.executable}",
+                f"-Dlocalrs.updater.script={bundled_script if bundled_script.is_file() else Path(__file__).with_name('title_update.py').resolve()}",
+                f"-Dlocalrs.updater.session={session}",
+                f"-Dlocalrs.updater.notice={notice}",
+                f"-Dlocalrs.updater.progress={str(progress.visible).lower()}",
             )
             if progress.visible:
                 progress.report("Opening the title screen...")

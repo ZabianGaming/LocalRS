@@ -1,8 +1,8 @@
 @echo off
 setlocal
 set "ROOT_DIR=%~dp0"
-set "WORLD_DIR=%ROOT_DIR%darkan-world-server"
-set "CLIENT_DIR=%ROOT_DIR%darkan-client"
+set "WORLD_DIR=%ROOT_DIR%world-server"
+set "CLIENT_DIR=%ROOT_DIR%client"
 set "GRADLE_USER_HOME=%WORLD_DIR%\.gradle-user-home"
 if exist "%WORLD_DIR%\.jdk24\bin\java.exe" set "JAVA_HOME=%WORLD_DIR%\.jdk24"
 if not defined JAVA_HOME (
