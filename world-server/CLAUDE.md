@@ -1,4 +1,4 @@
-# Darkan World Server
+# LocalRS World Server
 
 RuneScape private server world server (MMORPG game server). GPLv3 licensed. Written primarily in Java with an ongoing migration to Kotlin.
 
@@ -13,7 +13,7 @@ RuneScape private server world server (MMORPG game server). GPLv3 licensed. Writ
 - **Build system:** Gradle 8.14.3 with Kotlin DSL
 - **Language:** Kotlin 2.2.0 / Java, targeting JDK 24 with `--enable-preview`
 - **Main class:** `com.rs.Launcher`
-- **Core dependency:** `rs.darkan:core:2.0.5` (from GitLab Maven registry)
+- **Core dependency:** `rs.darkan:core:2.0.6` (from GitLab Maven registry)
 - **Database:** MongoDB (default `localhost:27017`)
 - **Game ports:** 43595-43596
 - **No test suite exists** - there are no tests in this project

@@ -390,7 +390,6 @@ public class Player extends Entity {
 	private double runEnergy;
 	private boolean allowChatEffects;
 	private boolean mouseButtons;
-	public int totalDonated;
 	private int skullId;
 	private boolean forceNextMapLoadRefresh;
 	private double runeSpanPoints;

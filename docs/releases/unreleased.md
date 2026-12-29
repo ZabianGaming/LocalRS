@@ -1,5 +1,6 @@
 # Unreleased changes
 
+- Remove obsolete donation bookkeeping from player saves (#25).
 - Bundle the server's Flight Recorder configuration as `localrs.jfc`, with support for existing `darkan.jfc` overrides (#25).
 - Remove leftover server-vote bookkeeping and the Discord packet label (#25).
 - New standalone client profiles use `.localrs`, and the client uses the LocalRS game key. Existing cache locations, graphics preferences, and window settings can still be read from legacy profiles (#25).

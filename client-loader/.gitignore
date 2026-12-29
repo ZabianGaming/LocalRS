@@ -91,7 +91,6 @@ target/
 *.iml
 /.gradle/
 .vscode/
-darkan*.snap
 
 target
 nbactions.xml
