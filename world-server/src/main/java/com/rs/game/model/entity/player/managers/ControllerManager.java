@@ -245,8 +245,12 @@ public final class ControllerManager {
 	}
 
 	public boolean sendDeath() {
+		return sendDeath(null);
+	}
+
+	public boolean sendDeath(Entity source) {
 		if (controller != null && inited)
-			return controller.sendDeath();
+			return controller.sendDeath(source);
 		for (var deathHook : deathHooks) {
 			if (deathHook.apply(player))
 				return false;

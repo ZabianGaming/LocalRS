@@ -20,6 +20,7 @@ import com.rs.Settings;
 import com.rs.cache.loaders.ItemDefinitions;
 import com.rs.engine.quest.Quest;
 import com.rs.game.content.achievements.SetReward;
+import com.rs.game.content.items.WildstalkerHelmet;
 import com.rs.game.content.world.unorganized_dialogue.RepairStandD;
 import com.rs.game.model.entity.player.Player;
 import com.rs.lib.Constants;
@@ -325,6 +326,8 @@ public class ItemConstants {
 	public static boolean canWear(Item item, Player player) {
 		if (player.hasRights(Rights.ADMIN))
 			return true;
+		if (!WildstalkerHelmet.canWearWildstalkerHelmet(player, item.getId()))
+			return false;
 		if (item.getId() == 22358 || item.getId() == 22359 || item.getId() == 22360 || item.getId() == 22361) {
 			boolean canWear = true;
 			for (Quest quest : GOLIATH_QUESTS) {

@@ -19,6 +19,7 @@ package com.rs.game.content.world.areas.wilderness;
 import com.rs.Settings;
 import com.rs.game.content.Effect;
 import com.rs.game.content.Potion;
+import com.rs.game.content.items.WildstalkerHelmet;
 import com.rs.game.content.skills.magic.TeleType;
 import com.rs.game.content.skills.thieving.Thieving;
 import com.rs.game.model.entity.Entity;
@@ -153,6 +154,12 @@ public class WildernessController extends Controller {
 
 	@Override
 	public boolean sendDeath() {
+		return sendDeath(null);
+	}
+
+	@Override
+	public boolean sendDeath(Entity source) {
+		Player wildstalkerKiller = WildstalkerHelmet.recordWildstalkerWildernessDeath(player, source);
 		WorldTasks.scheduleTimer(0, 1, loop -> {
 			if (loop == 0)
 				player.setNextAnimation(new Animation(836));
@@ -164,7 +171,9 @@ public class WildernessController extends Controller {
 					killer.removeDamage(player);
 					killer.increaseKillCount(player);
 				}
-				player.sendPVPItemsOnDeath(killer);
+				var loot = player.dropPVPItemsOnDeath(killer);
+				if (killer != null && killer == wildstalkerKiller)
+					WildstalkerHelmet.recordWildstalkerLoot(killer, loot);
 				player.getEquipment().init();
 				player.getInventory().init();
 				player.reset();

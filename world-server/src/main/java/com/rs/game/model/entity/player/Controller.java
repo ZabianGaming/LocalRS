@@ -274,6 +274,10 @@ public abstract class Controller {
 		return true;
 	}
 
+	public boolean sendDeath(Entity source) {
+		return sendDeath();
+	}
+
 	/**
 	 * return can move that step
 	 */
