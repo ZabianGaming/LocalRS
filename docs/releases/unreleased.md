@@ -1,5 +1,7 @@
 # Unreleased changes
 
+- Claim or replace a Wildstalker helmet by talking to Mr. Ex in Edgeville (#17).
+
 - Delete characters from the title screen. Two confirmations, including typing the character's name, prevent accidents. The save is archived so it can be restored by hand, and the name can't be used again (#3).
 - Fix Tutorial Island getting stuck before the Wind Strike lesson when the player already has the required runes (#25).
 - Remove obsolete donation bookkeeping from player saves (#25).
