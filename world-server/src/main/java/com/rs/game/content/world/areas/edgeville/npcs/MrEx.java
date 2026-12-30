@@ -19,6 +19,7 @@ package com.rs.game.content.world.areas.edgeville.npcs;
 import com.rs.engine.dialogue.Conversation;
 import com.rs.engine.dialogue.Dialogue;
 import com.rs.engine.dialogue.HeadE;
+import com.rs.game.content.items.WildstalkerHelmet;
 import com.rs.game.model.entity.player.Player;
 import com.rs.plugin.annotations.PluginEventHandler;
 import com.rs.plugin.handlers.NPCClickHandler;
@@ -33,9 +34,11 @@ public class MrEx extends Conversation {
 
 		Dialogue options = player.isIronMan() ? addOption("Select an option", "Wilderness hats", "Ironman mode", "Skull me") : addOption("Select an option", "Wilderness hats", "Skull me");
 
-		options.addPlayer(HeadE.CONFUSED, "I've seen wilderness hats around, what are those?")
-		.addNPC(MREX, HeadE.NO_EXPRESSION, "Oh, I'm not giving those out quite yet. Sorry.")
-		.addPlayer(HeadE.NO_EXPRESSION, "Unlucky..");
+		Dialogue helmetOffer = options.addPlayer(HeadE.CONFUSED, "I've seen wilderness hats around, what are those?")
+			.addNPC(MREX, HeadE.NO_EXPRESSION, "That's the Wildstalker helmet. I can give you one if you need it.")
+			.addOption("Would you like a Wildstalker helmet?", "Yes, please.", "No, thanks.");
+		helmetOffer.addNext(() -> WildstalkerHelmet.claimWildstalkerHelmet(player));
+		helmetOffer.addPlayer(HeadE.NO_EXPRESSION, "No, thanks.");
 
 		if (player.isIronMan())
 			options.addNPC(MREX, HeadE.CONFUSED, "Hey, I don't mean any offence by this, but would you like me to teach you to interact with other players?")

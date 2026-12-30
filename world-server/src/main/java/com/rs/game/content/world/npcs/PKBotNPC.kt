@@ -6,6 +6,7 @@ import com.rs.game.content.Effect
 import com.rs.game.content.ItemConstants
 import com.rs.game.content.combat.*
 import com.rs.game.content.combat.AttackStyle.Companion.getStyles
+import com.rs.game.content.items.creditWildstalkerBotKill
 import com.rs.game.content.world.npcs.max.Max
 import com.rs.game.model.entity.Entity
 import com.rs.game.model.entity.Hit
@@ -25,6 +26,7 @@ import com.rs.plugin.annotations.ServerStartupEvent
 import com.rs.plugin.kts.instantiateNpc
 import com.rs.plugin.kts.npcCombat
 import com.rs.plugin.kts.onNpcClick
+import com.rs.plugin.kts.onNpcDeath
 
 @ServerStartupEvent
 fun mapPKBotCombat() {
@@ -35,6 +37,11 @@ fun mapPKBotCombat() {
             return@npcCombat CombatScriptsHandler.getDefaultCombat().apply(npc, target)
     }
     instantiateNpc(4336) { _, tile -> PKBotNPC(tile) }
+    onNpcDeath(4336) { event ->
+        val bot = event.npc as? PKBotNPC ?: return@onNpcDeath
+        if (bot !is SimulatedPlayerCompanion)
+            bot.mostDamageReceivedSourcePlayer?.creditWildstalkerBotKill(bot.tile)
+    }
     onNpcClick(4336, options = arrayOf("Recruit", "Dismiss")) { event ->
         val bot = event.npc as? PKBotNPC ?: return@onNpcClick
         when (event.option) {

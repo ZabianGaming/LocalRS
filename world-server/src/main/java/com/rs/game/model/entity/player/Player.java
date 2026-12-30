@@ -2209,7 +2209,7 @@ public class Player extends Entity {
 
 	@Override
 	public void sendDeath(final Entity source) {
-		if (!controllerManager.sendDeath())
+		if (!controllerManager.sendDeath(source))
 			return;
 		dangerousDeath(source, null);
 	}
@@ -2354,6 +2354,10 @@ public class Player extends Entity {
 	}
 
 	public void sendPVPItemsOnDeath(Player killer) {
+		dropPVPItemsOnDeath(killer);
+	}
+
+	public List<Item> dropPVPItemsOnDeath(Player killer) {
 //		if (hasRights(Rights.ADMIN) || Settings.getConfig().isDebug())
 //			return;
 		if (killer != null && !killer.getUsername().equals(getUsername()) && killer.isIronMan())
@@ -2367,7 +2371,7 @@ public class Player extends Entity {
 			if (inventory.getItem(i) != null && inventory.getItem(i).getId() != -1 && inventory.getItem(i).getAmount() != -1)
 				containedItems.add(new Item(getInventory().getItem(i).getId(), getInventory().getItem(i).getAmount(), getInventory().getItem(i).getMetaData()));
 		if (containedItems.isEmpty())
-			return;
+			return List.of();
 		int keptAmount = hasSkull() ? 0 : 3;
 		if (prayer.isProtectingItem())
 			keptAmount++;
@@ -2429,6 +2433,7 @@ public class Player extends Entity {
 				World.addGroundItem(item, getLastTile(), killer, true, 60);
 		}
 		getAppearance().generateAppearanceData();
+		return killer == null ? List.of() : droppedItems;
 	}
 
 	public void increaseKillCount(Player killed) {

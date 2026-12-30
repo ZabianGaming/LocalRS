@@ -5,6 +5,7 @@ import com.rs.engine.pathfinder.PathFinder
 import com.rs.engine.pathfinder.WorldCollision
 import com.rs.engine.pathfinder.addSteps
 import com.rs.game.World
+import com.rs.game.content.items.creditWildstalkerBotKill
 import com.rs.game.content.world.areas.wilderness.WildernessController
 import com.rs.game.tasks.WorldTasks
 import com.rs.game.model.entity.Entity
@@ -95,6 +96,12 @@ class SimulatedPlayerBot(val definition: SimulatedPlayerDefinition) : Player(sim
     }
 
     override fun isHeadless(): Boolean = true
+
+    override fun sendDeath(source: Entity?) {
+        if (definition.mode == SimulatedPlayerMode.PK && isCanPvp)
+            mostDamageReceivedSourcePlayer?.creditWildstalkerBotKill(tile)
+        super.sendDeath(source)
+    }
 
     override fun processEntity() {
         super.processEntity()
